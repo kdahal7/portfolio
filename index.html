@@ -869,7 +869,9 @@ function InteractiveTerminal({ onStrike }) {
   };
 
   useEffect(() => {
-    if (bottomRef.current) bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
   }, [history]);
 
   return React.createElement("section", { id: "terminal", className: "relative" },
