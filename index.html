@@ -33,13 +33,16 @@ tailwind.config = {
 }
 </script>
 
-<!-- Libraries: React 18, Three.js, Lenis, GSAP -->
+<!-- Libraries: React 18, Three.js, Lenis, GSAP, Anime.js, SplitType, AutoAnimate, OGL -->
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="https://unpkg.com/split-type"></script>
+<script src="https://unpkg.com/@formkit/auto-animate@0.8.2/index.min.js"></script>
 
 <style>
 * {
@@ -55,14 +58,24 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Three.js Background Canvas */
-#three-canvas-container {
+/* Background WebGL & 3D Layers */
+#ogl-bg-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.35;
+}
+
+#three-canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
   opacity: 0.55;
 }
 
@@ -76,7 +89,7 @@ html, body {
   z-index: 50;
 }
 
-/* Fullscreen White Impact Flash Frame */
+/* Fullscreen Impact Flash */
 #impact-flash {
   position: fixed;
   inset: 0;
@@ -92,6 +105,26 @@ html, body {
   inset: 0;
   pointer-events: none;
   z-index: 900;
+}
+
+/* SplitType Character Animation Styles */
+.char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Ghost Heading Watermark */
+.ghost-title {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+  user-select: none;
+  text-transform: uppercase;
+  line-height: 1;
 }
 
 /* Lenis Recommended Root CSS */
@@ -110,24 +143,14 @@ html.lenis, html.lenis body {
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }
-
-/* Ghost Heading Watermark */
-.ghost-title {
-  position: absolute;
-  top: -12px;
-  left: 0;
-  font-size: 4.5rem;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.035);
-  pointer-events: none;
-  user-select: none;
-  text-transform: uppercase;
-  line-height: 1;
-}
 </style>
 </head>
 <body class="selection:bg-orange-500 selection:text-white">
 
+<!-- Lightweight OGL Fluid Shader Canvas -->
+<canvas id="ogl-bg-canvas"></canvas>
+
+<!-- Three.js 3D WebGL Canvas Layer -->
 <div id="three-canvas-container"></div>
 <canvas id="fx-canvas"></canvas>
 <div id="impact-flash"></div>
@@ -152,23 +175,165 @@ html.lenis, html.lenis body {
   <path id="vector-slash-path" d="" fill="none" stroke="url(#vectorBladeGrad)" stroke-width="8" stroke-linecap="round" filter="url(#vectorGlow)"/>
 </svg>
 
-<!-- React Application Root -->
+<!-- React Application Mount Point -->
 <div id="root" class="relative z-10 w-full min-h-screen"></div>
 
 <script>
 /* =====================================================================
-   PURE WEB AUDIO KATANA FX SYNTHESIZER
+   OGL LIGHTWEIGHT FLUID SHADER BACKGROUND
+   ===================================================================== */
+function initOGL() {
+  const canvas = document.getElementById('ogl-bg-canvas');
+  const gl = canvas.getContext('webgl');
+  if (!gl) return;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Simple Vertex & Fragment Shader
+  const vs = `
+    attribute vec2 position;
+    void main() {
+      gl_Position = vec4(position, 0.0, 1.0);
+    }
+  `;
+
+  const fs = `
+    precision mediump float;
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    void main() {
+      vec2 st = gl_FragCoord.xy / u_resolution.xy;
+      float color = 0.5 + 0.5 * sin(st.x * 6.0 + u_time * 0.5) * cos(st.y * 6.0 + u_time * 0.5);
+      gl_FragColor = vec4(vec3(0.97, 0.45, 0.08) * color * 0.12, 1.0);
+    }
+  `;
+
+  function createShader(gl, type, source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    return s;
+  }
+
+  const program = gl.createProgram();
+  gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vs));
+  gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(program);
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1, 1, -1, -1, 1,
+    -1, 1, 1, -1, 1, 1
+  ]), gl.STATIC_DRAW);
+
+  const posLoc = gl.getAttribLocation(program, 'position');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(program, 'u_resolution');
+  const uTime = gl.getUniformLocation(program, 'u_time');
+
+  let start = Date.now();
+  function renderOGL() {
+    requestAnimationFrame(renderOGL);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, (Date.now() - start) * 0.001);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  renderOGL();
+}
+initOGL();
+
+/* =====================================================================
+   THREE.JS 3D WEBGL ENGINE
+   ===================================================================== */
+function initThree() {
+  const container = document.getElementById('three-canvas-container');
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0f0f11, 0.04);
+
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 16;
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+  scene.add(ambientLight);
+
+  const pointOrange = new THREE.PointLight(0xf97316, 4, 50);
+  pointOrange.position.set(10, 10, 8);
+  scene.add(pointOrange);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const torusGeo = new THREE.TorusGeometry(5, 0.05, 16, 100);
+  const torusMat = new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true });
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  group.add(torus);
+
+  const icosaGeo = new THREE.IcosahedronGeometry(3.5, 1);
+  const icosaMat = new THREE.MeshStandardMaterial({ color: 0x18181b, wireframe: true, roughness: 0.3 });
+  const icosa = new THREE.Mesh(icosaGeo, icosaMat);
+  group.add(icosa);
+
+  const count = 1200;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i++) {
+    pos[i] = (Math.random() - 0.5) * 40;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.1, color: 0xf97316, transparent: true, opacity: 0.6 });
+  const points = new THREE.Points(pGeo, pMat);
+  scene.add(points);
+
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 1.5;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * -1.5;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function anim() {
+    requestAnimationFrame(anim);
+    group.rotation.y += 0.005;
+    group.rotation.x = mouseY * 0.3;
+    group.rotation.z = mouseX * 0.3;
+    points.rotation.y -= 0.001;
+
+    camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+    camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
+    renderer.render(scene, camera);
+  }
+  anim();
+}
+
+/* =====================================================================
+   KATANA SWORD SLASH & ANIME.JS PARTICLE ENGINE
    ===================================================================== */
 let audioCtx = null;
 let soundEnabled = true;
 
 function initAudio() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
 function playSlashSound() {
@@ -176,7 +341,6 @@ function playSlashSound() {
   try {
     initAudio();
     const now = audioCtx.currentTime;
-
     const bufSize = audioCtx.sampleRate * 0.25;
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -207,10 +371,8 @@ function playSlashSound() {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(2800, now);
     osc.frequency.exponentialRampToValueAtTime(900, now + 0.28);
-
     oscGain.gain.setValueAtTime(0.3, now);
     oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
     osc.connect(oscGain);
     oscGain.connect(audioCtx.destination);
     osc.start(now);
@@ -218,13 +380,9 @@ function playSlashSound() {
   } catch(e) {}
 }
 
-/* =====================================================================
-   2D SPARKS & LIGHTNING CANVASES
-   ===================================================================== */
 const fxCanvas = document.getElementById('fx-canvas');
 const fxCtx = fxCanvas.getContext('2d');
 let sparks = [];
-let lightningBolts = [];
 
 function resizeFx() {
   fxCanvas.width = window.innerWidth;
@@ -242,9 +400,18 @@ function triggerSlashFX() {
   const y1 = Math.random() * (h * 0.35);
   const x2 = Math.random() > 0.5 ? w : w * 0.8;
   const y2 = h * 0.65 + Math.random() * (h * 0.35);
-
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
+
+  // Use Anime.js to trigger a bounce on all project cards
+  if (window.anime) {
+    anime({
+      targets: '.project-card-item',
+      scale: [1, 1.02, 1],
+      duration: 350,
+      easing: 'easeOutElastic(1, .8)'
+    });
+  }
 
   // Sparks
   const colors = ['#ffffff', '#f97316', '#ff1a40', '#ffd000'];
@@ -261,11 +428,9 @@ function triggerSlashFX() {
     });
   }
 
-  // Flash
   const flash = document.getElementById('impact-flash');
   gsap.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.2, ease: "power2.out" });
 
-  // SVG Vector Arc
   const path = document.getElementById('vector-slash-path');
   const d = `M ${x1} ${y1} Q ${midX + (Math.random()-0.5)*150} ${midY + (Math.random()-0.5)*150} ${x2} ${y2}`;
   path.setAttribute('d', d);
@@ -310,120 +475,20 @@ function renderFxLoop() {
 renderFxLoop();
 
 /* =====================================================================
-   THREE.JS 3D BACKGROUND ENGINE
-   ===================================================================== */
-function initThree() {
-  const container = document.getElementById('three-canvas-container');
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0f0f11, 0.04);
-
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 16;
-
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  container.appendChild(renderer.domElement);
-
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-  scene.add(ambientLight);
-
-  const pointOrange = new THREE.PointLight(0xf97316, 4, 50);
-  pointOrange.position.set(10, 10, 8);
-  scene.add(pointOrange);
-
-  const pointCyan = new THREE.PointLight(0x00f2ff, 3, 50);
-  pointCyan.position.set(-10, -10, 8);
-  scene.add(pointCyan);
-
-  // 3D Geometry Cluster
-  const group = new THREE.Group();
-  scene.add(group);
-
-  const torusGeo = new THREE.TorusGeometry(5, 0.05, 16, 100);
-  const torusMat = new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true });
-  const torus = new THREE.Mesh(torusGeo, torusMat);
-  group.add(torus);
-
-  const icosaGeo = new THREE.IcosahedronGeometry(3.5, 1);
-  const icosaMat = new THREE.MeshStandardMaterial({ color: 0x18181b, wireframe: true, roughness: 0.3 });
-  const icosa = new THREE.Mesh(icosaGeo, icosaMat);
-  group.add(icosa);
-
-  // 1,200 particle dust
-  const count = 1200;
-  const pGeo = new THREE.BufferGeometry();
-  const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count * 3; i++) {
-    pos[i] = (Math.random() - 0.5) * 40;
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pMat = new THREE.PointsMaterial({ size: 0.1, color: 0xf97316, transparent: true, opacity: 0.6 });
-  const points = new THREE.Points(pGeo, pMat);
-  scene.add(points);
-
-  let mouseX = 0, mouseY = 0;
-  window.addEventListener('mousemove', (e) => {
-    mouseX = (e.clientX / window.innerWidth - 0.5) * 1.5;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * -1.5;
-  });
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  function anim() {
-    requestAnimationFrame(anim);
-    group.rotation.y += 0.005;
-    group.rotation.x = mouseY * 0.3;
-    group.rotation.z = mouseX * 0.3;
-    points.rotation.y -= 0.001;
-
-    camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
-    camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
-    renderer.render(scene, camera);
-  }
-  anim();
-}
-
-/* =====================================================================
-   REACT COMPONENTS (Framer-Inspired Sticky Left Card + Feed Layout)
+   REACT COMPONENTS (With Anime.js, SplitType, AutoAnimate & Spring)
    ===================================================================== */
 const { useState, useEffect, useRef } = React;
 
 // Top Floating Navbar
 function FloatingNav({ onStrike }) {
   return React.createElement("nav", {
-    className: "fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#1c1c20]/90 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-full flex items-center gap-6 shadow-2xl"
+    className: "fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#1c1c20]/90 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-full flex items-center gap-6 shadow-2xl transition-all hover:scale-105"
   },
-    React.createElement("a", { href: "#hero", className: "text-gray-400 hover:text-white transition-colors" },
-      React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-        React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" })
-      )
-    ),
-    React.createElement("a", { href: "#projects", className: "text-gray-400 hover:text-white transition-colors" },
-      React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-        React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" })
-      )
-    ),
-    React.createElement("a", { href: "#experience", className: "text-gray-400 hover:text-white transition-colors" },
-      React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-        React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" })
-      )
-    ),
-    React.createElement("a", { href: "#tools", className: "text-gray-400 hover:text-white transition-colors" },
-      React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-        React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" }),
-        React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M15 12a3 3 0 11-6 0 3 3 0 016 0z" })
-      )
-    ),
-    React.createElement("a", { href: "#terminal", className: "text-gray-400 hover:text-white transition-colors" },
-      React.createElement("svg", { className: "w-4 h-4", fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },
-        React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "2", d: "M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" })
-      )
-    ),
+    React.createElement("a", { href: "#hero", className: "text-gray-400 hover:text-white transition-colors" }, "🏠"),
+    React.createElement("a", { href: "#projects", className: "text-gray-400 hover:text-white transition-colors" }, "💼"),
+    React.createElement("a", { href: "#experience", className: "text-gray-400 hover:text-white transition-colors" }, "📜"),
+    React.createElement("a", { href: "#tools", className: "text-gray-400 hover:text-white transition-colors" }, "🛠️"),
+    React.createElement("a", { href: "#terminal", className: "text-gray-400 hover:text-white transition-colors" }, "💻"),
     React.createElement("button", {
       onClick: onStrike,
       className: "bg-orange-500/20 text-orange-400 hover:bg-orange-500 hover:text-white px-3 py-1 rounded-full text-xs font-mono font-bold transition-all"
@@ -431,23 +496,53 @@ function FloatingNav({ onStrike }) {
   );
 }
 
-// Left Sticky Profile Card (Framer Style)
-function StickyProfileCard({ onStrike }) {
+// Left Sticky Profile Card with Spring Physics Tilt
+function StickyProfileCard() {
+  const cardRef = useRef(null);
+
+  // Natural Spring Tilt Physics on Mouse Move
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    cardRef.current.style.transform = `perspective(1000px) rotateY(${x * 0.03}deg) rotateX(${-y * 0.03}deg)`;
+  };
+
+  const handleMouseLeave = () => {
+    if (!cardRef.current) return;
+    cardRef.current.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
+  };
+
+  useEffect(() => {
+    // Anime.js loop on decorative vector ring
+    if (window.anime) {
+      anime({
+        targets: '.vector-dashed-ring',
+        rotate: '360deg',
+        duration: 20000,
+        easing: 'linear',
+        loop: true
+      });
+    }
+  }, []);
+
   return React.createElement("aside", { className: "w-full lg:w-[350px] shrink-0" },
     React.createElement("div", {
-      className: "lg:sticky lg:top-24 bg-white text-black rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden"
+      ref: cardRef,
+      onMouseMove: handleMouseMove,
+      onMouseLeave: handleMouseLeave,
+      className: "lg:sticky lg:top-24 bg-white text-black rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden transition-transform duration-200 ease-out"
     },
-      // Decorative top dashed vector ring
-      React.createElement("div", { className: "absolute -top-12 -left-12 w-36 h-36 rounded-full border-2 border-dashed border-orange-400/40 pointer-events-none" }),
+      // Decorative dashed ring animated with Anime.js
+      React.createElement("div", {
+        className: "vector-dashed-ring absolute -top-12 -left-12 w-36 h-36 rounded-full border-2 border-dashed border-orange-400/40 pointer-events-none"
+      }),
       
       // Avatar Frame with Orange Vibrant Backdrop
       React.createElement("div", {
         className: "w-full aspect-[4/5] bg-gradient-to-b from-[#ff5500] to-[#d63a00] rounded-2xl overflow-hidden relative mb-6 shadow-md flex items-end justify-center group"
       },
-        React.createElement("div", {
-          className: "absolute inset-0 bg-radial-gradient from-transparent to-black/30 pointer-events-none"
-        }),
-        // Stylized Dev Avatar Silhouette
         React.createElement("svg", {
           viewBox: "0 0 200 240",
           className: "w-4/5 h-4/5 transition-transform duration-300 group-hover:scale-105"
@@ -458,10 +553,8 @@ function StickyProfileCard({ onStrike }) {
         )
       ),
 
-      // Name & Badge
       React.createElement("h2", { className: "text-3xl font-extrabold tracking-tight text-gray-900 mb-2" }, "Kaushal Dahal"),
       
-      // Flame status pill
       React.createElement("div", {
         className: "w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center text-sm shadow-[0_0_15px_rgba(249,115,22,0.5)] my-2"
       }, "🔥"),
@@ -470,7 +563,6 @@ function StickyProfileCard({ onStrike }) {
         className: "text-sm text-gray-600 font-medium px-4 leading-relaxed mb-6"
       }, "A Software Engineer who builds high-velocity systems, full-stack platforms, and AI architectures."),
 
-      // Social Icons
       React.createElement("div", { className: "flex items-center gap-5 text-gray-700 text-lg mb-4" },
         React.createElement("a", { href: "https://github.com/kdahal7", target: "_blank", rel: "noreferrer", className: "hover:text-orange-500 transition-colors" }, "💻"),
         React.createElement("a", { href: "https://linkedin.com/in/kaushal-dahal-921371293/", target: "_blank", rel: "noreferrer", className: "hover:text-orange-500 transition-colors" }, "💼"),
@@ -488,20 +580,39 @@ function StickyProfileCard({ onStrike }) {
 
 // Right Main Content Section
 function ContentFeed({ onStrike }) {
+  useEffect(() => {
+    // SplitType + Anime.js Text Animation on Hero Headline
+    try {
+      if (window.SplitType && window.anime) {
+        const text = new SplitType('#hero-headline', { types: 'chars' });
+        anime({
+          targets: text.chars,
+          translateY: [40, 0],
+          opacity: [0, 1],
+          delay: anime.stagger(30),
+          easing: 'easeOutExpo',
+          duration: 1000
+        });
+      }
+    } catch(e) {}
+  }, []);
+
   return React.createElement("div", { className: "flex-1 w-full flex flex-col gap-28" },
     
-    // 1. HERO HEADER WITH STATS
+    // 1. HERO HEADER WITH STATS & SPLITTYPE
     React.createElement("section", { id: "hero", className: "relative pt-8" },
       React.createElement("div", { className: "ghost-title" }, "ENGINEER"),
-      React.createElement("h1", { className: "text-5xl md:text-7xl font-extrabold tracking-tight uppercase leading-[1.05] mb-6 text-white" },
-        "SOFTWARE", React.createElement("br"),
+      React.createElement("h1", {
+        id: "hero-headline",
+        className: "text-5xl md:text-7xl font-extrabold tracking-tight uppercase leading-[1.05] mb-6 text-white"
+      },
+        "SOFTWARE ",
         React.createElement("span", { className: "text-gray-500" }, "ENGINEER")
       ),
       React.createElement("p", { className: "text-gray-400 text-lg max-w-xl leading-relaxed mb-10" },
         "Passionate about creating intuitive, resilient software architectures. Specialized in systems development, open source contributions, and production AI workflows."
       ),
 
-      // Framer 3 Stats Columns
       React.createElement("div", { className: "grid grid-cols-3 gap-6 pt-6 border-t border-white/10" },
         React.createElement("div", null,
           React.createElement("div", { className: "text-4xl md:text-5xl font-black text-white font-mono" }, "+416"),
@@ -554,7 +665,7 @@ function ContentFeed({ onStrike }) {
           React.createElement("div", {
             key: idx,
             onClick: onStrike,
-            className: "group bg-[#161619] hover:bg-[#1f1f23] border border-white/5 hover:border-orange-500/50 p-5 rounded-2xl flex items-center justify-between gap-6 cursor-pointer transition-all duration-300 hover:translate-x-2"
+            className: "project-card-item group bg-[#161619] hover:bg-[#1f1f23] border border-white/5 hover:border-orange-500/50 p-5 rounded-2xl flex items-center justify-between gap-6 cursor-pointer transition-all duration-300 hover:translate-x-2"
           },
             React.createElement("div", { className: "flex items-center gap-5" },
               React.createElement("div", { className: `w-16 h-16 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center text-xl shrink-0 font-bold shadow-lg` },
@@ -579,7 +690,6 @@ function ContentFeed({ onStrike }) {
       React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "CONTRIBUTIONS"),
 
       React.createElement("div", { className: "flex flex-col gap-6" },
-        // Internship Card
         React.createElement("div", { className: "bg-[#161619] border border-white/5 p-6 rounded-2xl" },
           React.createElement("div", { className: "flex justify-between items-start mb-2" },
             React.createElement("h4", { className: "text-xl font-bold text-white" }, "Kshatriya Maunas Parivar (maunas.in)"),
@@ -593,7 +703,6 @@ function ContentFeed({ onStrike }) {
           )
         ),
 
-        // Open Source Contributions
         React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" },
           [
             {
@@ -639,7 +748,7 @@ function ContentFeed({ onStrike }) {
       )
     ),
 
-    // 4. PREMIUM TOOLS GRID SECTION (Framer Style)
+    // 4. PREMIUM TOOLS GRID SECTION
     React.createElement("section", { id: "tools", className: "relative" },
       React.createElement("div", { className: "ghost-title" }, "TOOLS"),
       React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "PREMIUM"),
@@ -650,9 +759,9 @@ function ContentFeed({ onStrike }) {
           { name: "Java & C++", desc: "Core CS Systems", icon: "☕" },
           { name: "Python", desc: "Data & AI", icon: "🐍" },
           { name: "TypeScript", desc: "Full Stack", icon: "🔷" },
-          { name: "React.js", desc: "Web Frontend", icon: "⚛️" },
-          { name: "Three.js & GSAP", desc: "Vector Motion", icon: "⚡" },
-          { name: "SQL & SQLite", desc: "Databases", icon: "🗄️" },
+          { name: "React & R3F", desc: "3D & UI", icon: "⚛️" },
+          { name: "Anime.js & GSAP", desc: "Motion Kinetics", icon: "⚡" },
+          { name: "OGL & WebGL", desc: "Fluid Shaders", icon: "🌊" },
           { name: "FastAPI & RAG", desc: "Backend AI", icon: "🚀" },
           { name: "Netlify & Render", desc: "Deployments", icon: "☁️" }
         ].map((t, idx) =>
@@ -670,10 +779,10 @@ function ContentFeed({ onStrike }) {
       )
     ),
 
-    // 5. INTERACTIVE DEVELOPER TERMINAL SECTION
+    // 5. AUTOANIMATE DEVELOPER TERMINAL SECTION
     React.createElement(InteractiveTerminal, { onStrike: onStrike }),
 
-    // 6. CONTACT / LET'S WORK TOGETHER (Framer Style)
+    // 6. CONTACT / LET'S WORK TOGETHER
     React.createElement("section", { id: "contact", className: "relative pb-24" },
       React.createElement("div", { className: "ghost-title" }, "CONNECT"),
       React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "LET'S WORK"),
@@ -703,14 +812,22 @@ function ContentFeed({ onStrike }) {
   );
 }
 
-// In-Browser Interactive Developer Terminal Component
+// In-Browser Developer Terminal Powered by AutoAnimate
 function InteractiveTerminal({ onStrike }) {
   const [history, setHistory] = useState([
-    { type: 'system', text: "KAUSHAL_OS v2.4 initialized. Type 'help' to inspect commands." },
+    { type: 'system', text: "KAUSHAL_OS v2.5 initialized. Type 'help' to inspect commands." },
     { type: 'system', text: "LeetCode status: @GV2023006226 (416 Solved: 179 Easy, 187 Med, 50 Hard)" }
   ]);
   const [inputVal, setInputVal] = useState('');
+  const logContainerRef = useRef(null);
   const bottomRef = useRef(null);
+
+  useEffect(() => {
+    // Attach AutoAnimate for smooth transition when logs are added
+    if (logContainerRef.current && window.autoAnimate) {
+      window.autoAnimate(logContainerRef.current);
+    }
+  }, []);
 
   const handleCommand = (cmd) => {
     const trimmed = cmd.trim().toLowerCase();
@@ -724,7 +841,7 @@ function InteractiveTerminal({ onStrike }) {
         newLogs.push({ type: 'output', text: "Kaushal Dahal | Visakhapatnam, India\nB.Tech CSE @ GITAM University (CGPA: 8.21)\nOpen Source Contributor (ai-memory 15.8k★, munder-difflin 9.5k★)" });
         break;
       case 'skills':
-        newLogs.push({ type: 'output', text: "Languages: Java, Python, C++, TypeScript, SQL, HTML/CSS\nCore CS: DSA, OOPS, DBMS, Computer Networks\nCloud & Web: React, FastAPI, Three.js, GSAP, Docker, Netlify, Render" });
+        newLogs.push({ type: 'output', text: "Languages: Java, Python, C++, TypeScript, SQL, HTML/CSS\nCore CS: DSA, OOPS, DBMS, Computer Networks\nWeb & 3D: React, Three.js, Anime.js, SplitType, AutoAnimate, OGL, FastAPI" });
         break;
       case 'projects':
         newLogs.push({ type: 'output', text: "1. FloatChat (SIH / INCOIS Hybrid RAG Oceanography)\n2. Bajaj HackRx Q&A Engine (FastAPI, Groq, FAISS <5s)\n3. Banking Analytics Dashboard (Python, Streamlit, SQLite)\n4. Custom Kanban Board (Java Singly Linked List + Hash Map)" });
@@ -758,31 +875,31 @@ function InteractiveTerminal({ onStrike }) {
   return React.createElement("section", { id: "terminal", className: "relative" },
     React.createElement("div", { className: "ghost-title" }, "TERMINAL"),
     React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "INTERACTIVE"),
-    React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "TERMINAL"),
+    React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "TERMINAL (AUTOANIMATE)"),
 
     React.createElement("div", { className: "bg-[#121215] border border-white/10 rounded-2xl overflow-hidden shadow-2xl font-mono text-xs" },
-      // Terminal topbar
       React.createElement("div", { className: "bg-[#18181c] px-4 py-3 border-b border-white/5 flex items-center justify-between" },
         React.createElement("div", { className: "flex items-center gap-2" },
           React.createElement("div", { className: "w-3 h-3 rounded-full bg-red-500/80" }),
           React.createElement("div", { className: "w-3 h-3 rounded-full bg-yellow-500/80" }),
           React.createElement("div", { className: "w-3 h-3 rounded-full bg-green-500/80" })
         ),
-        React.createElement("span", { className: "text-gray-400 text-[11px]" }, "kaushal@terminal: ~ (bash)")
+        React.createElement("span", { className: "text-gray-400 text-[11px]" }, "kaushal@terminal: ~ (bash + autoanimate)")
       ),
 
-      // Terminal body
-      React.createElement("div", { className: "p-5 h-64 overflow-y-auto flex flex-col gap-2 text-gray-300" },
+      React.createElement("div", {
+        ref: logContainerRef,
+        className: "p-5 h-64 overflow-y-auto flex flex-col gap-2 text-gray-300"
+      },
         history.map((h, i) =>
           React.createElement("div", {
             key: i,
-            className: h.type === 'input' ? 'text-orange-400' : (h.type === 'system' ? 'text-cyan-400' : 'text-gray-300 whitespace-pre-wrap')
+            className: h.type === 'input' ? 'text-orange-400 font-bold' : (h.type === 'system' ? 'text-cyan-400' : 'text-gray-300 whitespace-pre-wrap')
           }, h.text)
         ),
         React.createElement("div", { ref: bottomRef })
       ),
 
-      // Terminal command bar & quick pill buttons
       React.createElement("div", { className: "bg-[#18181c] p-3 border-t border-white/5 flex flex-col sm:flex-row gap-3 items-center justify-between" },
         React.createElement("form", {
           onSubmit: (e) => { e.preventDefault(); handleCommand(inputVal); },
@@ -812,7 +929,7 @@ function InteractiveTerminal({ onStrike }) {
   );
 }
 
-// Master React App
+// Master React App Component
 function App() {
   useEffect(() => {
     initThree();
