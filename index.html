@@ -45,7 +45,6 @@ tailwind.config = {
 <!-- Libraries: React 18, Babel, Three.js, Lenis, GSAP 3 -->
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -210,111 +209,92 @@ html.lenis, html.lenis body {
 <div id="root" class="relative z-10 w-full min-h-screen"></div>
 
 <!-- React Application Script (Babel Standalone JSX) -->
-<script type="text/babel">
+<script>
 const { useState, useEffect } = React;
-
-/* =====================================================================
-   PURE WEB AUDIO KATANA FX SYNTHESIZER
-   ===================================================================== */
 let audioCtx = null;
 let soundEnabled = true;
-
 function initAudio() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-  if (audioCtx.state === 'suspended') {
+  if (audioCtx.state === "suspended") {
     audioCtx.resume();
   }
 }
-
 function playKatanaSound() {
   if (!soundEnabled) return;
   try {
     initAudio();
     const now = audioCtx.currentTime;
-
     const bufSize = audioCtx.sampleRate * 0.28;
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.75;
-
     const noise = audioCtx.createBufferSource();
     noise.buffer = buf;
-
     const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
+    filter.type = "bandpass";
     filter.frequency.setValueAtTime(900, now);
     filter.frequency.exponentialRampToValueAtTime(4200, now + 0.08);
     filter.frequency.exponentialRampToValueAtTime(500, now + 0.28);
     filter.Q.value = 5;
-
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.01, now);
     gain.gain.linearRampToValueAtTime(0.85, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
+    gain.gain.exponentialRampToValueAtTime(1e-3, now + 0.28);
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
     noise.start(now);
-
     const osc = audioCtx.createOscillator();
     const oscGain = audioCtx.createGain();
-    osc.type = 'sine';
+    osc.type = "sine";
     osc.frequency.setValueAtTime(3400, now);
     osc.frequency.exponentialRampToValueAtTime(1100, now + 0.32);
-
     oscGain.gain.setValueAtTime(0.35, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-
+    oscGain.gain.exponentialRampToValueAtTime(1e-3, now + 0.32);
     osc.connect(oscGain);
     oscGain.connect(audioCtx.destination);
     osc.start(now);
     osc.stop(now + 0.32);
-  } catch(e) {}
+  } catch (e) {
+  }
 }
-
-/* =====================================================================
-   2D LIGHTNING & SPARKS CANVAS LOGIC
-   ===================================================================== */
-const lCanvas = document.getElementById('lightning-canvas');
-const lCtx = lCanvas.getContext('2d');
+const lCanvas = document.getElementById("lightning-canvas");
+const lCtx = lCanvas.getContext("2d");
 let lightningArcs = [];
 let sparks = [];
-
 function resizeLightning() {
   lCanvas.width = window.innerWidth;
   lCanvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resizeLightning);
+window.addEventListener("resize", resizeLightning);
 resizeLightning();
-
 function addLightningBolt(x1, y1, x2, y2) {
-  const points = [{x: x1, y: y1}];
+  const points = [{ x: x1, y: y1 }];
   const dist = Math.hypot(x2 - x1, y2 - y1);
   const steps = Math.floor(dist / 28);
   for (let i = 1; i < steps; i++) {
     const t = i / steps;
     const nx = x1 + (x2 - x1) * t + (Math.random() - 0.5) * 70;
     const ny = y1 + (y2 - y1) * t + (Math.random() - 0.5) * 70;
-    points.push({x: nx, y: ny});
+    points.push({ x: nx, y: ny });
   }
-  points.push({x: x2, y: y2});
+  points.push({ x: x2, y: y2 });
   lightningArcs.push({
     points,
     life: 14,
-    color: Math.random() > 0.4 ? '#00f2ff' : '#ff1a40'
+    color: Math.random() > 0.4 ? "#00f2ff" : "#ff1a40"
   });
 }
-
 function emitSparks(x, y, count = 70) {
-  const colors = ['#ffffff', '#00f2ff', '#ff1a40', '#ffd000'];
+  const colors = ["#ffffff", "#00f2ff", "#ff1a40", "#ffd000"];
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = Math.random() * 16 + 4;
     sparks.push({
-      x, y,
+      x,
+      y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       color: colors[Math.floor(Math.random() * colors.length)],
@@ -323,10 +303,8 @@ function emitSparks(x, y, count = 70) {
     });
   }
 }
-
 function render2DFX() {
   lCtx.clearRect(0, 0, lCanvas.width, lCanvas.height);
-
   for (let i = sparks.length - 1; i >= 0; i--) {
     const s = sparks[i];
     s.x += s.vx;
@@ -334,7 +312,6 @@ function render2DFX() {
     s.vy += 0.2;
     s.vx *= 0.98;
     s.life--;
-
     const alpha = Math.max(0, s.life / s.maxLife);
     lCtx.save();
     lCtx.globalAlpha = alpha;
@@ -345,10 +322,8 @@ function render2DFX() {
     lCtx.arc(s.x, s.y, 2, 0, Math.PI * 2);
     lCtx.fill();
     lCtx.restore();
-
     if (s.life <= 0) sparks.splice(i, 1);
   }
-
   for (let i = lightningArcs.length - 1; i >= 0; i--) {
     const arc = lightningArcs[i];
     lCtx.save();
@@ -363,143 +338,109 @@ function render2DFX() {
     }
     lCtx.stroke();
     lCtx.restore();
-
     arc.life--;
     if (arc.life <= 0) lightningArcs.splice(i, 1);
   }
-
   requestAnimationFrame(render2DFX);
 }
 render2DFX();
-
-/* =====================================================================
-   GLOBAL VECTOR KATANA STRIKE FUNCTION
-   ===================================================================== */
 function triggerVectorSlash() {
   playKatanaSound();
-
   const w = window.innerWidth;
   const h = window.innerHeight;
-
   const x1 = Math.random() > 0.5 ? 0 : w * 0.15;
   const y1 = Math.random() * (h * 0.35);
   const x2 = Math.random() > 0.5 ? w : w * 0.85;
   const y2 = h * 0.65 + Math.random() * (h * 0.35);
-
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
-
   emitSparks(midX, midY, 90);
   addLightningBolt(x1, y1, x2, y2);
   addLightningBolt(x1 + 50, y1, x2 - 50, y2);
-
-  const flash = document.getElementById('impact-flash');
+  const flash = document.getElementById("impact-flash");
   gsap.fromTo(flash, { opacity: 0.9 }, { opacity: 0, duration: 0.22, ease: "power2.out" });
-
-  const path = document.getElementById('vector-slash-path');
-  const d = `M ${x1} ${y1} Q ${midX + (Math.random()-0.5)*180} ${midY + (Math.random()-0.5)*180} ${x2} ${y2}`;
-  path.setAttribute('d', d);
-
-  const len = 2000;
+  const path = document.getElementById("vector-slash-path");
+  const d = `M ${x1} ${y1} Q ${midX + (Math.random() - 0.5) * 180} ${midY + (Math.random() - 0.5) * 180} ${x2} ${y2}`;
+  path.setAttribute("d", d);
+  const len = 2e3;
   path.style.strokeDasharray = len;
   path.style.strokeDashoffset = len;
-
-  gsap.fromTo(path,
+  gsap.fromTo(
+    path,
     { strokeDashoffset: len, opacity: 1 },
     { strokeDashoffset: 0, duration: 0.16, ease: "power4.inOut", onComplete: () => {
       gsap.to(path, { opacity: 0, duration: 0.25 });
-    }}
+    } }
   );
 }
-
-window.addEventListener('mousedown', (e) => {
-  if (e.target.closest('button') || e.target.closest('a')) return;
+window.addEventListener("mousedown", (e) => {
+  if (e.target.closest("button") || e.target.closest("a")) return;
   triggerVectorSlash();
 });
-
-/* =====================================================================
-   THREE.JS 3D WEBGL ENGINE (Interactive 3D Katana & Cyber Orbit)
-   ===================================================================== */
 function initThreeScene() {
-  const container = document.getElementById('three-canvas-container');
+  const container = document.getElementById("three-canvas-container");
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x040507, 0.035);
-
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  scene.fog = new THREE.FogExp2(263431, 0.035);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1e3);
   camera.position.z = 18;
-
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
-
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  const ambientLight = new THREE.AmbientLight(16777215, 0.6);
   scene.add(ambientLight);
-
-  const lightCyan = new THREE.PointLight(0x00f2ff, 4, 60);
+  const lightCyan = new THREE.PointLight(62207, 4, 60);
   lightCyan.position.set(10, 10, 10);
   scene.add(lightCyan);
-
-  const lightCrimson = new THREE.PointLight(0xff1a40, 5, 60);
+  const lightCrimson = new THREE.PointLight(16718400, 5, 60);
   lightCrimson.position.set(-10, -10, 10);
   scene.add(lightCrimson);
-
   const mainGroup = new THREE.Group();
   scene.add(mainGroup);
-
   const bladeGeo = new THREE.BoxGeometry(0.35, 14, 0.08);
   const bladeMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0,
+    color: 14870768,
     metalness: 0.95,
     roughness: 0.1,
-    emissive: 0x00f2ff,
+    emissive: 62207,
     emissiveIntensity: 0.25
   });
   const blade = new THREE.Mesh(bladeGeo, bladeMat);
   blade.rotation.z = Math.PI / 4;
   mainGroup.add(blade);
-
   const tsubaGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.15, 32);
-  const tsubaMat = new THREE.MeshStandardMaterial({ color: 0xffd000, metalness: 0.9, roughness: 0.2 });
+  const tsubaMat = new THREE.MeshStandardMaterial({ color: 16764928, metalness: 0.9, roughness: 0.2 });
   const tsuba = new THREE.Mesh(tsubaGeo, tsubaMat);
   tsuba.rotation.z = Math.PI / 4;
   tsuba.position.set(-3, -3, 0);
   mainGroup.add(tsuba);
-
   const ring1Geo = new THREE.TorusGeometry(6, 0.06, 16, 100);
-  const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x00f2ff, wireframe: true });
+  const ring1Mat = new THREE.MeshBasicMaterial({ color: 62207, wireframe: true });
   const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
   mainGroup.add(ring1);
-
   const ring2Geo = new THREE.TorusGeometry(7.5, 0.04, 16, 100);
-  const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xff1a40, wireframe: true });
+  const ring2Mat = new THREE.MeshBasicMaterial({ color: 16718400, wireframe: true });
   const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
   ring2.rotation.x = Math.PI / 3;
   mainGroup.add(ring2);
-
   const particleCount = 1800;
   const particleGeo = new THREE.BufferGeometry();
   const positions = new Float32Array(particleCount * 3);
   const colors = new Float32Array(particleCount * 3);
-
-  const c1 = new THREE.Color(0x00f2ff);
-  const c2 = new THREE.Color(0xff1a40);
-
+  const c1 = new THREE.Color(62207);
+  const c2 = new THREE.Color(16718400);
   for (let i = 0; i < particleCount; i++) {
     const i3 = i * 3;
     positions[i3] = (Math.random() - 0.5) * 45;
     positions[i3 + 1] = (Math.random() - 0.5) * 45;
     positions[i3 + 2] = (Math.random() - 0.5) * 45;
-
     const chosen = Math.random() > 0.5 ? c1 : c2;
     colors[i3] = chosen.r;
     colors[i3 + 1] = chosen.g;
     colors[i3 + 2] = chosen.b;
   }
-
-  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
+  particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  particleGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const particleMat = new THREE.PointsMaterial({
     size: 0.12,
     vertexColors: true,
@@ -508,261 +449,165 @@ function initThreeScene() {
   });
   const particleField = new THREE.Points(particleGeo, particleMat);
   scene.add(particleField);
-
   let mouseX = 0, mouseY = 0;
-  window.addEventListener('mousemove', (e) => {
+  window.addEventListener("mousemove", (e) => {
     mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
     mouseY = (e.clientY / window.innerHeight - 0.5) * -2;
   });
-
-  window.addEventListener('resize', () => {
+  window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
-
   let scrollProgress = 0;
-  window.addEventListener('scroll', () => {
+  window.addEventListener("scroll", () => {
     scrollProgress = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
   });
-
   function animateThree() {
     requestAnimationFrame(animateThree);
-
-    mainGroup.rotation.y += 0.008;
+    mainGroup.rotation.y += 8e-3;
     mainGroup.rotation.x = mouseY * 0.4 + scrollProgress * 2.5;
     mainGroup.rotation.z = mouseX * 0.4;
-
     ring1.rotation.z += 0.01;
     ring2.rotation.y += 0.012;
-    particleField.rotation.y -= 0.001;
-
+    particleField.rotation.y -= 1e-3;
     camera.position.x += (mouseX * 2.5 - camera.position.x) * 0.05;
     camera.position.y += (mouseY * 2.5 - camera.position.y) * 0.05;
     camera.position.z = 18 - scrollProgress * 6;
-
     renderer.render(scene, camera);
   }
   animateThree();
 }
-
-/* =====================================================================
-   REACT COMPONENTS (With Kaushal Dahal's Real Resume Details)
-   ===================================================================== */
-
-// HUD Navigation
 function HUDNavbar({ onStrike, soundOn, toggleSound }) {
-  return (
-    <header className="fixed top-6 left-6 right-6 flex justify-between items-center z-50 pointer-events-none">
-      <div className="pointer-events-auto flex items-center gap-4 font-cinzel font-black tracking-widest text-lg drop-shadow-[0_0_20px_rgba(255,26,64,0.6)]">
-        <div className="w-10 h-10 bg-crimson text-white font-kanji font-black text-2xl flex items-center justify-center rounded shadow-[0_0_20px_#ff1a40]">
-          侍
-        </div>
-        <span className="hidden sm:inline">KAUSHAL DAHAL // SHADOW RONIN</span>
-      </div>
-
-      <div className="pointer-events-auto flex items-center gap-3">
-        <a 
-          href="https://github.com/kdahal7" 
-          target="_blank" 
-          rel="noreferrer"
-          className="bg-surface/80 border border-white/10 hover:border-cyan-neon px-4 py-2 rounded-full font-mono text-xs text-cyan-neon backdrop-blur transition-all duration-200 hover:-translate-y-0.5"
-        >
-          GITHUB ↗
-        </a>
-        <a 
-          href="https://linkedin.com/in/kaushal-dahal-921371293/" 
-          target="_blank" 
-          rel="noreferrer"
-          className="bg-surface/80 border border-white/10 hover:border-cyan-neon px-4 py-2 rounded-full font-mono text-xs text-white backdrop-blur transition-all duration-200 hover:-translate-y-0.5"
-        >
-          LINKEDIN ↗
-        </a>
-        <button 
-          onClick={toggleSound}
-          className="bg-surface/80 border border-white/10 hover:border-crimson px-4 py-2 rounded-full font-mono text-xs text-white backdrop-blur transition-all duration-200 hover:-translate-y-0.5"
-        >
-          {soundOn ? '🔊 ON' : '🔇 OFF'}
-        </button>
-        <button 
-          onClick={onStrike}
-          className="bg-crimson/20 border border-crimson hover:bg-crimson hover:shadow-[0_0_25px_#ff1a40] px-5 py-2 rounded-full font-mono text-xs text-crimson hover:text-white transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          ⚡ STRIKE
-        </button>
-      </div>
-    </header>
-  );
+  return /* @__PURE__ */ React.createElement("header", { className: "fixed top-6 left-6 right-6 flex justify-between items-center z-50 pointer-events-none" }, /* @__PURE__ */ React.createElement("div", { className: "pointer-events-auto flex items-center gap-4 font-cinzel font-black tracking-widest text-lg drop-shadow-[0_0_20px_rgba(255,26,64,0.6)]" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 bg-crimson text-white font-kanji font-black text-2xl flex items-center justify-center rounded shadow-[0_0_20px_#ff1a40]" }, "\u4F8D"), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "KAUSHAL DAHAL // SHADOW RONIN")), /* @__PURE__ */ React.createElement("div", { className: "pointer-events-auto flex items-center gap-3" }, /* @__PURE__ */ React.createElement(
+    "a",
+    {
+      href: "https://github.com/kdahal7",
+      target: "_blank",
+      rel: "noreferrer",
+      className: "bg-surface/80 border border-white/10 hover:border-cyan-neon px-4 py-2 rounded-full font-mono text-xs text-cyan-neon backdrop-blur transition-all duration-200 hover:-translate-y-0.5"
+    },
+    "GITHUB \u2197"
+  ), /* @__PURE__ */ React.createElement(
+    "a",
+    {
+      href: "https://linkedin.com/in/kaushal-dahal-921371293/",
+      target: "_blank",
+      rel: "noreferrer",
+      className: "bg-surface/80 border border-white/10 hover:border-cyan-neon px-4 py-2 rounded-full font-mono text-xs text-white backdrop-blur transition-all duration-200 hover:-translate-y-0.5"
+    },
+    "LINKEDIN \u2197"
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: toggleSound,
+      className: "bg-surface/80 border border-white/10 hover:border-crimson px-4 py-2 rounded-full font-mono text-xs text-white backdrop-blur transition-all duration-200 hover:-translate-y-0.5"
+    },
+    soundOn ? "\u{1F50A} ON" : "\u{1F507} OFF"
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: onStrike,
+      className: "bg-crimson/20 border border-crimson hover:bg-crimson hover:shadow-[0_0_25px_#ff1a40] px-5 py-2 rounded-full font-mono text-xs text-crimson hover:text-white transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2"
+    },
+    "\u26A1 STRIKE"
+  )));
 }
-
-// Chapter I: Hero Section
 function HeroSection({ onStrike }) {
-  return (
-    <section className="min-h-screen flex flex-col justify-center items-center text-center px-6 relative pt-20">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-kanji text-[34vw] font-black text-white/[0.02] pointer-events-none select-none">
-        無双
-      </div>
-
-      <div className="font-mono text-xs md:text-sm tracking-[6px] text-crimson uppercase mb-4 drop-shadow-[0_0_12px_#ff1a40]">
-        ACT I // B.TECH CSE @ GITAM UNIVERSITY (CGPA: 8.21)
-      </div>
-
-      <h1 className="font-orbitron font-black text-5xl md:text-8xl lg:text-9xl tracking-tight uppercase leading-none mb-6">
-        KAUSHAL<br/>
-        <span className="relative inline-block text-white drop-shadow-[0_0_30px_rgba(0,242,255,0.7)]">
-          DAHAL
-          <span className="absolute -left-6 top-1/2 w-[115%] h-1 bg-gradient-to-r from-transparent via-white to-cyan-neon -rotate-2 shadow-[0_0_15px_#00f2ff]"></span>
-        </span>
-      </h1>
-
-      <p className="text-gray-300 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
-        Full-Stack Systems & AI Engineer from Visakhapatnam, India. Open source contributor to <span className="text-cyan-neon font-semibold">ai-memory (15.8k★)</span> & <span className="text-crimson font-semibold">munder-difflin (9.5k★)</span>.
-      </p>
-
-      <div className="flex flex-wrap justify-center gap-5 z-20">
-        <button 
-          onClick={onStrike}
-          className="bg-gradient-to-r from-crimson to-crimson-deep text-white font-orbitron font-bold text-sm tracking-widest px-8 py-4 rounded shadow-[0_0_30px_rgba(255,26,64,0.6)] hover:shadow-[0_0_45px_#ff1a40] hover:scale-105 transition-all duration-200"
-        >
-          DRAW KATANA ⚡
-        </button>
-        <a 
-          href="#opensource"
-          className="bg-surface/80 border border-white/10 hover:border-cyan-neon text-cyan-neon font-mono text-sm tracking-wider px-8 py-4 rounded backdrop-blur hover:shadow-[0_0_20px_rgba(0,242,255,0.4)] transition-all duration-200"
-        >
-          EXPLORE ARSENAL ↓
-        </a>
-      </div>
-
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 font-mono text-[11px] tracking-widest text-gray-500 animate-bounce">
-        <span>SCROLL TO UNLEASH</span>
-        <div className="w-0.5 h-8 bg-gradient-to-b from-crimson to-transparent"></div>
-      </div>
-    </section>
-  );
+  return /* @__PURE__ */ React.createElement("section", { className: "min-h-screen flex flex-col justify-center items-center text-center px-6 relative pt-20" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-kanji text-[34vw] font-black text-white/[0.02] pointer-events-none select-none" }, "\u7121\u53CC"), /* @__PURE__ */ React.createElement("div", { className: "font-mono text-xs md:text-sm tracking-[6px] text-crimson uppercase mb-4 drop-shadow-[0_0_12px_#ff1a40]" }, "ACT I // B.TECH CSE @ GITAM UNIVERSITY (CGPA: 8.21)"), /* @__PURE__ */ React.createElement("h1", { className: "font-orbitron font-black text-5xl md:text-8xl lg:text-9xl tracking-tight uppercase leading-none mb-6" }, "KAUSHAL", /* @__PURE__ */ React.createElement("br", null), /* @__PURE__ */ React.createElement("span", { className: "relative inline-block text-white drop-shadow-[0_0_30px_rgba(0,242,255,0.7)]" }, "DAHAL", /* @__PURE__ */ React.createElement("span", { className: "absolute -left-6 top-1/2 w-[115%] h-1 bg-gradient-to-r from-transparent via-white to-cyan-neon -rotate-2 shadow-[0_0_15px_#00f2ff]" }))), /* @__PURE__ */ React.createElement("p", { className: "text-gray-300 text-lg md:text-xl max-w-2xl leading-relaxed mb-8" }, "Full-Stack Systems & AI Engineer from Visakhapatnam, India. Open source contributor to ", /* @__PURE__ */ React.createElement("span", { className: "text-cyan-neon font-semibold" }, "ai-memory (15.8k\u2605)"), " & ", /* @__PURE__ */ React.createElement("span", { className: "text-crimson font-semibold" }, "munder-difflin (9.5k\u2605)"), "."), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-5 z-20" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: onStrike,
+      className: "bg-gradient-to-r from-crimson to-crimson-deep text-white font-orbitron font-bold text-sm tracking-widest px-8 py-4 rounded shadow-[0_0_30px_rgba(255,26,64,0.6)] hover:shadow-[0_0_45px_#ff1a40] hover:scale-105 transition-all duration-200"
+    },
+    "DRAW KATANA \u26A1"
+  ), /* @__PURE__ */ React.createElement(
+    "a",
+    {
+      href: "#opensource",
+      className: "bg-surface/80 border border-white/10 hover:border-cyan-neon text-cyan-neon font-mono text-sm tracking-wider px-8 py-4 rounded backdrop-blur hover:shadow-[0_0_20px_rgba(0,242,255,0.4)] transition-all duration-200"
+    },
+    "EXPLORE ARSENAL \u2193"
+  )), /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 font-mono text-[11px] tracking-widest text-gray-500 animate-bounce" }, /* @__PURE__ */ React.createElement("span", null, "SCROLL TO UNLEASH"), /* @__PURE__ */ React.createElement("div", { className: "w-0.5 h-8 bg-gradient-to-b from-crimson to-transparent" })));
 }
-
-// Chapter II: Open Source Contributions (Real PRs from Resume)
 function OpenSourceSection({ onStrike }) {
   const prs = [
     {
       repo: "ai-memory",
-      stars: "15.8k★",
+      stars: "15.8k\u2605",
       lang: "Rust",
       desc: "Resolved Pi/OMP hook collision via agent-distinct filenames; implemented OMP profile routing (--profile) and automated stale hook cleanup.",
       prUrl: "https://github.com/akitaonrails/ai-memory/pull/422"
     },
     {
       repo: "munder-difflin",
-      stars: "9.5k★",
+      stars: "9.5k\u2605",
       lang: "TypeScript",
       desc: "Patched cross-platform tilde-expansion in core statAbs API for Windows backslashes (~\\) and bare ~; added automated test suite.",
       prUrl: "https://github.com/HarnessMD/munder-difflin/pull/179"
     },
     {
       repo: "Domoticz",
-      stars: "3.8k★",
+      stars: "3.8k\u2605",
       lang: "C++",
       desc: "Corrected invalid %q format specifiers in WebServer and fixed unclosed parenthesis in BasePush telemetry logs to prevent format string errors.",
       prUrl: "https://github.com/domoticz/domoticz/pull/6969"
     }
   ];
-
-  return (
-    <section id="opensource" className="py-24 px-8 max-w-7xl mx-auto">
-      <div className="text-center mb-16">
-        <span className="font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3">ACT II // OPEN SOURCE CHRONICLES</span>
-        <h2 className="font-cinzel font-black text-4xl md:text-6xl tracking-wide">GLOBAL BATTLE CONTRIBUTIONS</h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {prs.map((p, idx) => (
-          <div 
-            key={idx}
-            className="stance-card bg-surface/75 border border-white/10 hover:border-cyan-neon p-8 rounded-lg backdrop-blur-xl relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(0,242,255,0.2)] group flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="font-mono text-xs bg-cyan-neon/10 border border-cyan-neon/30 text-cyan-neon px-3 py-1 rounded">
-                  {p.stars} • {p.lang}
-                </span>
-                <span className="font-kanji text-2xl text-crimson">刀</span>
-              </div>
-              <h3 className="font-orbitron font-bold text-2xl text-white mb-3">{p.repo}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed mb-6">{p.desc}</p>
-            </div>
-            
-            <a 
-              href={p.prUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={onStrike}
-              className="inline-flex items-center gap-2 text-cyan-neon hover:text-white font-mono text-xs tracking-wider transition-colors pt-4 border-t border-white/10"
-            >
-              INSPECT MERGED PR ↗
-            </a>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return /* @__PURE__ */ React.createElement("section", { id: "opensource", className: "py-24 px-8 max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-16" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT II // OPEN SOURCE CHRONICLES"), /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-6xl tracking-wide" }, "GLOBAL BATTLE CONTRIBUTIONS")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-8" }, prs.map((p, idx) => /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      key: idx,
+      className: "stance-card bg-surface/75 border border-white/10 hover:border-cyan-neon p-8 rounded-lg backdrop-blur-xl relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(0,242,255,0.2)] group flex flex-col justify-between"
+    },
+    /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs bg-cyan-neon/10 border border-cyan-neon/30 text-cyan-neon px-3 py-1 rounded" }, p.stars, " \u2022 ", p.lang), /* @__PURE__ */ React.createElement("span", { className: "font-kanji text-2xl text-crimson" }, "\u5200")), /* @__PURE__ */ React.createElement("h3", { className: "font-orbitron font-bold text-2xl text-white mb-3" }, p.repo), /* @__PURE__ */ React.createElement("p", { className: "text-gray-400 text-sm leading-relaxed mb-6" }, p.desc)),
+    /* @__PURE__ */ React.createElement(
+      "a",
+      {
+        href: p.prUrl,
+        target: "_blank",
+        rel: "noreferrer",
+        onClick: onStrike,
+        className: "inline-flex items-center gap-2 text-cyan-neon hover:text-white font-mono text-xs tracking-wider transition-colors pt-4 border-t border-white/10"
+      },
+      "INSPECT MERGED PR \u2197"
+    )
+  ))));
 }
-
-// Chapter III: Combat Stances (Technical Skills)
 function StancesSection() {
   const stances = [
     {
-      kanji: "斬",
+      kanji: "\u65AC",
       name: "Stance 01: Core CS & Systems",
       desc: "Robust foundation in data structures & algorithms, low-level pointer architecture, object-oriented design patterns, and DBMS.",
       tech: ["Java", "C++", "Python", "DSA", "OOPS", "DBMS", "Computer Networks"]
     },
     {
-      kanji: "雷",
+      kanji: "\u96F7",
       name: "Stance 02: Full-Stack & Web Engines",
       desc: "Creating high-performance reactive web applications, REST API contracts, responsive interfaces, and interactive dashboards.",
       tech: ["TypeScript", "React.js", "SQL (MySQL / SQLite)", "HTML5 / CSS3", "Tailwind CSS", "Streamlit", "Plotly"]
     },
     {
-      kanji: "影",
+      kanji: "\u5F71",
       name: "Stance 03: AI & Production Ops",
       desc: "Deploying high-velocity cloud deployments, hybrid RAG with vector search, prompt engineering, and automated testing.",
       tech: ["FastAPI", "Hybrid RAG", "FAISS", "Prompt Engineering", "Git / GitHub", "Netlify", "Render"]
     }
   ];
-
-  return (
-    <section id="stances" className="py-24 px-8 max-w-7xl mx-auto">
-      <div className="text-center mb-16">
-        <span className="font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3">ACT III // TECHNICAL WEAPONRY</span>
-        <h2 className="font-cinzel font-black text-4xl md:text-6xl tracking-wide">COMBAT STANCES</h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {stances.map((s, idx) => (
-          <div 
-            key={idx}
-            className="stance-card bg-surface/75 border border-white/10 hover:border-cyan-neon p-8 rounded-lg backdrop-blur-xl relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(0,242,255,0.2)] group"
-          >
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-crimson to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div className="font-kanji text-5xl text-crimson mb-4 drop-shadow-[0_0_20px_#ff1a40]">{s.kanji}</div>
-            <h3 className="font-orbitron font-bold text-xl text-white mb-3">{s.name}</h3>
-            <p className="text-gray-400 text-sm leading-relaxed mb-6">{s.desc}</p>
-            <div className="flex flex-wrap gap-2">
-              {s.tech.map((t, i) => (
-                <span key={i} className="font-mono text-xs bg-white/5 border border-white/10 px-3 py-1.5 rounded text-gray-300">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return /* @__PURE__ */ React.createElement("section", { id: "stances", className: "py-24 px-8 max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-16" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT III // TECHNICAL WEAPONRY"), /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-6xl tracking-wide" }, "COMBAT STANCES")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-8" }, stances.map((s, idx) => /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      key: idx,
+      className: "stance-card bg-surface/75 border border-white/10 hover:border-cyan-neon p-8 rounded-lg backdrop-blur-xl relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(0,242,255,0.2)] group"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-crimson to-transparent opacity-0 group-hover:opacity-100 transition-opacity" }),
+    /* @__PURE__ */ React.createElement("div", { className: "font-kanji text-5xl text-crimson mb-4 drop-shadow-[0_0_20px_#ff1a40]" }, s.kanji),
+    /* @__PURE__ */ React.createElement("h3", { className: "font-orbitron font-bold text-xl text-white mb-3" }, s.name),
+    /* @__PURE__ */ React.createElement("p", { className: "text-gray-400 text-sm leading-relaxed mb-6" }, s.desc),
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, s.tech.map((t, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "font-mono text-xs bg-white/5 border border-white/10 px-3 py-1.5 rounded text-gray-300" }, t)))
+  ))));
 }
-
-// Chapter IV: Battle Records (Featured Projects & Experience)
 function ProjectsSection({ onStrike }) {
   const projects = [
     {
@@ -794,118 +639,35 @@ function ProjectsSection({ onStrike }) {
       stack: ["Java", "Singly Linked List", "Hash Map", "O(1) Retrieval"]
     }
   ];
-
-  return (
-    <section id="projects" className="py-24 px-8 max-w-7xl mx-auto">
-      <div className="text-center mb-16">
-        <span className="font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3">ACT IV // BATTLE RECORDS</span>
-        <h2 className="font-cinzel font-black text-4xl md:text-6xl tracking-wide">FORGED PROJECTS</h2>
-      </div>
-
-      <div className="flex flex-col gap-14">
-        {projects.map((p, idx) => (
-          <article 
-            key={idx}
-            className="project-row grid grid-cols-1 lg:grid-cols-2 gap-10 items-center bg-surface/85 border border-cyan-neon/20 hover:border-crimson p-10 rounded-xl backdrop-blur-2xl shadow-2xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_rgba(255,26,64,0.25)] group"
-          >
-            <div className="h-80 bg-gradient-to-br from-[#121724] to-[#07090e] rounded-lg relative overflow-hidden flex flex-col items-center justify-center border border-white/10 p-6 text-center">
-              <div className="absolute w-[150%] h-0.5 bg-gradient-to-r from-transparent via-white to-cyan-neon -rotate-25 shadow-[0_0_15px_#00f2ff]"></div>
-              <div className="font-cinzel font-black text-4xl text-cyan-neon drop-shadow-[0_0_20px_#00f2ff] mb-2">
-                PROJECT // {p.id}
-              </div>
-              <div className="font-mono text-xs text-gray-400 max-w-xs">{p.title}</div>
-            </div>
-
-            <div>
-              <span className="font-mono text-xs text-cyan-neon tracking-[3px] uppercase block mb-2">{p.cat}</span>
-              <h3 className="font-cinzel font-bold text-3xl text-white mb-4">{p.title}</h3>
-              <p className="text-gray-400 text-base leading-relaxed mb-6">{p.desc}</p>
-              
-              <div className="flex flex-wrap gap-2 mb-8">
-                {p.stack.map((t, i) => (
-                  <span key={i} className="font-mono text-xs bg-white/5 border border-white/10 px-3 py-1 rounded text-cyan-neon">
-                    {t}
-                  </span>
-                ))}
-              </div>
-
-              <button 
-                onClick={onStrike}
-                className="inline-flex items-center gap-3 bg-gradient-to-r from-crimson to-crimson-deep text-white font-orbitron font-bold text-xs tracking-widest px-6 py-3.5 rounded shadow-[0_0_20px_rgba(255,26,64,0.6)] hover:shadow-[0_0_35px_#ff1a40] transition-all hover:scale-105"
-              >
-                INSPECT DETAILS ⚡
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
+  return /* @__PURE__ */ React.createElement("section", { id: "projects", className: "py-24 px-8 max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-16" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT IV // BATTLE RECORDS"), /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-6xl tracking-wide" }, "FORGED PROJECTS")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-14" }, projects.map((p, idx) => /* @__PURE__ */ React.createElement(
+    "article",
+    {
+      key: idx,
+      className: "project-row grid grid-cols-1 lg:grid-cols-2 gap-10 items-center bg-surface/85 border border-cyan-neon/20 hover:border-crimson p-10 rounded-xl backdrop-blur-2xl shadow-2xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_rgba(255,26,64,0.25)] group"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "h-80 bg-gradient-to-br from-[#121724] to-[#07090e] rounded-lg relative overflow-hidden flex flex-col items-center justify-center border border-white/10 p-6 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "absolute w-[150%] h-0.5 bg-gradient-to-r from-transparent via-white to-cyan-neon -rotate-25 shadow-[0_0_15px_#00f2ff]" }), /* @__PURE__ */ React.createElement("div", { className: "font-cinzel font-black text-4xl text-cyan-neon drop-shadow-[0_0_20px_#00f2ff] mb-2" }, "PROJECT // ", p.id), /* @__PURE__ */ React.createElement("div", { className: "font-mono text-xs text-gray-400 max-w-xs" }, p.title)),
+    /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[3px] uppercase block mb-2" }, p.cat), /* @__PURE__ */ React.createElement("h3", { className: "font-cinzel font-bold text-3xl text-white mb-4" }, p.title), /* @__PURE__ */ React.createElement("p", { className: "text-gray-400 text-base leading-relaxed mb-6" }, p.desc), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-8" }, p.stack.map((t, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "font-mono text-xs bg-white/5 border border-white/10 px-3 py-1 rounded text-cyan-neon" }, t))), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: onStrike,
+        className: "inline-flex items-center gap-3 bg-gradient-to-r from-crimson to-crimson-deep text-white font-orbitron font-bold text-xs tracking-widest px-6 py-3.5 rounded shadow-[0_0_20px_rgba(255,26,64,0.6)] hover:shadow-[0_0_35px_#ff1a40] transition-all hover:scale-105"
+      },
+      "INSPECT DETAILS \u26A1"
+    ))
+  ))));
 }
-
-// Chapter V: Live GitHub & LeetCode Arena (From uploaded images)
 function LiveArenaSection() {
-  return (
-    <section className="py-24 px-8 max-w-7xl mx-auto">
-      <div className="text-center mb-16">
-        <span className="font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3">ACT V // COMBAT ARENA</span>
-        <h2 className="font-cinzel font-black text-4xl md:text-6xl tracking-wide">LIVE CODE TELEMETRY</h2>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <!-- LeetCode Dynamic Stats Card -->
-        <div className="bg-surface/90 border border-white/10 hover:border-cyan-neon p-8 rounded-xl backdrop-blur-xl flex flex-col justify-between shadow-2xl">
-          <div>
-            <div className="flex justify-between items-center mb-6">
-              <span className="font-mono text-xs tracking-widest text-cyan-neon">LEETCODE BATTLE STATS</span>
-              <span className="font-mono text-xs text-gray-400">@GV2023006647</span>
-            </div>
-            <div className="flex justify-center items-center overflow-hidden rounded-lg">
-              <img 
-                src="https://leetcard.jacoblin.cool/GV2023006647?theme=dark&font=Plus_Jakarta_Sans&border=0" 
-                alt="Kaushal Dahal LeetCode Stats"
-                className="w-full max-w-md hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-          </div>
-          <p className="font-mono text-xs text-gray-500 text-center mt-6">
-            Live telemetry synced dynamically with LeetCode API.
-          </p>
-        </div>
-
-        <!-- GitHub Activity & Experience Card -->
-        <div className="bg-surface/90 border border-white/10 hover:border-crimson p-8 rounded-xl backdrop-blur-xl flex flex-col justify-between shadow-2xl">
-          <div>
-            <div className="flex justify-between items-center mb-6">
-              <span className="font-mono text-xs tracking-widest text-crimson">INTERNSHIP & PRODUCTION</span>
-              <span className="font-mono text-xs text-gray-400">MAY 2026 - JUL 2026</span>
-            </div>
-            <h3 className="font-orbitron text-2xl font-bold text-white mb-2">Kshatriya Maunas Parivar</h3>
-            <span className="font-mono text-xs text-cyan-neon block mb-4">AI-Assisted Web Developer Intern (maunas.in)</span>
-            <ul className="text-gray-300 text-sm space-y-2 mb-6">
-              <li>• Built and deployed community web platform using AI-assisted coding to generate React interfaces.</li>
-              <li>• Troubleshot CORS preflight, Netlify proxy routing, and mobile carrier timeouts (Jio/Airtel).</li>
-              <li>• Managed production deployment, domain routing, and smoke testing across Netlify and Render.</li>
-            </ul>
-          </div>
-
-          <div className="pt-4 border-t border-white/10 flex justify-between items-center">
-            <span className="font-mono text-xs text-gray-400">Certifications:</span>
-            <div className="flex gap-2">
-              <span className="font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300">Google UX Design</span>
-              <span className="font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300">JHU HTML Web Dev</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return /* @__PURE__ */ React.createElement("section", { className: "py-24 px-8 max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-16" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT V // COMBAT ARENA"), /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-6xl tracking-wide" }, "LIVE CODE TELEMETRY")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch" }, /* @__PURE__ */ React.createElement("div", { className: "bg-surface/90 border border-white/10 hover:border-cyan-neon p-8 rounded-xl backdrop-blur-xl flex flex-col justify-between shadow-2xl" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-6" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs tracking-widest text-cyan-neon" }, "LEETCODE BATTLE STATS"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "@GV2023006647")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center items-center overflow-hidden rounded-lg" }, /* @__PURE__ */ React.createElement(
+    "img",
+    {
+      src: "https://leetcard.jacoblin.cool/GV2023006647?theme=dark&font=Plus_Jakarta_Sans&border=0",
+      alt: "Kaushal Dahal LeetCode Stats",
+      className: "w-full max-w-md hover:scale-105 transition-transform duration-300"
+    }
+  ))), /* @__PURE__ */ React.createElement("p", { className: "font-mono text-xs text-gray-500 text-center mt-6" }, "Live telemetry synced dynamically with LeetCode API.")), /* @__PURE__ */ React.createElement("div", { className: "bg-surface/90 border border-white/10 hover:border-crimson p-8 rounded-xl backdrop-blur-xl flex flex-col justify-between shadow-2xl" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-6" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs tracking-widest text-crimson" }, "INTERNSHIP & PRODUCTION"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "MAY 2026 - JUL 2026")), /* @__PURE__ */ React.createElement("h3", { className: "font-orbitron text-2xl font-bold text-white mb-2" }, "Kshatriya Maunas Parivar"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon block mb-4" }, "AI-Assisted Web Developer Intern (maunas.in)"), /* @__PURE__ */ React.createElement("ul", { className: "text-gray-300 text-sm space-y-2 mb-6" }, /* @__PURE__ */ React.createElement("li", null, "\u2022 Built and deployed community web platform using AI-assisted coding to generate React interfaces."), /* @__PURE__ */ React.createElement("li", null, "\u2022 Troubleshot CORS preflight, Netlify proxy routing, and mobile carrier timeouts (Jio/Airtel)."), /* @__PURE__ */ React.createElement("li", null, "\u2022 Managed production deployment, domain routing, and smoke testing across Netlify and Render."))), /* @__PURE__ */ React.createElement("div", { className: "pt-4 border-t border-white/10 flex justify-between items-center" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "Certifications:"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300" }, "Google UX Design"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300" }, "JHU HTML Web Dev"))))));
 }
-
-// Chapter VI: Summon Altar (Contact & Resume Download)
 function SummonSection({ onStrike }) {
   const [copied, setCopied] = useState(false);
-
   const handleCopy = () => {
     navigator.clipboard.writeText("kaushaldahal1122@gmail.com").then(() => {
       setCopied(true);
@@ -913,137 +675,100 @@ function SummonSection({ onStrike }) {
       setTimeout(() => setCopied(false), 2200);
     });
   };
-
-  return (
-    <section id="contact" className="min-h-screen py-32 px-6 flex flex-col items-center justify-center text-center">
-      <div className="max-w-2xl w-full bg-surface/90 border-2 border-crimson rounded-2xl p-12 backdrop-blur-2xl shadow-[0_0_80px_rgba(255,26,64,0.25)] relative">
-        <span className="font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3">ACT VI // SUMMON DISPATCH</span>
-        <h2 className="font-cinzel font-black text-4xl md:text-5xl mb-4">CONNECT WITH KAUSHAL</h2>
-        <p className="text-gray-400 text-base leading-relaxed mb-6">
-          Based in Visakhapatnam, India. Open for high-impact software engineering roles, full-stack builds, and systems architecture.
-        </p>
-
-        <div className="bg-white/5 border border-white/10 px-6 py-4 rounded-lg font-mono text-base md:text-lg text-white flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
-          <span>kaushaldahal1122@gmail.com</span>
-          <button 
-            onClick={handleCopy}
-            className="bg-cyan-neon hover:bg-white text-black font-orbitron font-bold text-xs px-5 py-2.5 rounded shadow-[0_0_15px_#00f2ff] transition-all"
-          >
-            {copied ? 'SIGNAL COPIED!' : 'COPY EMAIL'}
-          </button>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-4">
-          <a 
-            href="mailto:kaushaldahal1122@gmail.com"
-            onClick={onStrike}
-            className="bg-gradient-to-r from-crimson to-crimson-deep text-white font-orbitron font-bold text-sm tracking-widest px-8 py-4 rounded shadow-[0_0_35px_#ff1a40] hover:scale-105 transition-all"
-          >
-            SEND DISPATCH ✉️
-          </a>
-          <a 
-            href="https://linkedin.com/in/kaushal-dahal-921371293/"
-            target="_blank"
-            rel="noreferrer"
-            className="bg-surface border border-white/20 hover:border-cyan-neon text-white font-mono text-xs px-6 py-4 rounded transition-all"
-          >
-            LINKEDIN PROFILE ↗
-          </a>
-        </div>
-      </div>
-    </section>
-  );
+  return /* @__PURE__ */ React.createElement("section", { id: "contact", className: "min-h-screen py-32 px-6 flex flex-col items-center justify-center text-center" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl w-full bg-surface/90 border-2 border-crimson rounded-2xl p-12 backdrop-blur-2xl shadow-[0_0_80px_rgba(255,26,64,0.25)] relative" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT VI // SUMMON DISPATCH"), /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-5xl mb-4" }, "CONNECT WITH KAUSHAL"), /* @__PURE__ */ React.createElement("p", { className: "text-gray-400 text-base leading-relaxed mb-6" }, "Based in Visakhapatnam, India. Open for high-impact software engineering roles, full-stack builds, and systems architecture."), /* @__PURE__ */ React.createElement("div", { className: "bg-white/5 border border-white/10 px-6 py-4 rounded-lg font-mono text-base md:text-lg text-white flex flex-col sm:flex-row items-center justify-between gap-4 mb-8" }, /* @__PURE__ */ React.createElement("span", null, "kaushaldahal1122@gmail.com"), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: handleCopy,
+      className: "bg-cyan-neon hover:bg-white text-black font-orbitron font-bold text-xs px-5 py-2.5 rounded shadow-[0_0_15px_#00f2ff] transition-all"
+    },
+    copied ? "SIGNAL COPIED!" : "COPY EMAIL"
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-4" }, /* @__PURE__ */ React.createElement(
+    "a",
+    {
+      href: "mailto:kaushaldahal1122@gmail.com",
+      onClick: onStrike,
+      className: "bg-gradient-to-r from-crimson to-crimson-deep text-white font-orbitron font-bold text-sm tracking-widest px-8 py-4 rounded shadow-[0_0_35px_#ff1a40] hover:scale-105 transition-all"
+    },
+    "SEND DISPATCH \u2709\uFE0F"
+  ), /* @__PURE__ */ React.createElement(
+    "a",
+    {
+      href: "https://linkedin.com/in/kaushal-dahal-921371293/",
+      target: "_blank",
+      rel: "noreferrer",
+      className: "bg-surface border border-white/20 hover:border-cyan-neon text-white font-mono text-xs px-6 py-4 rounded transition-all"
+    },
+    "LINKEDIN PROFILE \u2197"
+  ))));
 }
-
-// Master React App Component
 function App() {
   const [soundOn, setSoundOn] = useState(true);
-
   useEffect(() => {
     initThreeScene();
-
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
+      orientation: "vertical",
       smoothWheel: true
     });
-
-    lenis.on('scroll', ScrollTrigger.update);
+    lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
+      lenis.raf(time * 1e3);
     });
     gsap.ticker.lagSmoothing(0);
-
-    gsap.utils.toArray('.stance-card').forEach((card, i) => {
+    gsap.utils.toArray(".stance-card").forEach((card, i) => {
       gsap.from(card, {
         scrollTrigger: {
           trigger: card,
-          start: 'top 85%',
-          toggleActions: 'play none none reverse'
+          start: "top 85%",
+          toggleActions: "play none none reverse"
         },
         y: 50,
         opacity: 0,
         duration: 0.8,
         delay: i * 0.1,
-        ease: 'power3.out'
+        ease: "power3.out"
       });
     });
-
-    gsap.utils.toArray('.project-row').forEach((row) => {
+    gsap.utils.toArray(".project-row").forEach((row) => {
       gsap.from(row, {
         scrollTrigger: {
           trigger: row,
-          start: 'top 85%',
-          toggleActions: 'play none none reverse'
+          start: "top 85%",
+          toggleActions: "play none none reverse"
         },
         y: 60,
         opacity: 0,
         duration: 0.9,
-        ease: 'power3.out'
+        ease: "power3.out"
       });
     });
-
-    const cursor = document.getElementById('custom-cursor');
-    window.addEventListener('mousemove', (e) => {
+    const cursor = document.getElementById("custom-cursor");
+    window.addEventListener("mousemove", (e) => {
       cursor.style.left = `${e.clientX}px`;
       cursor.style.top = `${e.clientY}px`;
     });
-
     return () => {
       lenis.destroy();
     };
   }, []);
-
   const toggleSound = () => {
     initAudio();
     soundEnabled = !soundEnabled;
     setSoundOn(soundEnabled);
   };
-
-  return (
-    <div className="w-full relative">
-      <HUDNavbar 
-        onStrike={triggerVectorSlash} 
-        soundOn={soundOn} 
-        toggleSound={toggleSound} 
-      />
-      
-      <main className="w-full">
-        <HeroSection onStrike={triggerVectorSlash} />
-        <OpenSourceSection onStrike={triggerVectorSlash} />
-        <StancesSection />
-        <ProjectsSection onStrike={triggerVectorSlash} />
-        <LiveArenaSection />
-        <SummonSection onStrike={triggerVectorSlash} />
-      </main>
-    </div>
-  );
+  return /* @__PURE__ */ React.createElement("div", { className: "w-full relative" }, /* @__PURE__ */ React.createElement(
+    HUDNavbar,
+    {
+      onStrike: triggerVectorSlash,
+      soundOn,
+      toggleSound
+    }
+  ), /* @__PURE__ */ React.createElement("main", { className: "w-full" }, /* @__PURE__ */ React.createElement(HeroSection, { onStrike: triggerVectorSlash }), /* @__PURE__ */ React.createElement(OpenSourceSection, { onStrike: triggerVectorSlash }), /* @__PURE__ */ React.createElement(StancesSection, null), /* @__PURE__ */ React.createElement(ProjectsSection, { onStrike: triggerVectorSlash }), /* @__PURE__ */ React.createElement(LiveArenaSection, null), /* @__PURE__ */ React.createElement(SummonSection, { onStrike: triggerVectorSlash })));
 }
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(/* @__PURE__ */ React.createElement(App, null));
 
-// Render React 18 Application
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);
 </script>
 </body>
 </html>
