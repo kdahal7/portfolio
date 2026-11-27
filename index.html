@@ -657,14 +657,82 @@ function ProjectsSection({ onStrike }) {
   ))));
 }
 function LiveArenaSection() {
-  return /* @__PURE__ */ React.createElement("section", { className: "py-24 px-8 max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-16" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT V // COMBAT ARENA"), /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-6xl tracking-wide" }, "LIVE CODE TELEMETRY")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch" }, /* @__PURE__ */ React.createElement("div", { className: "bg-surface/90 border border-white/10 hover:border-cyan-neon p-8 rounded-xl backdrop-blur-xl flex flex-col justify-between shadow-2xl" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-6" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs tracking-widest text-cyan-neon" }, "LEETCODE BATTLE STATS"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "@GV2023006647")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center items-center overflow-hidden rounded-lg" }, /* @__PURE__ */ React.createElement(
-    "img",
-    {
-      src: "https://leetcard.jacoblin.cool/GV2023006647?theme=dark&font=Plus_Jakarta_Sans&border=0",
-      alt: "Kaushal Dahal LeetCode Stats",
-      className: "w-full max-w-md hover:scale-105 transition-transform duration-300"
-    }
-  ))), /* @__PURE__ */ React.createElement("p", { className: "font-mono text-xs text-gray-500 text-center mt-6" }, "Live telemetry synced dynamically with LeetCode API.")), /* @__PURE__ */ React.createElement("div", { className: "bg-surface/90 border border-white/10 hover:border-crimson p-8 rounded-xl backdrop-blur-xl flex flex-col justify-between shadow-2xl" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-6" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs tracking-widest text-crimson" }, "INTERNSHIP & PRODUCTION"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "MAY 2026 - JUL 2026")), /* @__PURE__ */ React.createElement("h3", { className: "font-orbitron text-2xl font-bold text-white mb-2" }, "Kshatriya Maunas Parivar"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon block mb-4" }, "AI-Assisted Web Developer Intern (maunas.in)"), /* @__PURE__ */ React.createElement("ul", { className: "text-gray-300 text-sm space-y-2 mb-6" }, /* @__PURE__ */ React.createElement("li", null, "\u2022 Built and deployed community web platform using AI-assisted coding to generate React interfaces."), /* @__PURE__ */ React.createElement("li", null, "\u2022 Troubleshot CORS preflight, Netlify proxy routing, and mobile carrier timeouts (Jio/Airtel)."), /* @__PURE__ */ React.createElement("li", null, "\u2022 Managed production deployment, domain routing, and smoke testing across Netlify and Render."))), /* @__PURE__ */ React.createElement("div", { className: "pt-4 border-t border-white/10 flex justify-between items-center" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "Certifications:"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300" }, "Google UX Design"), /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300" }, "JHU HTML Web Dev"))))));
+  return /* @__PURE__ */ React.createElement("section", { className: "py-24 px-8 max-w-7xl mx-auto" }, 
+    /* @__PURE__ */ React.createElement("div", { className: "text-center mb-16" }, 
+      /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon tracking-[4px] uppercase block mb-3" }, "ACT V // COMBAT ARENA"),
+      /* @__PURE__ */ React.createElement("h2", { className: "font-cinzel font-black text-4xl md:text-6xl tracking-wide" }, "LIVE CODE TELEMETRY")
+    ),
+    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch" },
+      /* LeetCode Custom Dashboard Card matching user screenshot */
+      /* @__PURE__ */ React.createElement("div", { className: "bg-[#181a20] border border-white/10 hover:border-cyan-neon p-8 rounded-2xl backdrop-blur-xl flex flex-col justify-between shadow-2xl transition-all duration-300" },
+        /* @__PURE__ */ React.createElement("div", null,
+          /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-6" },
+            /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs tracking-widest text-cyan-neon flex items-center gap-2" }, "⚡ LEETCODE BATTLE STATS"),
+            /* @__PURE__ */ React.createElement("a", { href: "https://leetcode.com/u/GV2023006226/", target: "_blank", rel: "noreferrer", className: "font-mono text-xs text-cyan-neon hover:underline" }, "@GV2023006226 ↗")
+          ),
+          /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-6 items-center bg-[#101216] p-6 rounded-xl border border-white/5" },
+            /* Circular Gauge matching screenshot */
+            /* @__PURE__ */ React.createElement("div", { className: "relative flex flex-col items-center justify-center" },
+              /* @__PURE__ */ React.createElement("svg", { className: "w-40 h-40 -rotate-90", viewBox: "0 0 120 120" },
+                /* @__PURE__ */ React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#2a2d36", strokeWidth: "8" }),
+                /* @__PURE__ */ React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#00b8a3", strokeWidth: "8", strokeDasharray: "314", strokeDashoffset: "175", strokeLinecap: "round" }),
+                /* @__PURE__ */ React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#ffc01e", strokeWidth: "8", strokeDasharray: "314", strokeDashoffset: "245", strokeLinecap: "round" }),
+                /* @__PURE__ */ React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#ff375f", strokeWidth: "8", strokeDasharray: "314", strokeDashoffset: "295", strokeLinecap: "round" })
+              ),
+              /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-center" },
+                /* @__PURE__ */ React.createElement("div", { className: "font-orbitron font-black text-3xl text-white" }, "416", /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-gray-400" }, "/4124")),
+                /* @__PURE__ */ React.createElement("div", { className: "text-xs text-emerald-400 flex items-center gap-1 mt-1" }, "✓ Solved"),
+                /* @__PURE__ */ React.createElement("div", { className: "text-[10px] text-gray-500 mt-0.5" }, "1 Attempting")
+              )
+            ),
+            /* Breakdown bars */
+            /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 font-mono" },
+              /* @__PURE__ */ React.createElement("div", { className: "bg-[#181b22] p-3 rounded-lg border border-white/5 flex justify-between items-center" },
+                /* @__PURE__ */ React.createElement("span", { className: "text-[#00b8a3] font-semibold text-xs" }, "Easy"),
+                /* @__PURE__ */ React.createElement("span", { className: "text-white font-bold text-sm" }, "179 ", /* @__PURE__ */ React.createElement("span", { className: "text-xs text-gray-500 font-normal" }, "/ 978"))
+              ),
+              /* @__PURE__ */ React.createElement("div", { className: "bg-[#181b22] p-3 rounded-lg border border-white/5 flex justify-between items-center" },
+                /* @__PURE__ */ React.createElement("span", { className: "text-[#ffc01e] font-semibold text-xs" }, "Med."),
+                /* @__PURE__ */ React.createElement("span", { className: "text-white font-bold text-sm" }, "187 ", /* @__PURE__ */ React.createElement("span", { className: "text-xs text-gray-500 font-normal" }, "/ 2152"))
+              ),
+              /* @__PURE__ */ React.createElement("div", { className: "bg-[#181b22] p-3 rounded-lg border border-white/5 flex justify-between items-center" },
+                /* @__PURE__ */ React.createElement("span", { className: "text-[#ff375f] font-semibold text-xs" }, "Hard"),
+                /* @__PURE__ */ React.createElement("span", { className: "text-white font-bold text-sm" }, "50 ", /* @__PURE__ */ React.createElement("span", { className: "text-xs text-gray-500 font-normal" }, "/ 994"))
+              )
+            )
+          )
+        ),
+        /* @__PURE__ */ React.createElement("div", { className: "mt-6 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-mono" },
+          /* @__PURE__ */ React.createElement("span", { className: "text-gray-400" }, "Top Problem Solver Status"),
+          /* @__PURE__ */ React.createElement("a", { href: "https://leetcode.com/u/GV2023006226/", target: "_blank", rel: "noreferrer", className: "text-cyan-neon hover:text-white transition-colors" }, "VIEW LEETCODE PROFILE ↗")
+        )
+      ),
+
+      /* Internship & Production Card */
+      /* @__PURE__ */ React.createElement("div", { className: "bg-[#181a20] border border-white/10 hover:border-crimson p-8 rounded-2xl backdrop-blur-xl flex flex-col justify-between shadow-2xl transition-all duration-300" },
+        /* @__PURE__ */ React.createElement("div", null,
+          /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-6" },
+            /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs tracking-widest text-crimson" }, "INTERNSHIP & PRODUCTION"),
+            /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "MAY 2026 - JUL 2026")
+          ),
+          /* @__PURE__ */ React.createElement("h3", { className: "font-orbitron text-2xl font-bold text-white mb-2" }, "Kshatriya Maunas Parivar"),
+          /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-cyan-neon block mb-4" }, "AI-Assisted Web Developer Intern (maunas.in)"),
+          /* @__PURE__ */ React.createElement("ul", { className: "text-gray-300 text-sm space-y-2 mb-6" },
+            /* @__PURE__ */ React.createElement("li", null, "• Built and deployed community web platform using AI-assisted coding to generate React interfaces."),
+            /* @__PURE__ */ React.createElement("li", null, "• Troubleshot CORS preflight, Netlify proxy routing, and mobile carrier timeouts (Jio/Airtel)."),
+            /* @__PURE__ */ React.createElement("li", null, "• Managed production deployment, domain routing, and smoke testing across Netlify and Render.")
+          )
+        ),
+        /* @__PURE__ */ React.createElement("div", { className: "pt-4 border-t border-white/10 flex justify-between items-center" },
+          /* @__PURE__ */ React.createElement("span", { className: "font-mono text-xs text-gray-400" }, "Certifications:"),
+          /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" },
+            /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300" }, "Google UX Design"),
+            /* @__PURE__ */ React.createElement("span", { className: "font-mono text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300" }, "JHU HTML Web Dev")
+          )
+        )
+      )
+    )
+  );
 }
 function SummonSection({ onStrike }) {
   const [copied, setCopied] = useState(false);
