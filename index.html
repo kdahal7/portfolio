@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -202,15 +202,16 @@ html, body {
 
 /* Aceternity Hero Parallax 3D Perspective Stage */
 .parallax-stage-container {
-  perspective: 1100px;
+  perspective: 1000px;
   transform-style: preserve-3d;
   overflow: hidden;
+  contain: layout paint;
 }
 
 .parallax-3d-stage {
-  transform: rotateX(15deg) rotateZ(-10deg) skewX(10deg);
+  transform: rotateX(12deg) rotateZ(-8deg) skewX(8deg);
   transform-origin: top center;
-  transition: transform 0.2s ease-out;
+  will-change: transform;
 }
 
 /* Magic UI Border Beam Card */
@@ -378,7 +379,7 @@ function initMeteors() {
 initMeteors();
 
 /* =====================================================================
-   THREE.JS 3D INTERACTIVE GYRO, KATANA MESH & DRIFTING EMBERS
+   THREE.JS 3D INTERACTIVE GYRO, KATANA MESH & DRIFTING EMBERS (OPTIMIZED)
    ===================================================================== */
 function initThree() {
   const container = document.getElementById('three-canvas-container');
@@ -387,9 +388,9 @@ function initThree() {
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
   camera.position.z = 18;
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
   container.appendChild(renderer.domElement);
 
   const group = new THREE.Group();
@@ -399,24 +400,24 @@ function initThree() {
   const coreGeo = new THREE.IcosahedronGeometry(3.2, 1);
   const coreMat = new THREE.MeshStandardMaterial({
     color: 0x0c0e14,
-    roughness: 0.1,
-    metalness: 0.95,
+    roughness: 0.2,
+    metalness: 0.9,
     wireframe: true,
     emissive: 0x00f2ff,
-    emissiveIntensity: 0.25
+    emissiveIntensity: 0.2
   });
   const core = new THREE.Mesh(coreGeo, coreMat);
   group.add(core);
 
   // 2. Dual Gyro Orbiting Rings
-  const ring1Geo = new THREE.TorusGeometry(5.2, 0.05, 16, 120);
-  const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.65 });
+  const ring1Geo = new THREE.TorusGeometry(5.2, 0.05, 12, 64);
+  const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.55 });
   const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
   ring1.rotation.x = Math.PI / 3;
   group.add(ring1);
 
-  const ring2Geo = new THREE.TorusGeometry(6.4, 0.04, 16, 120);
-  const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x00f2ff, transparent: true, opacity: 0.55 });
+  const ring2Geo = new THREE.TorusGeometry(6.4, 0.04, 12, 64);
+  const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x00f2ff, transparent: true, opacity: 0.45 });
   const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
   ring2.rotation.y = Math.PI / 4;
   group.add(ring2);
@@ -426,23 +427,23 @@ function initThree() {
   const bladeGeo = new THREE.BoxGeometry(0.12, 11, 0.5);
   const bladeMat = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
-    metalness: 0.95,
-    roughness: 0.15,
+    metalness: 0.9,
+    roughness: 0.2,
     emissive: 0x00f2ff,
-    emissiveIntensity: 0.2
+    emissiveIntensity: 0.15
   });
   const blade = new THREE.Mesh(bladeGeo, bladeMat);
   bladeGroup.add(blade);
 
   // Tsuba (Guard)
-  const tsubaGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.15, 32);
-  const tsubaMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.3 });
+  const tsubaGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.15, 16);
+  const tsubaMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.3 });
   const tsuba = new THREE.Mesh(tsubaGeo, tsubaMat);
   tsuba.position.y = -3.5;
   bladeGroup.add(tsuba);
 
   // Tsuka (Hilt)
-  const hiltGeo = new THREE.CylinderGeometry(0.3, 0.3, 3, 16);
+  const hiltGeo = new THREE.CylinderGeometry(0.3, 0.3, 3, 12);
   const hiltMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
   const hilt = new THREE.Mesh(hiltGeo, hiltMat);
   hilt.position.y = -5;
@@ -452,49 +453,43 @@ function initThree() {
   bladeGroup.position.set(9, -2, -4);
   group.add(bladeGroup);
 
-  // 4. Drifting Golden Embers & Sakura Sparks (Tsushima inspired)
-  const pCount = 900;
+  // 4. Lightweight Golden Embers & Sparks
+  const pCount = 350;
   const pGeo = new THREE.BufferGeometry();
   const pPos = new Float32Array(pCount * 3);
-  const pVel = [];
   for (let i = 0; i < pCount; i++) {
-    pPos[i * 3] = (Math.random() - 0.5) * 50;
-    pPos[i * 3 + 1] = (Math.random() - 0.5) * 40;
-    pPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
-    pVel.push({
-      x: (Math.random() - 0.5) * 0.02,
-      y: Math.random() * 0.03 + 0.01,
-      z: (Math.random() - 0.5) * 0.02
-    });
+    pPos[i * 3] = (Math.random() - 0.5) * 45;
+    pPos[i * 3 + 1] = (Math.random() - 0.5) * 35;
+    pPos[i * 3 + 2] = (Math.random() - 0.5) * 25;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   const pMat = new THREE.PointsMaterial({
-    size: 0.12,
+    size: 0.14,
     color: 0xf59e0b,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.6,
     blending: THREE.AdditiveBlending
   });
   const particles = new THREE.Points(pGeo, pMat);
   scene.add(particles);
 
   // Lighting
-  const lightCyan = new THREE.PointLight(0x00f2ff, 4, 70);
+  const lightCyan = new THREE.PointLight(0x00f2ff, 3, 50);
   lightCyan.position.set(15, 12, 10);
   scene.add(lightCyan);
 
-  const lightViolet = new THREE.PointLight(0x8b5cf6, 3.5, 70);
+  const lightViolet = new THREE.PointLight(0x8b5cf6, 2.5, 50);
   lightViolet.position.set(-15, -12, 10);
   scene.add(lightViolet);
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.5);
   scene.add(ambient);
 
   let mouseX = 0, mouseY = 0;
   window.addEventListener('mousemove', (e) => {
     mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
     mouseY = (e.clientY / window.innerHeight - 0.5) * -2;
-  });
+  }, { passive: true });
 
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -504,28 +499,23 @@ function initThree() {
 
   function renderLoop() {
     requestAnimationFrame(renderLoop);
-    group.rotation.y += 0.005;
-    group.rotation.x = mouseY * 0.2;
-    group.rotation.z = mouseX * 0.2;
+    group.rotation.y += 0.004;
+    group.rotation.x = mouseY * 0.15;
+    group.rotation.z = mouseX * 0.15;
 
-    ring1.rotation.z += 0.007;
-    ring2.rotation.y += 0.009;
-    bladeGroup.rotation.y += 0.01;
+    ring1.rotation.z += 0.005;
+    ring2.rotation.y += 0.007;
+    bladeGroup.rotation.y += 0.008;
 
-    // Animate embers drifting upward
-    const positions = particles.geometry.attributes.position.array;
-    for (let i = 0; i < pCount; i++) {
-      positions[i * 3 + 1] += pVel[i].y;
-      positions[i * 3] += pVel[i].x + mouseX * 0.01;
-      if (positions[i * 3 + 1] > 25) {
-        positions[i * 3 + 1] = -25;
-        positions[i * 3] = (Math.random() - 0.5) * 50;
-      }
+    // Zero-CPU memory allocation particle drift
+    particles.rotation.y += 0.0008;
+    particles.position.y += 0.006;
+    if (particles.position.y > 6) {
+      particles.position.y = -6;
     }
-    particles.geometry.attributes.position.needsUpdate = true;
 
-    camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.05;
-    camera.position.y += (mouseY * 1.5 - camera.position.y) * 0.05;
+    camera.position.x += (mouseX * 1.2 - camera.position.x) * 0.05;
+    camera.position.y += (mouseY * 1.2 - camera.position.y) * 0.05;
     renderer.render(scene, camera);
   }
   renderLoop();
@@ -956,7 +946,7 @@ function AceternityHeroParallax() {
         trigger: "#parallax",
         start: "top bottom",
         end: "bottom top",
-        scrub: 1
+        scrub: 0.2
       },
       x: 180,
       ease: "none"
@@ -967,7 +957,7 @@ function AceternityHeroParallax() {
         trigger: "#parallax",
         start: "top bottom",
         end: "bottom top",
-        scrub: 1
+        scrub: 0.2
       },
       x: -180,
       ease: "none"
@@ -978,7 +968,7 @@ function AceternityHeroParallax() {
         trigger: "#parallax",
         start: "top bottom",
         end: "bottom top",
-        scrub: 1
+        scrub: 0.2
       },
       x: 180,
       ease: "none"
@@ -1586,19 +1576,27 @@ function App() {
     initThree();
 
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 0.7,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -8 * t)),
       orientation: 'vertical',
-      smoothWheel: true
+      smoothWheel: true,
+      wheelMultiplier: 1.1,
+      touchMultiplier: 1.2
     });
 
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
 
-    return () => lenis.destroy();
+    let animationFrameId;
+    function raf(time) {
+      lenis.raf(time);
+      animationFrameId = requestAnimationFrame(raf);
+    }
+    animationFrameId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      lenis.destroy();
+    };
   }, []);
 
   return React.createElement("div", { className: "w-full min-h-screen relative" },
