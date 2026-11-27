@@ -8,7 +8,7 @@
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -17,15 +17,19 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        darkBg: '#0f0f11',
-        cardBg: '#18181b',
-        borderDim: '#27272a',
-        accentOrange: '#f97316',
-        accentGlow: 'rgba(249, 115, 22, 0.4)',
-        cyanGlow: 'rgba(0, 242, 255, 0.4)'
+        skyTop: '#a3d8f4',
+        mistCyan: '#27f5d8',
+        navyDark: '#07111e',
+        navyDeep: '#050c17',
+        navyCard: '#0d1b2a',
+        mapleRed: '#e63946',
+        goldAccent: '#fca311'
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        pixel: ['"Silkscreen"', '"Press Start 2P"', 'monospace'],
+        retro: ['"Press Start 2P"', 'monospace'],
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        cinzel: ['"Cinzel"', 'serif'],
         mono: ['"JetBrains Mono"', 'monospace']
       }
     }
@@ -33,7 +37,7 @@ tailwind.config = {
 }
 </script>
 
-<!-- Libraries: React 18, Three.js, Lenis, GSAP, Anime.js, SplitType, AutoAnimate, OGL -->
+<!-- Libraries: React 18, Three.js, Lenis, GSAP, Anime.js -->
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -41,8 +45,6 @@ tailwind.config = {
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
-<script src="https://unpkg.com/split-type"></script>
-<script src="https://unpkg.com/@formkit/auto-animate@0.8.2/index.min.js"></script>
 
 <style>
 * {
@@ -52,44 +54,43 @@ tailwind.config = {
 }
 
 html, body {
-  background: #0f0f11;
-  color: #f4f4f5;
+  background: #07111e;
+  color: #f1f5f9;
   font-family: 'Plus Jakarta Sans', sans-serif;
   overflow-x: hidden;
 }
 
-/* Background WebGL & 3D Layers */
-#ogl-bg-canvas {
+/* Parallax Stage Hero */
+.parallax-hero-wrap {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #9fd3f0 0%, #bde5f8 40%, #e0f2fe 100%);
+}
+
+.parallax-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Floating Red Maple Leaf Embers */
+#leaves-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
-  opacity: 0.35;
+  z-index: 40;
 }
 
-#three-canvas-container {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.55;
-}
-
-/* 2D Lightning & Particle FX Canvas */
-#fx-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 50;
-}
-
-/* Fullscreen Impact Flash */
+/* Fullscreen Impact Flash Frame */
 #impact-flash {
   position: fixed;
   inset: 0;
@@ -107,52 +108,42 @@ html, body {
   z-index: 900;
 }
 
-/* SplitType Character Animation Styles */
-.char {
-  display: inline-block;
-  will-change: transform, opacity;
+/* Glowing Timeline Nodes */
+.timeline-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #07111e;
+  border: 2px solid #27f5d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(39, 245, 216, 0.6);
 }
 
-/* Ghost Heading Watermark */
-.ghost-title {
+.timeline-line {
   position: absolute;
-  top: -12px;
-  left: 0;
-  font-size: 4.5rem;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.035);
-  pointer-events: none;
-  user-select: none;
-  text-transform: uppercase;
-  line-height: 1;
+  top: 12px;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: linear-gradient(to bottom, #27f5d8, rgba(39, 245, 216, 0.2));
+  box-shadow: 0 0 10px rgba(39, 245, 216, 0.4);
 }
 
-/* Lenis Recommended Root CSS */
+/* Lenis Smooth Scroll */
 html.lenis, html.lenis body {
   height: auto;
 }
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
 </style>
 </head>
-<body class="selection:bg-orange-500 selection:text-white">
+<body class="selection:bg-cyan-400 selection:text-black">
 
-<!-- Lightweight OGL Fluid Shader Canvas -->
-<canvas id="ogl-bg-canvas"></canvas>
-
-<!-- Three.js 3D WebGL Canvas Layer -->
-<div id="three-canvas-container"></div>
-<canvas id="fx-canvas"></canvas>
+<canvas id="leaves-canvas"></canvas>
 <div id="impact-flash"></div>
 
 <!-- Vector Blade Slash SVG Overlay -->
@@ -160,12 +151,12 @@ html.lenis, html.lenis body {
   <defs>
     <linearGradient id="vectorBladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-      <stop offset="30%" stop-color="#f97316" stop-opacity="0.9" />
-      <stop offset="70%" stop-color="#ff1a40" stop-opacity="0.9" />
-      <stop offset="100%" stop-color="#ff1a40" stop-opacity="0" />
+      <stop offset="30%" stop-color="#27f5d8" stop-opacity="0.95" />
+      <stop offset="70%" stop-color="#e63946" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#e63946" stop-opacity="0" />
     </linearGradient>
     <filter id="vectorGlow">
-      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feGaussianBlur stdDeviation="8" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -180,153 +171,7 @@ html.lenis, html.lenis body {
 
 <script>
 /* =====================================================================
-   OGL LIGHTWEIGHT FLUID SHADER BACKGROUND
-   ===================================================================== */
-function initOGL() {
-  const canvas = document.getElementById('ogl-bg-canvas');
-  const gl = canvas.getContext('webgl');
-  if (!gl) return;
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  // Simple Vertex & Fragment Shader
-  const vs = `
-    attribute vec2 position;
-    void main() {
-      gl_Position = vec4(position, 0.0, 1.0);
-    }
-  `;
-
-  const fs = `
-    precision mediump float;
-    uniform vec2 u_resolution;
-    uniform float u_time;
-    void main() {
-      vec2 st = gl_FragCoord.xy / u_resolution.xy;
-      float color = 0.5 + 0.5 * sin(st.x * 6.0 + u_time * 0.5) * cos(st.y * 6.0 + u_time * 0.5);
-      gl_FragColor = vec4(vec3(0.97, 0.45, 0.08) * color * 0.12, 1.0);
-    }
-  `;
-
-  function createShader(gl, type, source) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, source);
-    gl.compileShader(s);
-    return s;
-  }
-
-  const program = gl.createProgram();
-  gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(program);
-  gl.useProgram(program);
-
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-    -1, -1, 1, -1, -1, 1,
-    -1, 1, 1, -1, 1, 1
-  ]), gl.STATIC_DRAW);
-
-  const posLoc = gl.getAttribLocation(program, 'position');
-  gl.enableVertexAttribArray(posLoc);
-  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-  const uRes = gl.getUniformLocation(program, 'u_resolution');
-  const uTime = gl.getUniformLocation(program, 'u_time');
-
-  let start = Date.now();
-  function renderOGL() {
-    requestAnimationFrame(renderOGL);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, (Date.now() - start) * 0.001);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-  }
-  renderOGL();
-}
-initOGL();
-
-/* =====================================================================
-   THREE.JS 3D WEBGL ENGINE
-   ===================================================================== */
-function initThree() {
-  const container = document.getElementById('three-canvas-container');
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0f0f11, 0.04);
-
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 16;
-
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  container.appendChild(renderer.domElement);
-
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-  scene.add(ambientLight);
-
-  const pointOrange = new THREE.PointLight(0xf97316, 4, 50);
-  pointOrange.position.set(10, 10, 8);
-  scene.add(pointOrange);
-
-  const group = new THREE.Group();
-  scene.add(group);
-
-  const torusGeo = new THREE.TorusGeometry(5, 0.05, 16, 100);
-  const torusMat = new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true });
-  const torus = new THREE.Mesh(torusGeo, torusMat);
-  group.add(torus);
-
-  const icosaGeo = new THREE.IcosahedronGeometry(3.5, 1);
-  const icosaMat = new THREE.MeshStandardMaterial({ color: 0x18181b, wireframe: true, roughness: 0.3 });
-  const icosa = new THREE.Mesh(icosaGeo, icosaMat);
-  group.add(icosa);
-
-  const count = 1200;
-  const pGeo = new THREE.BufferGeometry();
-  const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count * 3; i++) {
-    pos[i] = (Math.random() - 0.5) * 40;
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pMat = new THREE.PointsMaterial({ size: 0.1, color: 0xf97316, transparent: true, opacity: 0.6 });
-  const points = new THREE.Points(pGeo, pMat);
-  scene.add(points);
-
-  let mouseX = 0, mouseY = 0;
-  window.addEventListener('mousemove', (e) => {
-    mouseX = (e.clientX / window.innerWidth - 0.5) * 1.5;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * -1.5;
-  });
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  function anim() {
-    requestAnimationFrame(anim);
-    group.rotation.y += 0.005;
-    group.rotation.x = mouseY * 0.3;
-    group.rotation.z = mouseX * 0.3;
-    points.rotation.y -= 0.001;
-
-    camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
-    camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
-    renderer.render(scene, camera);
-  }
-  anim();
-}
-
-/* =====================================================================
-   KATANA SWORD SLASH & ANIME.JS PARTICLE ENGINE
+   KATANA AUDIO FX SYNTHESIZER
    ===================================================================== */
 let audioCtx = null;
 let soundEnabled = true;
@@ -336,12 +181,13 @@ function initAudio() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-function playSlashSound() {
+function playKatanaSlash() {
   if (!soundEnabled) return;
   try {
     initAudio();
     const now = audioCtx.currentTime;
-    const bufSize = audioCtx.sampleRate * 0.25;
+
+    const bufSize = audioCtx.sampleRate * 0.28;
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.7;
@@ -352,14 +198,14 @@ function playSlashSound() {
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(800, now);
-    filter.frequency.exponentialRampToValueAtTime(3800, now + 0.08);
-    filter.frequency.exponentialRampToValueAtTime(500, now + 0.25);
-    filter.Q.value = 4;
+    filter.frequency.exponentialRampToValueAtTime(4200, now + 0.08);
+    filter.frequency.exponentialRampToValueAtTime(500, now + 0.28);
+    filter.Q.value = 5;
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.01, now);
-    gain.gain.linearRampToValueAtTime(0.7, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    gain.gain.linearRampToValueAtTime(0.8, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
 
     noise.connect(filter);
     filter.connect(gain);
@@ -369,30 +215,89 @@ function playSlashSound() {
     const osc = audioCtx.createOscillator();
     const oscGain = audioCtx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(2800, now);
-    osc.frequency.exponentialRampToValueAtTime(900, now + 0.28);
-    oscGain.gain.setValueAtTime(0.3, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    osc.frequency.setValueAtTime(3200, now);
+    osc.frequency.exponentialRampToValueAtTime(1100, now + 0.32);
+    oscGain.gain.setValueAtTime(0.35, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
     osc.connect(oscGain);
     oscGain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.28);
+    osc.stop(now + 0.32);
   } catch(e) {}
 }
 
-const fxCanvas = document.getElementById('fx-canvas');
-const fxCtx = fxCanvas.getContext('2d');
-let sparks = [];
+/* =====================================================================
+   GHOST OF TSUSHIMA FLOATING RED MAPLE LEAVES & EMBERS CANVAS
+   ===================================================================== */
+const lCanvas = document.getElementById('leaves-canvas');
+const lCtx = lCanvas.getContext('2d');
+let leaves = [];
 
-function resizeFx() {
-  fxCanvas.width = window.innerWidth;
-  fxCanvas.height = window.innerHeight;
+function resizeLeaves() {
+  lCanvas.width = window.innerWidth;
+  lCanvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resizeFx);
-resizeFx();
+window.addEventListener('resize', resizeLeaves);
+resizeLeaves();
 
-function triggerSlashFX() {
-  playSlashSound();
+class MapleLeaf {
+  constructor() {
+    this.reset();
+    this.y = Math.random() * lCanvas.height;
+  }
+  reset() {
+    this.x = Math.random() * (lCanvas.width + 200) - 100;
+    this.y = -20;
+    this.vx = Math.random() * 2 + 1.2;
+    this.vy = Math.random() * 1.5 + 1;
+    this.size = Math.random() * 8 + 5;
+    this.angle = Math.random() * Math.PI * 2;
+    this.spin = (Math.random() - 0.5) * 0.04;
+    this.color = Math.random() > 0.4 ? '#e63946' : (Math.random() > 0.5 ? '#fca311' : '#ff758f');
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.angle += this.spin;
+    if (this.y > lCanvas.height + 20 || this.x > lCanvas.width + 100) {
+      this.reset();
+    }
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.fillStyle = this.color;
+    ctx.shadowColor = this.color;
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    // 5-point stylized maple leaf shape
+    ctx.moveTo(0, -this.size);
+    ctx.quadraticCurveTo(this.size * 0.5, -this.size * 0.5, this.size, 0);
+    ctx.quadraticCurveTo(this.size * 0.3, this.size * 0.5, 0, this.size * 0.8);
+    ctx.quadraticCurveTo(-this.size * 0.3, this.size * 0.5, -this.size, 0);
+    ctx.quadraticCurveTo(-this.size * 0.5, -this.size * 0.5, 0, -this.size);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+for (let i = 0; i < 35; i++) {
+  leaves.push(new MapleLeaf());
+}
+
+function renderLeaves() {
+  lCtx.clearRect(0, 0, lCanvas.width, lCanvas.height);
+  for (let i = 0; i < leaves.length; i++) {
+    leaves[i].update();
+    leaves[i].draw(lCtx);
+  }
+  requestAnimationFrame(renderLeaves);
+}
+renderLeaves();
+
+function triggerBladeSlash() {
+  playKatanaSlash();
 
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -402,31 +307,6 @@ function triggerSlashFX() {
   const y2 = h * 0.65 + Math.random() * (h * 0.35);
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
-
-  // Use Anime.js to trigger a bounce on all project cards
-  if (window.anime) {
-    anime({
-      targets: '.project-card-item',
-      scale: [1, 1.02, 1],
-      duration: 350,
-      easing: 'easeOutElastic(1, .8)'
-    });
-  }
-
-  // Sparks
-  const colors = ['#ffffff', '#f97316', '#ff1a40', '#ffd000'];
-  for (let i = 0; i < 65; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 15 + 4;
-    sparks.push({
-      x: midX, y: midY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      life: Math.random() * 25 + 15,
-      maxLife: 35
-    });
-  }
 
   const flash = document.getElementById('impact-flash');
   gsap.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.2, ease: "power2.out" });
@@ -447,387 +327,392 @@ function triggerSlashFX() {
   );
 }
 
-function renderFxLoop() {
-  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const s = sparks[i];
-    s.x += s.vx;
-    s.y += s.vy;
-    s.vy += 0.2;
-    s.vx *= 0.98;
-    s.life--;
-
-    const alpha = Math.max(0, s.life / s.maxLife);
-    fxCtx.save();
-    fxCtx.globalAlpha = alpha;
-    fxCtx.fillStyle = s.color;
-    fxCtx.shadowColor = s.color;
-    fxCtx.shadowBlur = 8;
-    fxCtx.beginPath();
-    fxCtx.arc(s.x, s.y, 2, 0, Math.PI * 2);
-    fxCtx.fill();
-    fxCtx.restore();
-
-    if (s.life <= 0) sparks.splice(i, 1);
-  }
-  requestAnimationFrame(renderFxLoop);
-}
-renderFxLoop();
-
 /* =====================================================================
-   REACT COMPONENTS (With Anime.js, SplitType, AutoAnimate & Spring)
+   REACT COMPONENTS (Exact Rasera Landscape + Tsushima Duel Scroll)
    ===================================================================== */
 const { useState, useEffect, useRef } = React;
 
-// Top Floating Navbar
-function FloatingNav({ onStrike }) {
-  return React.createElement("nav", {
-    className: "fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#1c1c20]/90 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-full flex items-center gap-6 shadow-2xl transition-all hover:scale-105"
-  },
-    React.createElement("a", { href: "#hero", className: "text-gray-400 hover:text-white transition-colors" }, "🏠"),
-    React.createElement("a", { href: "#projects", className: "text-gray-400 hover:text-white transition-colors" }, "💼"),
-    React.createElement("a", { href: "#experience", className: "text-gray-400 hover:text-white transition-colors" }, "📜"),
-    React.createElement("a", { href: "#tools", className: "text-gray-400 hover:text-white transition-colors" }, "🛠️"),
-    React.createElement("a", { href: "#terminal", className: "text-gray-400 hover:text-white transition-colors" }, "💻"),
-    React.createElement("button", {
-      onClick: onStrike,
-      className: "bg-orange-500/20 text-orange-400 hover:bg-orange-500 hover:text-white px-3 py-1 rounded-full text-xs font-mono font-bold transition-all"
-    }, "⚡ STRIKE")
-  );
-}
-
-// Left Sticky Profile Card with Spring Physics Tilt
-function StickyProfileCard() {
-  const cardRef = useRef(null);
-
-  // Natural Spring Tilt Physics on Mouse Move
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    cardRef.current.style.transform = `perspective(1000px) rotateY(${x * 0.03}deg) rotateX(${-y * 0.03}deg)`;
-  };
-
-  const handleMouseLeave = () => {
-    if (!cardRef.current) return;
-    cardRef.current.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
-  };
+// 1. Rasera Parallax Landscape Hero Section
+function ParallaxLandscapeHero({ onStrike }) {
+  const heroRef = useRef(null);
 
   useEffect(() => {
-    // Anime.js loop on decorative vector ring
-    if (window.anime) {
-      anime({
-        targets: '.vector-dashed-ring',
-        rotate: '360deg',
-        duration: 20000,
-        easing: 'linear',
-        loop: true
+    const handleMove = (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5);
+      const y = (e.clientY / window.innerHeight - 0.5);
+
+      const layers = document.querySelectorAll('.parallax-layer');
+      layers.forEach((layer, i) => {
+        const depth = (i + 1) * 8;
+        layer.style.transform = `translate3d(${x * depth}px, ${y * depth * 0.5}px, 0)`;
       });
-    }
+    };
+    window.addEventListener('mousemove', handleMove);
+    return () => window.removeEventListener('mousemove', handleMove);
   }, []);
 
-  return React.createElement("aside", { className: "w-full lg:w-[350px] shrink-0" },
+  return React.createElement("header", {
+    ref: heroRef,
+    className: "parallax-hero-wrap flex flex-col justify-between items-center relative select-none"
+  },
+    // Parallax layers 1 through 9
+    React.createElement("img", { src: "assets/landscape/1_clouds.png", className: "parallax-layer z-0" }),
+    React.createElement("img", { src: "assets/landscape/2_mountains.png", className: "parallax-layer z-1" }),
+    React.createElement("img", { src: "assets/landscape/3_mountains.png", className: "parallax-layer z-2" }),
+    React.createElement("img", { src: "assets/landscape/4_mountains.png", className: "parallax-layer z-3" }),
+    React.createElement("img", { src: "assets/landscape/5_birds.png", className: "parallax-layer z-4" }),
+    React.createElement("img", { src: "assets/landscape/6_birds.png", className: "parallax-layer z-5" }),
+    React.createElement("img", { src: "assets/landscape/7_bridge.png", className: "parallax-layer z-6" }),
+    React.createElement("img", { src: "assets/landscape/8_forest.png", className: "parallax-layer z-7" }),
+    React.createElement("img", { src: "assets/landscape/9_forest.png", className: "parallax-layer z-8" }),
+
+    // Top Navigation (Matching Arthur Rasera's Header)
     React.createElement("div", {
-      ref: cardRef,
-      onMouseMove: handleMouseMove,
-      onMouseLeave: handleMouseLeave,
-      className: "lg:sticky lg:top-24 bg-white text-black rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden transition-transform duration-200 ease-out"
+      className: "w-full max-w-7xl mx-auto px-8 pt-8 flex justify-between items-center z-30"
     },
-      // Decorative dashed ring animated with Anime.js
+      // Left Language Switch
       React.createElement("div", {
-        className: "vector-dashed-ring absolute -top-12 -left-12 w-36 h-36 rounded-full border-2 border-dashed border-orange-400/40 pointer-events-none"
-      }),
-      
-      // Avatar Frame with Orange Vibrant Backdrop
-      React.createElement("div", {
-        className: "w-full aspect-[4/5] bg-gradient-to-b from-[#ff5500] to-[#d63a00] rounded-2xl overflow-hidden relative mb-6 shadow-md flex items-end justify-center group"
+        className: "bg-white/80 backdrop-blur border border-white/60 px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs font-pixel text-gray-800 shadow-md"
       },
-        React.createElement("svg", {
-          viewBox: "0 0 200 240",
-          className: "w-4/5 h-4/5 transition-transform duration-300 group-hover:scale-105"
-        },
-          React.createElement("circle", { cx: "100", cy: "75", r: "42", fill: "#1e1e24" }),
-          React.createElement("path", { d: "M30 240 C30 160 70 145 100 145 C130 145 170 160 170 240 Z", fill: "#18181b" }),
-          React.createElement("rect", { x: "85", y: "65", width: "30", height: "14", rx: "7", fill: "#f97316" })
-        )
+        React.createElement("span", null, "🇮🇳"),
+        React.createElement("span", null, "/"),
+        React.createElement("span", null, "🇬🇧")
       ),
 
-      React.createElement("h2", { className: "text-3xl font-extrabold tracking-tight text-gray-900 mb-2" }, "Kaushal Dahal"),
-      
-      React.createElement("div", {
-        className: "w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center text-sm shadow-[0_0_15px_rgba(249,115,22,0.5)] my-2"
-      }, "🔥"),
-
-      React.createElement("p", {
-        className: "text-sm text-gray-600 font-medium px-4 leading-relaxed mb-6"
-      }, "A Software Engineer who builds high-velocity systems, full-stack platforms, and AI architectures."),
-
-      React.createElement("div", { className: "flex items-center gap-5 text-gray-700 text-lg mb-4" },
-        React.createElement("a", { href: "https://github.com/kdahal7", target: "_blank", rel: "noreferrer", className: "hover:text-orange-500 transition-colors" }, "💻"),
-        React.createElement("a", { href: "https://linkedin.com/in/kaushal-dahal-921371293/", target: "_blank", rel: "noreferrer", className: "hover:text-orange-500 transition-colors" }, "💼"),
-        React.createElement("a", { href: "https://leetcode.com/u/GV2023006226/", target: "_blank", rel: "noreferrer", className: "hover:text-orange-500 transition-colors" }, "⚔️"),
-        React.createElement("a", { href: "mailto:kaushaldahal1122@gmail.com", className: "hover:text-orange-500 transition-colors" }, "✉️")
+      // Center Social Buttons with Bottom Underline (Rasera Style)
+      React.createElement("div", { className: "flex flex-col items-center" },
+        React.createElement("div", { className: "flex items-center gap-4 text-white text-xl" },
+          React.createElement("a", {
+            href: "https://github.com/kdahal7", target: "_blank", rel: "noreferrer",
+            className: "w-10 h-10 rounded-full bg-[#1b3b5f] hover:bg-[#2563eb] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110"
+          }, "💻"),
+          React.createElement("a", {
+            href: "https://linkedin.com/in/kaushal-dahal-921371293/", target: "_blank", rel: "noreferrer",
+            className: "w-10 h-10 rounded-full bg-[#1b3b5f] hover:bg-[#0077b5] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110"
+          }, "💼"),
+          React.createElement("a", {
+            href: "mailto:kaushaldahal1122@gmail.com",
+            className: "w-10 h-10 rounded-full bg-[#1b3b5f] hover:bg-[#e63946] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-110"
+          }, "✉️")
+        ),
+        React.createElement("div", { className: "w-16 h-1 bg-[#1b3b5f] rounded-full mt-2 shadow" })
       ),
 
-      React.createElement("div", { className: "w-full pt-4 border-t border-gray-100 flex justify-between items-center text-xs font-mono text-gray-500" },
-        React.createElement("span", null, "GITAM CSE '27"),
-        React.createElement("span", { className: "font-bold text-gray-800" }, "CGPA: 8.21")
-      )
-    )
-  );
-}
-
-// Right Main Content Section
-function ContentFeed({ onStrike }) {
-  useEffect(() => {
-    // SplitType + Anime.js Text Animation on Hero Headline
-    try {
-      if (window.SplitType && window.anime) {
-        const text = new SplitType('#hero-headline', { types: 'chars' });
-        anime({
-          targets: text.chars,
-          translateY: [40, 0],
-          opacity: [0, 1],
-          delay: anime.stagger(30),
-          easing: 'easeOutExpo',
-          duration: 1000
-        });
-      }
-    } catch(e) {}
-  }, []);
-
-  return React.createElement("div", { className: "flex-1 w-full flex flex-col gap-28" },
-    
-    // 1. HERO HEADER WITH STATS & SPLITTYPE
-    React.createElement("section", { id: "hero", className: "relative pt-8" },
-      React.createElement("div", { className: "ghost-title" }, "ENGINEER"),
-      React.createElement("h1", {
-        id: "hero-headline",
-        className: "text-5xl md:text-7xl font-extrabold tracking-tight uppercase leading-[1.05] mb-6 text-white"
-      },
-        "SOFTWARE ",
-        React.createElement("span", { className: "text-gray-500" }, "ENGINEER")
-      ),
-      React.createElement("p", { className: "text-gray-400 text-lg max-w-xl leading-relaxed mb-10" },
-        "Passionate about creating intuitive, resilient software architectures. Specialized in systems development, open source contributions, and production AI workflows."
-      ),
-
-      React.createElement("div", { className: "grid grid-cols-3 gap-6 pt-6 border-t border-white/10" },
-        React.createElement("div", null,
-          React.createElement("div", { className: "text-4xl md:text-5xl font-black text-white font-mono" }, "+416"),
-          React.createElement("div", { className: "text-xs uppercase text-gray-500 tracking-wider mt-1" }, "LEETCODE SOLVED")
-        ),
-        React.createElement("div", null,
-          React.createElement("div", { className: "text-4xl md:text-5xl font-black text-white font-mono" }, "+3"),
-          React.createElement("div", { className: "text-xs uppercase text-gray-500 tracking-wider mt-1" }, "MERGED GLOBAL PRs")
-        ),
-        React.createElement("div", null,
-          React.createElement("div", { className: "text-4xl md:text-5xl font-black text-white font-mono" }, "8.21"),
-          React.createElement("div", { className: "text-xs uppercase text-gray-500 tracking-wider mt-1" }, "GITAM CGPA")
-        )
-      )
-    ),
-
-    // 2. RECENT PROJECTS SECTION
-    React.createElement("section", { id: "projects", className: "relative" },
-      React.createElement("div", { className: "ghost-title" }, "PROJECTS"),
-      React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "RECENT"),
-      React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "PROJECTS"),
-
-      React.createElement("div", { className: "flex flex-col gap-4" },
-        [
-          {
-            title: "FloatChat",
-            cat: "Smart India Hackathon • SIH / INCOIS Platform",
-            desc: "AI conversational system querying deep-sea ARGO oceanographic float data using Hybrid RAG (Text-to-SQL + FAISS vector search), FastAPI, and Leaflet.js.",
-            color: "from-purple-600 to-indigo-900"
-          },
-          {
-            title: "Bajaj HackRx Q&A Engine",
-            cat: "Bajaj Finserv Health • Round 1 Qualifier",
-            desc: "Ultra-low-latency insurance document Q&A engine in FastAPI using PyMuPDF, FAISS semantic search, multi-key Groq API rotation, and two-tier caching (<5s timeouts).",
-            color: "from-emerald-600 to-teal-900"
-          },
-          {
-            title: "Banking Customer & Transaction Analytics",
-            cat: "Financial Intelligence Platform",
-            desc: "Python & Streamlit dashboard analyzing 500+ customers and 5,000+ transactions with SQLite filters, KPI cards, and Plotly visualizations.",
-            color: "from-orange-600 to-amber-900"
-          },
-          {
-            title: "Custom Low-Level Kanban Board",
-            cat: "Data Structure Architecture",
-            desc: "Engineered a Kanban board using custom Singly Linked List with head/tail pointers and Hash Map indexing for workflow stages, achieving O(1) column retrieval.",
-            color: "from-red-600 to-rose-950"
-          }
-        ].map((item, idx) => 
-          React.createElement("div", {
-            key: idx,
-            onClick: onStrike,
-            className: "project-card-item group bg-[#161619] hover:bg-[#1f1f23] border border-white/5 hover:border-orange-500/50 p-5 rounded-2xl flex items-center justify-between gap-6 cursor-pointer transition-all duration-300 hover:translate-x-2"
-          },
-            React.createElement("div", { className: "flex items-center gap-5" },
-              React.createElement("div", { className: `w-16 h-16 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center text-xl shrink-0 font-bold shadow-lg` },
-                `0${idx+1}`
-              ),
-              React.createElement("div", null,
-                React.createElement("h4", { className: "text-lg font-bold text-white group-hover:text-orange-400 transition-colors" }, item.title),
-                React.createElement("span", { className: "text-xs font-mono text-gray-500 block mb-1" }, item.cat),
-                React.createElement("p", { className: "text-xs text-gray-400 max-w-lg line-clamp-2" }, item.desc)
-              )
-            ),
-            React.createElement("span", { className: "text-orange-500 text-lg group-hover:translate-x-1 transition-transform shrink-0" }, "↗")
-          )
-        )
-      )
-    ),
-
-    // 3. EXPERIENCE & OPEN SOURCE SECTION
-    React.createElement("section", { id: "experience", className: "relative" },
-      React.createElement("div", { className: "ghost-title" }, "EXPERIENCE"),
-      React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "EXPERIENCE &"),
-      React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "CONTRIBUTIONS"),
-
-      React.createElement("div", { className: "flex flex-col gap-6" },
-        React.createElement("div", { className: "bg-[#161619] border border-white/5 p-6 rounded-2xl" },
-          React.createElement("div", { className: "flex justify-between items-start mb-2" },
-            React.createElement("h4", { className: "text-xl font-bold text-white" }, "Kshatriya Maunas Parivar (maunas.in)"),
-            React.createElement("span", { className: "text-xs font-mono text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full" }, "May 2026 – July 2026")
-          ),
-          React.createElement("span", { className: "text-sm text-gray-400 font-medium block mb-4" }, "AI-Assisted Web Developer Intern (Remote)"),
-          React.createElement("ul", { className: "text-sm text-gray-400 space-y-2 leading-relaxed" },
-            React.createElement("li", null, "• Built and deployed community web platform using AI-assisted coding to generate React interfaces and backend configurations."),
-            React.createElement("li", null, "• Troubleshot mobile carrier network timeouts (Jio/Airtel), successfully fixing CORS preflight and Netlify proxy routing."),
-            React.createElement("li", null, "• Managed production deployment, domain routing, and live smoke testing across Netlify and Render.")
-          )
-        ),
-
-        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" },
-          [
-            {
-              repo: "ai-memory",
-              stars: "15.8k★",
-              lang: "Rust",
-              pr: "https://github.com/akitaonrails/ai-memory/pull/422",
-              desc: "Resolved Pi/OMP hook collision via agent-distinct filenames & OMP profile routing."
-            },
-            {
-              repo: "munder-difflin",
-              stars: "9.5k★",
-              lang: "TypeScript",
-              pr: "https://github.com/HarnessMD/munder-difflin/pull/179",
-              desc: "Patched cross-platform tilde-expansion for Windows backslashes in statAbs API."
-            },
-            {
-              repo: "Domoticz",
-              stars: "3.8k★",
-              lang: "C++",
-              pr: "https://github.com/domoticz/domoticz/pull/6969",
-              desc: "Corrected invalid %q format specifiers and BasePush telemetry logging errors."
-            }
-          ].map((item, idx) =>
-            React.createElement("div", { key: idx, className: "bg-[#161619] border border-white/5 p-5 rounded-2xl flex flex-col justify-between" },
-              React.createElement("div", null,
-                React.createElement("div", { className: "flex justify-between items-center mb-2" },
-                  React.createElement("span", { className: "text-xs font-mono text-orange-400" }, item.stars),
-                  React.createElement("span", { className: "text-xs font-mono text-gray-500" }, item.lang)
-                ),
-                React.createElement("h5", { className: "font-bold text-white text-base mb-2" }, item.repo),
-                React.createElement("p", { className: "text-xs text-gray-400 leading-relaxed mb-4" }, item.desc)
-              ),
-              React.createElement("a", {
-                href: item.pr,
-                target: "_blank",
-                rel: "noreferrer",
-                className: "text-xs font-mono text-orange-400 hover:text-white flex items-center gap-1 transition-colors pt-2 border-t border-white/5"
-              }, "View Merged PR ↗")
-            )
-          )
-        )
-      )
-    ),
-
-    // 4. PREMIUM TOOLS GRID SECTION
-    React.createElement("section", { id: "tools", className: "relative" },
-      React.createElement("div", { className: "ghost-title" }, "TOOLS"),
-      React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "PREMIUM"),
-      React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "TOOLS"),
-
-      React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-4" },
-        [
-          { name: "Java & C++", desc: "Core CS Systems", icon: "☕" },
-          { name: "Python", desc: "Data & AI", icon: "🐍" },
-          { name: "TypeScript", desc: "Full Stack", icon: "🔷" },
-          { name: "React & R3F", desc: "3D & UI", icon: "⚛️" },
-          { name: "Anime.js & GSAP", desc: "Motion Kinetics", icon: "⚡" },
-          { name: "OGL & WebGL", desc: "Fluid Shaders", icon: "🌊" },
-          { name: "FastAPI & RAG", desc: "Backend AI", icon: "🚀" },
-          { name: "Netlify & Render", desc: "Deployments", icon: "☁️" }
-        ].map((t, idx) =>
-          React.createElement("div", {
-            key: idx,
-            className: "bg-[#161619] border border-white/5 hover:border-orange-500/40 p-4 rounded-2xl flex items-center gap-3.5 transition-all hover:-translate-y-1"
-          },
-            React.createElement("div", { className: "w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center text-xl shrink-0" }, t.icon),
-            React.createElement("div", null,
-              React.createElement("h4", { className: "text-sm font-bold text-white" }, t.name),
-              React.createElement("span", { className: "text-xs text-gray-500 font-medium" }, t.desc)
-            )
-          )
-        )
-      )
-    ),
-
-    // 5. AUTOANIMATE DEVELOPER TERMINAL SECTION
-    React.createElement(InteractiveTerminal, { onStrike: onStrike }),
-
-    // 6. CONTACT / LET'S WORK TOGETHER
-    React.createElement("section", { id: "contact", className: "relative pb-24" },
-      React.createElement("div", { className: "ghost-title" }, "CONNECT"),
-      React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "LET'S WORK"),
-      React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "TOGETHER"),
-
-      React.createElement("div", { className: "bg-[#161619] border border-white/5 p-8 rounded-3xl flex flex-col gap-6" },
-        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4" },
-          React.createElement("div", null,
-            React.createElement("label", { className: "text-xs font-mono text-gray-400 block mb-2" }, "Name"),
-            React.createElement("input", { type: "text", placeholder: "Your Name", className: "w-full bg-[#101013] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-orange-500" })
-          ),
-          React.createElement("div", null,
-            React.createElement("label", { className: "text-xs font-mono text-gray-400 block mb-2" }, "Email"),
-            React.createElement("input", { type: "email", placeholder: "your@email.com", className: "w-full bg-[#101013] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-orange-500" })
-          )
-        ),
-        React.createElement("div", null,
-          React.createElement("label", { className: "text-xs font-mono text-gray-400 block mb-2" }, "Message"),
-          React.createElement("textarea", { rows: "4", placeholder: "Message...", className: "w-full bg-[#101013] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-orange-500" })
-        ),
+      // Right Navigation Links
+      React.createElement("nav", { className: "flex items-center gap-6 font-pixel text-sm text-[#0d2238] font-bold tracking-wider" },
+        React.createElement("a", { href: "#duel", className: "hover:text-[#2563eb] transition-colors" }, "About"),
+        React.createElement("a", { href: "#projects", className: "hover:text-[#2563eb] transition-colors" }, "Projects"),
+        React.createElement("a", { href: "#skills", className: "hover:text-[#2563eb] transition-colors" }, "Skills"),
         React.createElement("button", {
           onClick: onStrike,
-          className: "w-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold py-4 rounded-xl text-sm transition-all shadow-[0_0_25px_rgba(249,115,22,0.4)]"
-        }, "Submit Message ✉️")
+          className: "bg-[#0d2238] hover:bg-[#e63946] text-white px-3 py-1.5 rounded text-xs transition-colors shadow"
+        }, "⚡ Duel")
+      )
+    ),
+
+    // Pixel Typography Resting on the Bridge (Matching Rasera's Screenshot)
+    React.createElement("div", {
+      className: "text-center z-20 mb-20 pointer-events-none drop-shadow-md"
+    },
+      React.createElement("div", {
+        className: "font-pixel text-sm md:text-base text-[#1b3b5f] tracking-widest uppercase mb-1"
+      }, "Hi, I'm"),
+      React.createElement("h1", {
+        className: "font-pixel text-3xl md:text-6xl text-[#0d2238] tracking-wider uppercase font-bold"
+      }, "Kaushal Dahal")
+    ),
+
+    // Bottom Chevron Arrows
+    React.createElement("div", {
+      className: "w-full max-w-7xl mx-auto px-8 pb-8 flex justify-between items-center z-30 font-pixel text-xs text-[#0d2238] font-bold"
+    },
+      React.createElement("div", { className: "flex gap-1 animate-bounce" }, ">>>"),
+      React.createElement("span", { className: "text-[10px] tracking-widest text-[#1b3b5f]" }, "SCROLL DOWN TO ENTER DUEL"),
+      React.createElement("div", { className: "flex gap-1 animate-bounce" }, "<<<")
+    )
+  );
+}
+
+// 2. Ghost of Tsushima & Ghost of Yotei Duel Chapter
+function SamuraiDuelChapter({ onStrike }) {
+  return React.createElement("section", {
+    id: "duel",
+    className: "relative min-h-screen py-24 px-6 bg-gradient-to-b from-[#07111e] via-[#091829] to-[#07111e] flex flex-col items-center justify-center overflow-hidden"
+  },
+    // Atmospheric Mount Yotei Silhouette in Twilight
+    React.createElement("div", {
+      className: "absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-96 opacity-15 pointer-events-none flex items-center justify-center"
+    },
+      React.createElement("svg", { viewBox: "0 0 1000 400", className: "w-full h-full fill-cyan-300" },
+        React.createElement("polygon", { points: "500,40 300,400 700,400" }),
+        React.createElement("polygon", { points: "250,140 100,400 400,400", opacity: "0.5" }),
+        React.createElement("polygon", { points: "750,140 600,400 900,400", opacity: "0.5" })
+      )
+    ),
+
+    // Header: The Path of the Ghost
+    React.createElement("div", { className: "text-center z-10 mb-16" },
+      React.createElement("span", { className: "font-pixel text-xs text-mistCyan tracking-[4px] uppercase block mb-3" }, "CHAPTER I // THE DUEL AT MOUNT YOTEI"),
+      React.createElement("h2", { className: "font-cinzel text-4xl md:text-6xl text-white font-black tracking-widest uppercase mb-4" }, "STANDOFF IN THE PAMPAS"),
+      React.createElement("p", { className: "text-gray-400 font-sans text-base max-w-xl mx-auto leading-relaxed" },
+        "Two Ronin face off beneath twilight snow peaks. Click anywhere on the battlefield to clash katanas and unleash the storm."
+      )
+    ),
+
+    // Two Samurai Facing Each Other (Duel Stage)
+    React.createElement("div", {
+      className: "w-full max-w-5xl relative h-[420px] flex items-center justify-between px-4 sm:px-16 z-10"
+    },
+      // Left Duelist: Jin Sakai / The Ghost
+      React.createElement("div", { className: "flex flex-col items-center text-center group cursor-pointer", onClick: onStrike },
+        React.createElement("svg", { viewBox: "0 0 300 400", className: "w-52 h-72 filter drop-shadow-[0_0_20px_rgba(39,245,216,0.5)] transition-transform duration-300 group-hover:scale-105" },
+          // Haori & Robes
+          React.createElement("polygon", { points: "150,100 110,140 190,140", fill: "#e63946" }),
+          React.createElement("polygon", { points: "100,140 200,140 230,360 70,360", fill: "#0c1824", stroke: "#27f5d8", strokeWidth: "2" }),
+          // Head & Mempo Mask
+          React.createElement("circle", { cx: "150", cy: "75", r: "32", fill: "#0c1824", stroke: "#e63946", strokeWidth: "2" }),
+          React.createElement("line", { x1: "135", y1: "70", x2: "145", y2: "70", stroke: "#27f5d8", strokeWidth: "3" }),
+          React.createElement("line", { x1: "155", y1: "70", x2: "165", y2: "70", stroke: "#27f5d8", strokeWidth: "3" }),
+          // Katana at waist (Drawn stance)
+          React.createElement("line", { x1: "120", y1: "210", x2: "280", y2: "160", stroke: "#ffffff", strokeWidth: "5", strokeLinecap: "round", className: "filter drop-shadow-[0_0_8px_#27f5d8]" }),
+          React.createElement("line", { x1: "120", y1: "210", x2: "60", y2: "230", stroke: "#e63946", strokeWidth: "8" })
+        ),
+        React.createElement("span", { className: "font-pixel text-xs text-mistCyan mt-3" }, "KAUSHAL // THE GHOST"),
+        React.createElement("span", { className: "text-[11px] text-gray-500 font-mono" }, "Ready Stance (Draw)")
+      ),
+
+      // Center Clash Indicator (Wind & Red Leaves)
+      React.createElement("div", { className: "flex flex-col items-center gap-3" },
+        React.createElement("div", { className: "w-14 h-14 rounded-full border-2 border-dashed border-red-500/80 flex items-center justify-center font-pixel text-xs text-red-400 animate-spin" }, "VS"),
+        React.createElement("button", {
+          onClick: onStrike,
+          className: "bg-red-600 hover:bg-red-500 text-white font-pixel text-xs px-5 py-2.5 rounded shadow-[0_0_20px_#e63946] transition-transform hover:scale-110"
+        }, "CLASH BLADES ⚡")
+      ),
+
+      // Right Duelist: The Yotei Challenger
+      React.createElement("div", { className: "flex flex-col items-center text-center group cursor-pointer", onClick: onStrike },
+        React.createElement("svg", { viewBox: "0 0 300 400", className: "w-52 h-72 filter drop-shadow-[0_0_20px_rgba(230,57,70,0.5)] transition-transform duration-300 group-hover:scale-105" },
+          // Straw Jingasa Hat
+          React.createElement("polygon", { points: "150,45 60,95 240,95", fill: "#fca311", stroke: "#fff", strokeWidth: "1.5" }),
+          // Armor & Cape
+          React.createElement("polygon", { points: "90,140 210,140 240,360 60,360", fill: "#0c1824", stroke: "#e63946", strokeWidth: "2" }),
+          React.createElement("polygon", { points: "120,95 180,95 170,140 130,140", fill: "#111c2a" }),
+          // Dual Katana Raised
+          React.createElement("line", { x1: "180", y1: "180", x2: "40", y2: "130", stroke: "#ffffff", strokeWidth: "5", strokeLinecap: "round", className: "filter drop-shadow-[0_0_8px_#e63946]" }),
+          React.createElement("line", { x1: "180", y1: "180", x2: "240", y2: "210", stroke: "#fca311", strokeWidth: "8" })
+        ),
+        React.createElement("span", { className: "font-pixel text-xs text-orange-400 mt-3" }, "YOTEI RONIN"),
+        React.createElement("span", { className: "text-[11px] text-gray-500 font-mono" }, "High Guard (Strike)")
       )
     )
   );
 }
 
-// In-Browser Developer Terminal Powered by AutoAnimate
-function InteractiveTerminal({ onStrike }) {
+// 3. Rasera Profile Card & Glowing Vertical Timeline (Matching Screenshot 2)
+function ProfileAndTimelineSection({ onStrike }) {
+  const timelineData = [
+    {
+      year: "2023 - Present",
+      title: "GITAM University",
+      subtitle: "B.Tech in Computer Science Engineering",
+      desc: "Academic Excellence with CGPA: 8.21. Focused on Data Structures, Algorithms, Systems Architecture, and Database Management."
+    },
+    {
+      year: "May 2026 - Jul 2026",
+      title: "Kshatriya Maunas Parivar",
+      subtitle: "AI-Assisted Web Developer Intern (maunas.in)",
+      desc: "Built community web platform with React. Resolved critical mobile carrier timeouts (Jio/Airtel) and managed production deployment on Netlify and Render."
+    },
+    {
+      year: "2025 - 2026",
+      title: "Open Source Engineering",
+      subtitle: "ai-memory (15.8k★) & munder-difflin (9.5k★)",
+      desc: "Merged contributions across Rust, TypeScript, and C++ (Domoticz 3.8k★) solving agent profile routing and cross-platform pathing."
+    },
+    {
+      year: "Hackathons",
+      title: "SIH & Bajaj HackRx Qualifier",
+      subtitle: "FloatChat (INCOIS RAG) & Low-Latency Insurance AI",
+      desc: "Constructed deep-sea oceanographic RAG querying ARGO float telemetry and sub-5s insurance Q&A engine with multi-key Groq rotation."
+    }
+  ];
+
+  return React.createElement("section", {
+    id: "about",
+    className: "py-24 px-6 max-w-7xl mx-auto"
+  },
+    React.createElement("div", { className: "flex justify-between items-center mb-16" },
+      React.createElement("h2", { className: "font-pixel text-2xl md:text-3xl text-mistCyan uppercase" }, "Profile & Journey"),
+      React.createElement("a", { href: "#", className: "font-pixel text-xs text-mistCyan hover:underline" }, "Back to top ↑")
+    ),
+
+    React.createElement("div", {
+      className: "grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
+    },
+      // Left Column: Rasera-Style Dark Navy Profile Card (Image 2)
+      React.createElement("div", { className: "lg:col-span-5" },
+        React.createElement("div", {
+          className: "bg-[#0d1b2a]/90 border border-white/10 p-8 rounded-3xl shadow-2xl backdrop-blur flex flex-col items-center text-center relative overflow-hidden"
+        },
+          // Glowing Profile Image Ring
+          React.createElement("div", {
+            className: "w-44 h-44 rounded-full p-1 bg-gradient-to-tr from-cyan-400 to-blue-600 mb-6 shadow-[0_0_30px_rgba(39,245,216,0.3)] relative"
+          },
+            React.createElement("div", {
+              className: "w-full h-full rounded-full bg-[#07111e] overflow-hidden flex items-center justify-center text-5xl"
+            }, "👨‍💻")
+          ),
+
+          React.createElement("p", {
+            className: "text-gray-300 text-sm leading-relaxed mb-8 max-w-sm"
+          }, "Hi, I'm Kaushal Dahal, software engineer studying at GITAM University (CGPA 8.21). I build high-performance systems, open source tools, and scalable AI platforms."),
+
+          // Cyan Glowing CV Button (Rasera Style)
+          React.createElement("a", {
+            href: "mailto:kaushaldahal1122@gmail.com",
+            onClick: onStrike,
+            className: "border border-cyan-400 text-cyan-300 hover:bg-cyan-400 hover:text-black font-pixel text-xs px-8 py-3.5 rounded-full transition-all shadow-[0_0_15px_rgba(39,245,216,0.3)] mb-8"
+          }, "Click to view my CV 📄"),
+
+          // Social Icons (Rasera Style)
+          React.createElement("div", { className: "flex items-center gap-4 text-white text-lg" },
+            React.createElement("a", { href: "https://github.com/kdahal7", target: "_blank", rel: "noreferrer", className: "w-10 h-10 rounded-full bg-[#1b3b5f] hover:bg-cyan-500 hover:text-black flex items-center justify-center transition-colors shadow" }, "💻"),
+            React.createElement("a", { href: "https://linkedin.com/in/kaushal-dahal-921371293/", target: "_blank", rel: "noreferrer", className: "w-10 h-10 rounded-full bg-[#1b3b5f] hover:bg-cyan-500 hover:text-black flex items-center justify-center transition-colors shadow" }, "💼"),
+            React.createElement("a", { href: "mailto:kaushaldahal1122@gmail.com", className: "w-10 h-10 rounded-full bg-[#1b3b5f] hover:bg-cyan-500 hover:text-black flex items-center justify-center transition-colors shadow" }, "✉️")
+          )
+        )
+      ),
+
+      // Right Column: Rasera-Style Glowing Vertical Timeline (Image 2)
+      React.createElement("div", { className: "lg:col-span-7 pl-4 lg:pl-8 relative" },
+        React.createElement("div", { className: "timeline-line" }),
+        React.createElement("div", { className: "flex flex-col gap-12" },
+          timelineData.map((item, idx) =>
+            React.createElement("div", { key: idx, className: "flex items-start gap-6 relative group" },
+              // Checkmark Node with Cyan Glow
+              React.createElement("div", { className: "timeline-dot shrink-0 mt-1" },
+                React.createElement("span", { className: "text-mistCyan text-xs font-bold" }, "✓")
+              ),
+              React.createElement("div", null,
+                React.createElement("span", { className: "font-pixel text-xs text-mistCyan block mb-1" }, item.year),
+                React.createElement("h4", { className: "text-xl font-bold text-white group-hover:text-mistCyan transition-colors" }, item.title),
+                React.createElement("span", { className: "text-xs font-mono text-gray-400 block mb-2" }, item.subtitle),
+                React.createElement("p", { className: "text-sm text-gray-400 leading-relaxed" }, item.desc)
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+// 4. Projects & Verified LeetCode Section
+function ProjectsAndLeetCodeSection({ onStrike }) {
+  const projects = [
+    {
+      title: "FloatChat (SIH Oceanographic Platform)",
+      cat: "MINISTRY OF EARTH SCIENCES // INCOIS",
+      desc: "AI conversational system querying ARGO float telemetry using Hybrid RAG (Text-to-SQL + FAISS vector search), FastAPI, and Leaflet.js."
+    },
+    {
+      title: "Bajaj HackRx Q&A Engine",
+      cat: "BAJAJ FINSERV HEALTH // HACKRX QUALIFIER",
+      desc: "Ultra-low-latency insurance document Q&A engine in FastAPI using PyMuPDF, FAISS semantic search, multi-key Groq API rotation (<5s timeouts)."
+    },
+    {
+      title: "Banking Customer & Transaction Analytics",
+      cat: "FINANCIAL INTELLIGENCE PLATFORM",
+      desc: "Python & Streamlit dashboard analyzing 500+ customers and 5,000+ transactions with SQLite filters, KPI cards, and Plotly visualizations."
+    },
+    {
+      title: "Custom Low-Level Kanban Board",
+      cat: "DATA STRUCTURE ARCHITECTURE",
+      desc: "Engineered a Kanban board using custom Singly Linked List with head/tail pointers and Hash Map indexing, achieving O(1) column retrieval."
+    }
+  ];
+
+  return React.createElement("section", { id: "projects", className: "py-24 px-6 max-w-7xl mx-auto" },
+    React.createElement("div", { className: "text-center mb-16" },
+      React.createElement("span", { className: "font-pixel text-xs text-mistCyan tracking-[4px] uppercase block mb-3" }, "WORKS & CONTRIBUTIONS"),
+      React.createElement("h2", { className: "font-cinzel text-4xl md:text-5xl text-white font-black tracking-wide" }, "FORGED CODE ARTIFACTS")
+    ),
+
+    React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-8 mb-16" },
+      projects.map((p, idx) =>
+        React.createElement("div", {
+          key: idx,
+          onClick: onStrike,
+          className: "bg-[#0d1b2a]/80 border border-white/10 hover:border-cyan-400 p-8 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(39,245,216,0.15)] flex flex-col justify-between"
+        },
+          React.createElement("div", null,
+            React.createElement("span", { className: "font-pixel text-[11px] text-mistCyan block mb-2" }, p.cat),
+            React.createElement("h3", { className: "text-2xl font-bold text-white mb-3" }, p.title),
+            React.createElement("p", { className: "text-gray-400 text-sm leading-relaxed mb-6" }, p.desc)
+          ),
+          React.createElement("div", { className: "flex justify-between items-center text-xs font-mono text-cyan-300 pt-4 border-t border-white/10" },
+            React.createElement("span", null, "View Code Artifact"),
+            React.createElement("span", null, "↗")
+          )
+        )
+      )
+    ),
+
+    // LeetCode Card for @GV2023006226 (Exact User Stats)
+    React.createElement("div", {
+      className: "bg-[#0d1b2a]/90 border border-cyan-400/40 p-8 rounded-3xl max-w-3xl mx-auto shadow-2xl"
+    },
+      React.createElement("div", { className: "flex justify-between items-center mb-6" },
+        React.createElement("span", { className: "font-pixel text-xs text-mistCyan" }, "LEETCODE TELEMETRY // @GV2023006226"),
+        React.createElement("a", {
+          href: "https://leetcode.com/u/GV2023006226/", target: "_blank", rel: "noreferrer",
+          className: "font-pixel text-xs text-cyan-400 hover:underline"
+        }, "PROFILE ↗")
+      ),
+      React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-8 items-center" },
+        // Circular gauge (416 solved)
+        React.createElement("div", { className: "relative flex flex-col items-center justify-center p-2" },
+          React.createElement("svg", { className: "w-44 h-44 -rotate-90", viewBox: "0 0 120 120" },
+            React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#1b2a3b", strokeWidth: "8" }),
+            React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#00b8a3", strokeWidth: "8", strokeDasharray: "314", strokeDashoffset: "175", strokeLinecap: "round" }),
+            React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#ffc01e", strokeWidth: "8", strokeDasharray: "314", strokeDashoffset: "245", strokeLinecap: "round" }),
+            React.createElement("circle", { cx: "60", cy: "60", r: "50", fill: "none", stroke: "#ff375f", strokeWidth: "8", strokeDasharray: "314", strokeDashoffset: "295", strokeLinecap: "round" })
+          ),
+          React.createElement("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-center" },
+            React.createElement("div", { className: "font-pixel text-2xl text-white font-bold" }, "416", React.createElement("span", { className: "text-xs font-normal text-gray-400" }, "/4124")),
+            React.createElement("div", { className: "text-xs text-emerald-400 font-pixel mt-1" }, "✓ Solved"),
+            React.createElement("div", { className: "text-[10px] text-gray-500 font-mono mt-0.5" }, "1 Attempting")
+          )
+        ),
+        // Breakdown Bars
+        React.createElement("div", { className: "flex flex-col gap-3 font-mono" },
+          React.createElement("div", { className: "bg-[#142334] p-3.5 rounded-xl border border-white/5 flex justify-between items-center" },
+            React.createElement("span", { className: "text-[#00b8a3] font-bold text-xs" }, "Easy"),
+            React.createElement("span", { className: "text-white font-bold text-sm" }, "179 ", React.createElement("span", { className: "text-xs text-gray-500 font-normal" }, "/ 978"))
+          ),
+          React.createElement("div", { className: "bg-[#142334] p-3.5 rounded-xl border border-white/5 flex justify-between items-center" },
+            React.createElement("span", { className: "text-[#ffc01e] font-bold text-xs" }, "Med."),
+            React.createElement("span", { className: "text-white font-bold text-sm" }, "187 ", React.createElement("span", { className: "text-xs text-gray-500 font-normal" }, "/ 2152"))
+          ),
+          React.createElement("div", { className: "bg-[#142334] p-3.5 rounded-xl border border-white/5 flex justify-between items-center" },
+            React.createElement("span", { className: "text-[#ff375f] font-bold text-xs" }, "Hard"),
+            React.createElement("span", { className: "text-white font-bold text-sm" }, "50 ", React.createElement("span", { className: "text-xs text-gray-500 font-normal" }, "/ 994"))
+          )
+        )
+      )
+    )
+  );
+}
+
+// 5. Interactive Developer Terminal
+function TerminalSection({ onStrike }) {
   const [history, setHistory] = useState([
-    { type: 'system', text: "KAUSHAL_OS v2.5 initialized. Type 'help' to inspect commands." },
+    { type: 'system', text: "KAUSHAL_OS v3.0 (Tsushima & Yotei edition). Type 'help' for options." },
     { type: 'system', text: "LeetCode status: @GV2023006226 (416 Solved: 179 Easy, 187 Med, 50 Hard)" }
   ]);
   const [inputVal, setInputVal] = useState('');
   const logContainerRef = useRef(null);
-  const bottomRef = useRef(null);
-
-  useEffect(() => {
-    // Attach AutoAnimate for smooth transition when logs are added
-    if (logContainerRef.current && window.autoAnimate) {
-      window.autoAnimate(logContainerRef.current);
-    }
-  }, []);
 
   const handleCommand = (cmd) => {
     const trimmed = cmd.trim().toLowerCase();
@@ -835,26 +720,26 @@ function InteractiveTerminal({ onStrike }) {
 
     switch(trimmed) {
       case 'help':
-        newLogs.push({ type: 'output', text: "Available commands:\n • about    - Education & background\n • skills   - Technical weapons\n • projects - Featured systems\n • leetcode - Live telemetry\n • strike   - Katana blade slash FX\n • contact  - Email & socials\n • clear    - Clear terminal buffer" });
+        newLogs.push({ type: 'output', text: "Available commands:\n • duel     - Clash blades & trigger anime slash\n • about    - Education & background\n • skills   - Technical weapons\n • projects - Featured systems\n • leetcode - Live telemetry\n • contact  - Email & socials\n • clear    - Clear terminal buffer" });
+        break;
+      case 'duel':
+        onStrike();
+        newLogs.push({ type: 'output', text: "⚡ KATANA CLASH EXECUTED UNDER MOUNT YOTEI!" });
         break;
       case 'about':
         newLogs.push({ type: 'output', text: "Kaushal Dahal | Visakhapatnam, India\nB.Tech CSE @ GITAM University (CGPA: 8.21)\nOpen Source Contributor (ai-memory 15.8k★, munder-difflin 9.5k★)" });
         break;
       case 'skills':
-        newLogs.push({ type: 'output', text: "Languages: Java, Python, C++, TypeScript, SQL, HTML/CSS\nCore CS: DSA, OOPS, DBMS, Computer Networks\nWeb & 3D: React, Three.js, Anime.js, SplitType, AutoAnimate, OGL, FastAPI" });
+        newLogs.push({ type: 'output', text: "Languages: Java, Python, C++, TypeScript, SQL, HTML/CSS\nCore CS: DSA, OOPS, DBMS, Computer Networks\nWeb & 3D: React, Three.js, GSAP, Anime.js, FastAPI, Netlify, Render" });
         break;
       case 'projects':
-        newLogs.push({ type: 'output', text: "1. FloatChat (SIH / INCOIS Hybrid RAG Oceanography)\n2. Bajaj HackRx Q&A Engine (FastAPI, Groq, FAISS <5s)\n3. Banking Analytics Dashboard (Python, Streamlit, SQLite)\n4. Custom Kanban Board (Java Singly Linked List + Hash Map)" });
+        newLogs.push({ type: 'output', text: "1. FloatChat (SIH Oceanographic Platform)\n2. Bajaj HackRx Q&A Engine (FastAPI, Groq <5s)\n3. Banking Analytics Dashboard (Python, Streamlit)\n4. Custom Kanban Board (Java Singly Linked List)" });
         break;
       case 'leetcode':
         newLogs.push({ type: 'output', text: "@GV2023006226 Stats:\n • Total Solved: 416 / 4124\n • Easy: 179 / 978\n • Med.: 187 / 2152\n • Hard: 50 / 994" });
         break;
       case 'contact':
         newLogs.push({ type: 'output', text: "Email: kaushaldahal1122@gmail.com\nLinkedIn: linkedin.com/in/kaushal-dahal-921371293/\nGitHub: github.com/kdahal7" });
-        break;
-      case 'strike':
-        onStrike();
-        newLogs.push({ type: 'output', text: "⚡ KATANA SLASH STRIKE EXECUTED!" });
         break;
       case 'clear':
         setHistory([]);
@@ -874,21 +759,16 @@ function InteractiveTerminal({ onStrike }) {
     }
   }, [history]);
 
-  return React.createElement("section", { id: "terminal", className: "relative" },
-    React.createElement("div", { className: "ghost-title" }, "TERMINAL"),
-    React.createElement("h2", { className: "text-4xl font-extrabold uppercase tracking-tight text-white mb-2" }, "INTERACTIVE"),
-    React.createElement("h3", { className: "text-4xl font-extrabold uppercase tracking-tight text-gray-600 mb-8" }, "TERMINAL (AUTOANIMATE)"),
-
-    React.createElement("div", { className: "bg-[#121215] border border-white/10 rounded-2xl overflow-hidden shadow-2xl font-mono text-xs" },
-      React.createElement("div", { className: "bg-[#18181c] px-4 py-3 border-b border-white/5 flex items-center justify-between" },
+  return React.createElement("section", { id: "skills", className: "py-24 px-6 max-w-4xl mx-auto" },
+    React.createElement("div", { className: "bg-[#0d1b2a] border border-cyan-400/30 rounded-2xl overflow-hidden shadow-2xl font-mono text-xs" },
+      React.createElement("div", { className: "bg-[#07111e] px-4 py-3 border-b border-white/10 flex items-center justify-between" },
         React.createElement("div", { className: "flex items-center gap-2" },
           React.createElement("div", { className: "w-3 h-3 rounded-full bg-red-500/80" }),
           React.createElement("div", { className: "w-3 h-3 rounded-full bg-yellow-500/80" }),
           React.createElement("div", { className: "w-3 h-3 rounded-full bg-green-500/80" })
         ),
-        React.createElement("span", { className: "text-gray-400 text-[11px]" }, "kaushal@terminal: ~ (bash + autoanimate)")
+        React.createElement("span", { className: "font-pixel text-[11px] text-gray-400" }, "kaushal@yotei: ~ (bash)")
       ),
-
       React.createElement("div", {
         ref: logContainerRef,
         className: "p-5 h-64 overflow-y-auto flex flex-col gap-2 text-gray-300"
@@ -896,33 +776,31 @@ function InteractiveTerminal({ onStrike }) {
         history.map((h, i) =>
           React.createElement("div", {
             key: i,
-            className: h.type === 'input' ? 'text-orange-400 font-bold' : (h.type === 'system' ? 'text-cyan-400' : 'text-gray-300 whitespace-pre-wrap')
+            className: h.type === 'input' ? 'text-cyan-400 font-bold' : (h.type === 'system' ? 'text-yellow-400' : 'text-gray-300 whitespace-pre-wrap')
           }, h.text)
-        ),
-        React.createElement("div", { ref: bottomRef })
+        )
       ),
-
-      React.createElement("div", { className: "bg-[#18181c] p-3 border-t border-white/5 flex flex-col sm:flex-row gap-3 items-center justify-between" },
+      React.createElement("div", { className: "bg-[#07111e] p-3 border-t border-white/10 flex flex-col sm:flex-row gap-3 items-center justify-between" },
         React.createElement("form", {
           onSubmit: (e) => { e.preventDefault(); handleCommand(inputVal); },
           className: "flex items-center gap-2 w-full sm:w-2/3"
         },
-          React.createElement("span", { className: "text-orange-500 font-bold" }, "$"),
+          React.createElement("span", { className: "text-cyan-400 font-bold" }, "$"),
           React.createElement("input", {
             type: "text",
             value: inputVal,
             onChange: (e) => setInputVal(e.target.value),
-            placeholder: "type 'help', 'skills', 'strike'...",
+            placeholder: "type 'help', 'duel', 'skills'...",
             className: "w-full bg-transparent text-white focus:outline-none"
           })
         ),
         React.createElement("div", { className: "flex items-center gap-2 self-end sm:self-auto" },
-          ['about', 'skills', 'projects', 'strike'].map((btn, i) =>
+          ['duel', 'skills', 'projects', 'about'].map((btn, i) =>
             React.createElement("button", {
               key: i,
               type: "button",
               onClick: () => handleCommand(btn),
-              className: "bg-white/5 hover:bg-orange-500 hover:text-white px-2.5 py-1 rounded text-[10px] text-gray-400 transition-colors"
+              className: "bg-white/5 hover:bg-cyan-500 hover:text-black px-2.5 py-1 rounded text-[10px] text-gray-400 font-pixel transition-colors"
             }, btn)
           )
         )
@@ -931,11 +809,9 @@ function InteractiveTerminal({ onStrike }) {
   );
 }
 
-// Master React App Component
+// Master React App
 function App() {
   useEffect(() => {
-    initThree();
-
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -949,17 +825,15 @@ function App() {
     });
     gsap.ticker.lagSmoothing(0);
 
-    return () => {
-      lenis.destroy();
-    };
+    return () => lenis.destroy();
   }, []);
 
-  return React.createElement("div", { className: "w-full min-h-screen relative" },
-    React.createElement(FloatingNav, { onStrike: triggerSlashFX }),
-    React.createElement("main", { className: "max-w-6xl mx-auto px-6 py-24 flex flex-col lg:flex-row gap-12 items-start" },
-      React.createElement(StickyProfileCard, { onStrike: triggerSlashFX }),
-      React.createElement(ContentFeed, { onStrike: triggerSlashFX })
-    )
+  return React.createElement("div", { className: "w-full min-h-screen" },
+    React.createElement(ParallaxLandscapeHero, { onStrike: triggerBladeSlash }),
+    React.createElement(SamuraiDuelChapter, { onStrike: triggerBladeSlash }),
+    React.createElement(ProfileAndTimelineSection, { onStrike: triggerBladeSlash }),
+    React.createElement(ProjectsAndLeetCodeSection, { onStrike: triggerBladeSlash }),
+    React.createElement(TerminalSection, { onStrike: triggerBladeSlash })
   );
 }
 
