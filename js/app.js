@@ -2719,11 +2719,13 @@ function AIAssistant() {
 }
 
 // Master App Component
-// Cinematic Page-Entry Opener: Inked Crimson Draped Curtains + Hand Pull + Blade Duel Spark Reveal
+// Cinematic Page-Entry Opener: Greeting Samurai Bow -> Crimson Curtain Hand Pull -> Duel Spark Reveal
 function SamuraiIntroOpener({ onComplete }) {
   const overlayRef = useRef(null);
   const topSplitRef = useRef(null);
   const bottomSplitRef = useRef(null);
+  const greetingRef = useRef(null);
+  const greetingTextRef = useRef(null);
   const leftCurtainRef = useRef(null);
   const rightCurtainRef = useRef(null);
   const handPullRef = useRef(null);
@@ -2780,9 +2782,9 @@ function SamuraiIntroOpener({ onComplete }) {
     // Gentle floating / billowing fabric motion on the crimson curtains
     const floatLeft = gsap.to(leftCurtainRef.current, {
       y: -8,
-      skewX: -2,
+      skewX: -1.8,
       scaleY: 1.015,
-      duration: 1.0,
+      duration: 1.05,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
@@ -2790,9 +2792,9 @@ function SamuraiIntroOpener({ onComplete }) {
     });
     const floatRight = gsap.to(rightCurtainRef.current, {
       y: -8,
-      skewX: 2,
+      skewX: 1.8,
       scaleY: 1.015,
-      duration: 1.0,
+      duration: 1.05,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
@@ -2810,35 +2812,71 @@ function SamuraiIntroOpener({ onComplete }) {
     tlRef.current = tl;
 
     // Initial positions
+    gsap.set(greetingRef.current, { scale: 0.9, y: 20, opacity: 0 });
+    gsap.set(greetingTextRef.current, { y: 12, opacity: 0 });
+    gsap.set(handPullRef.current, { xPercent: 110, opacity: 0 });
     gsap.set(jinIntroRef.current, { x: -280, opacity: 0 });
     gsap.set(atsuIntroRef.current, { x: 280, opacity: 0 });
     gsap.set(slashBeamRef.current, { scaleX: 0, opacity: 0 });
     gsap.set(sparkRingRef.current, { scale: 0.1, opacity: 0 });
     gsap.set(seamGlowRef.current, { scaleX: 0, opacity: 0 });
 
-    // BEAT 1 (0.0s - 1.85s): Inked hand pinches & sweeps the crimson draped curtains diagonally upward/outward
-    tl.to(handPullRef.current, {
-      x: 18,
-      y: -14,
-      rotation: -6,
+    // ACT 1 (0.0s - 1.55s): Kneeling Samurai appears & bows in greeting
+    tl.to(greetingRef.current, {
+      scale: 1,
+      y: 0,
+      opacity: 1,
+      duration: 0.5,
+      ease: 'power3.out'
+    })
+    .to(greetingTextRef.current, {
+      y: 0,
+      opacity: 1,
+      duration: 0.4,
+      ease: 'power2.out'
+    }, '-=0.25')
+    // Respectful warrior bow downward
+    .to(greetingRef.current, {
+      y: 12,
+      scale: 0.97,
       duration: 0.45,
-      ease: 'power2.inOut',
-      delay: 0.35
+      ease: 'sine.inOut'
+    })
+    .to([greetingRef.current, greetingTextRef.current], {
+      opacity: 0,
+      scale: 1.05,
+      duration: 0.35,
+      ease: 'power2.in'
+    }, '+=0.15')
+
+    // ACT 2 (1.65s - 3.1s): Engraved hand reaches in, pinches & sweeps crimson curtains open
+    .to(handPullRef.current, {
+      xPercent: 0,
+      opacity: 1,
+      duration: 0.45,
+      ease: 'power3.out'
+    }, '-=0.15')
+    .to(handPullRef.current, {
+      x: 16,
+      y: -14,
+      rotation: -5,
+      duration: 0.3,
+      ease: 'power2.inOut'
     })
     .to(rightCurtainRef.current, {
       xPercent: 108,
       yPercent: -28,
       skewX: 9,
       rotation: -10,
-      duration: 1.25,
+      duration: 1.15,
       ease: 'power3.inOut'
-    }, '-=0.1')
+    }, '-=0.05')
     .to(handPullRef.current, {
-      xPercent: 165,
-      yPercent: -65,
+      xPercent: 155,
+      yPercent: -60,
       rotation: -14,
       opacity: 0,
-      duration: 1.15,
+      duration: 1.05,
       ease: 'power3.inOut'
     }, '<')
     .to(leftCurtainRef.current, {
@@ -2846,40 +2884,40 @@ function SamuraiIntroOpener({ onComplete }) {
       yPercent: -24,
       skewX: -9,
       rotation: 10,
-      duration: 1.25,
+      duration: 1.15,
       ease: 'power3.inOut'
     }, '<+=0.08')
 
-    // BEAT 2 (1.65s - 3.9s): Two Samurai enter, dramatic standoff pause, rush & clash blades
+    // ACT 3 (2.85s - 5.5s): Two Samurai enter, clash blades with spark burst & split open the website
     .to(jinIntroRef.current, {
       x: -120,
       opacity: 1,
-      duration: 0.55,
+      duration: 0.5,
       ease: 'power2.out'
-    }, '-=0.45')
+    }, '-=0.4')
     .to(atsuIntroRef.current, {
       x: 120,
       opacity: 1,
-      duration: 0.55,
+      duration: 0.5,
       ease: 'power2.out'
     }, '<')
     .to([jinIntroRef.current, atsuIntroRef.current], {
       y: -4,
-      duration: 0.35,
+      duration: 0.3,
       ease: 'sine.inOut'
     })
     .to(jinIntroRef.current, {
       x: -22,
       y: 0,
       rotation: 7,
-      duration: 0.28,
+      duration: 0.25,
       ease: 'power4.in'
     })
     .to(atsuIntroRef.current, {
       x: 22,
       y: 0,
       rotation: -7,
-      duration: 0.28,
+      duration: 0.25,
       ease: 'power4.in'
     }, '<')
 
@@ -2891,13 +2929,13 @@ function SamuraiIntroOpener({ onComplete }) {
     .to(slashBeamRef.current, {
       scaleX: 1,
       opacity: 1,
-      duration: 0.16,
+      duration: 0.15,
       ease: 'power4.out'
     })
     .to(sparkRingRef.current, {
       scale: 2.8,
       opacity: 0.95,
-      duration: 0.28,
+      duration: 0.26,
       ease: 'power2.out'
     }, '<')
     .to(overlayRef.current, {
@@ -2910,45 +2948,45 @@ function SamuraiIntroOpener({ onComplete }) {
     .to(jinIntroRef.current, {
       x: -85,
       rotation: -4,
-      duration: 0.55,
+      duration: 0.48,
       ease: 'power2.out'
     })
     .to(atsuIntroRef.current, {
       x: 85,
       rotation: 4,
-      duration: 0.55,
+      duration: 0.48,
       ease: 'power2.out'
     }, '<')
     .to([slashBeamRef.current, sparkRingRef.current], {
       opacity: 0,
-      duration: 0.4
-    }, '<+=0.2')
+      duration: 0.35
+    }, '<+=0.18')
 
-    // BEAT 3 (3.9s - 5.1s): Sword spark splits the screen open to reveal website
+    // Sword spark splits screen open
     .to(seamGlowRef.current, {
       scaleX: 1,
       opacity: 1,
-      duration: 0.35,
+      duration: 0.3,
       ease: 'power3.out'
     })
     .to([jinIntroRef.current, atsuIntroRef.current], {
       opacity: 0,
       scale: 1.08,
-      duration: 0.4
+      duration: 0.35
     }, '<')
     .to(topSplitRef.current, {
       yPercent: -102,
-      duration: 0.75,
+      duration: 0.7,
       ease: 'power3.inOut'
     })
     .to(bottomSplitRef.current, {
       yPercent: 102,
-      duration: 0.75,
+      duration: 0.7,
       ease: 'power3.inOut'
     }, '<')
     .to(seamGlowRef.current, {
       opacity: 0,
-      duration: 0.45
+      duration: 0.4
     }, '<+=0.15')
     .to(overlayRef.current, {
       opacity: 0,
@@ -3019,10 +3057,10 @@ function SamuraiIntroOpener({ onComplete }) {
       })
     ),
 
-    // Left & Right Woodcut-Engraved Crimson Draped Theater Curtains (Transparent PNGs)
+    // Left & Right Woodcut-Engraved Crimson Draped Theater Curtains (Exact 50/50 split, zero overlap seam)
     React.createElement("div", {
       ref: leftCurtainRef,
-      className: "absolute -top-6 bottom-2 left-0 w-[56%] z-20 pointer-events-none"
+      className: "absolute -top-6 bottom-2 left-0 w-1/2 z-20 pointer-events-none"
     },
       React.createElement("img", {
         src: "assets/intro/crimson_curtain_left.png",
@@ -3032,7 +3070,7 @@ function SamuraiIntroOpener({ onComplete }) {
     ),
     React.createElement("div", {
       ref: rightCurtainRef,
-      className: "absolute -top-6 bottom-2 right-0 w-[56%] z-20 pointer-events-none"
+      className: "absolute -top-6 bottom-2 right-0 w-1/2 z-20 pointer-events-none"
     },
       React.createElement("img", {
         src: "assets/intro/crimson_curtain_right.png",
@@ -3041,7 +3079,30 @@ function SamuraiIntroOpener({ onComplete }) {
       })
     ),
 
-    // Anatomical Woodcut-Engraved Hand Reaching from Right Edge to Pinch & Pull Curtain
+    // ACT 1: Kneeling Samurai Greeting Centerpiece (Bows before curtains part)
+    React.createElement("div", {
+      className: "absolute inset-0 flex flex-col items-center justify-center z-30 pointer-events-none"
+    },
+      React.createElement("div", {
+        ref: greetingRef,
+        className: "relative flex flex-col items-center"
+      },
+        React.createElement("div", {
+          className: "absolute inset-0 bg-[radial-gradient(circle,rgba(255,215,154,0.28)_0%,transparent_70%)] blur-2xl scale-125 pointer-events-none"
+        }),
+        React.createElement("img", {
+          src: "assets/intro/samurai_greeting.png",
+          alt: "Samurai Greeting",
+          className: "relative w-52 sm:w-72 h-auto object-contain drop-shadow-[0_18px_35px_rgba(0,0,0,0.95)]"
+        })
+      ),
+      React.createElement("div", {
+        ref: greetingTextRef,
+        className: "mt-3 px-4 py-1.5 rounded-full bg-black/75 border border-[#c87948]/50 backdrop-blur-md text-xs font-mono tracking-[0.25em] text-[#ffd79a] uppercase shadow-xl"
+      }, "礼 // WELCOME TO THE SANCTUARY")
+    ),
+
+    // Anatomical Woodcut-Engraved Hand Reaching from Right Edge (100% Transparent Pinch)
     React.createElement("div", {
       ref: handPullRef,
       className: "absolute top-[22%] sm:top-[20%] -right-4 w-[55vw] sm:w-[40vw] max-w-[520px] z-30 pointer-events-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.9)]"
