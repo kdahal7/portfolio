@@ -55,10 +55,12 @@ const Icons = {
 // Minimalist Top Pill Navigation
 function Navbar() {
   const [activeHash, setActiveHash] = useState('#hero');
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleNavClick = (e, href) => {
     e.preventDefault();
     setActiveHash(href);
+    setMobileOpen(false);
     if (typeof triggerInkTransition === 'function') {
       triggerInkTransition(href, e.clientX, e.clientY);
     } else {
@@ -67,60 +69,110 @@ function Navbar() {
     }
   };
 
+  const navItems = [
+    { href: "#terminal", label: "Ghost OS" },
+    { href: "#duel-section", label: "Duel", isDuel: true },
+    { href: "#skills", label: "Arsenal" },
+    { href: "#projects", label: "Projects" },
+    { href: "#opensource", label: "Open Source" },
+    { href: "#leetcode", label: "LeetCode" }
+  ];
+
   return React.createElement("header", {
-    className: "fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl mx-auto flex items-center justify-between bg-[#F3EFE4]/92 backdrop-blur-md border border-[#cbbda5]/20 px-5 py-2.5 rounded-full shadow-2xl"
+    className: "fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-6xl mx-auto"
   },
-    React.createElement("a", {
-      href: "#hero",
-      onClick: (e) => handleNavClick(e, '#hero'),
-      className: "flex items-center gap-2.5 font-display font-bold text-sm tracking-wide text-[#1E1D1B] cursor-pointer"
+    // Sumi-e Washi Scroll Header Bar
+    React.createElement("div", {
+      className: "relative flex items-center justify-between gap-3 bg-[#F3EFE4]/95 backdrop-blur-md border border-[#1E1D1B]/20 border-b-2 border-b-[#1E1D1B]/35 px-4 sm:px-6 py-2.5 rounded-2xl shadow-[0_10px_30px_rgba(30,29,27,0.12)]"
     },
-      React.createElement("span", { className: "hanko-seal w-5 h-5 rounded-sm text-[10px]" }, "印"),
-      React.createElement("span", null, "Kaushal Dahal"),
-      React.createElement("span", { className: "text-xs font-mono text-[#5C5850] hidden sm:inline" }, "/ GITAM CSE")
+      // Subtle top Sumi-e ink brush accent line
+      React.createElement("div", {
+        className: "pointer-events-none absolute inset-x-4 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#A52A2A]/45 to-transparent"
+      }),
+
+      // Brand Identity + Vermilion Seal (Always single-line)
+      React.createElement("a", {
+        href: "#hero",
+        onClick: (e) => handleNavClick(e, '#hero'),
+        className: "flex items-center gap-2.5 font-display font-bold text-sm sm:text-base tracking-wide text-[#1E1D1B] whitespace-nowrap shrink-0 cursor-pointer"
+      },
+        React.createElement("span", { className: "hanko-seal w-6 h-6 rounded-sm text-[11px] shrink-0" }, "印"),
+        React.createElement("span", null, "Kaushal Dahal")
+      ),
+
+      // Desktop Navigation Links (Hidden on < lg so zero overflow; all whitespace-nowrap)
+      React.createElement("nav", {
+        className: "hidden lg:flex items-center gap-5 text-xs font-medium text-[#5C5850]"
+      },
+        navItems.map((item) =>
+          React.createElement("a", {
+            key: item.href,
+            href: item.href,
+            onClick: (e) => handleNavClick(e, item.href),
+            className: `nav-brush-link whitespace-nowrap hover:text-[#1E1D1B] transition-colors flex items-center gap-1.5 ${
+              item.isDuel ? 'font-semibold text-[#1E1D1B] hover:text-[#A52A2A]' : ''
+            } ${activeHash === item.href ? 'is-active text-[#1E1D1B]' : ''}`
+          },
+            item.isDuel && Icons.swords,
+            React.createElement("span", null, item.label)
+          )
+        )
+      ),
+
+      // Right Actions + Mobile Menu Button
+      React.createElement("div", { className: "flex items-center gap-2 sm:gap-2.5 shrink-0" },
+        React.createElement("button", {
+          onClick: triggerVisualSlash,
+          className: "sumie-btn bg-[#1E1D1B]/5 hover:bg-[#1E1D1B] border border-[#1E1D1B]/20 text-[#1E1D1B] hover:text-[#F3EFE4] px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+        },
+          React.createElement("span", { className: "flex items-center" }, Icons.swords),
+          React.createElement("span", { className: "font-mono font-medium hidden sm:inline" }, "Strike")
+        ),
+        React.createElement("a", {
+          href: "mailto:kaushaldahal1122@gmail.com",
+          className: "sumie-btn hidden md:inline-flex items-center bg-[#A52A2A] hover:bg-[#872020] text-[#F3EFE4] font-medium px-4 py-1.5 rounded-xl text-xs transition-colors whitespace-nowrap border border-[#1E1D1B]/15 shadow-sm"
+        }, "Get in Touch"),
+        // Mobile Hamburger Toggle (< lg)
+        React.createElement("button", {
+          onClick: () => setMobileOpen(prev => !prev),
+          className: "lg:hidden w-8 h-8 rounded-xl bg-[#1E1D1B]/5 hover:bg-[#1E1D1B]/10 border border-[#1E1D1B]/20 text-[#1E1D1B] flex items-center justify-center cursor-pointer",
+          "aria-label": "Toggle Navigation Menu"
+        },
+          mobileOpen
+            ? Icons.close
+            : React.createElement("svg", { className: "w-4 h-4 stroke-current fill-none", viewBox: "0 0 24 24", strokeWidth: 2, strokeLinecap: "round" },
+                React.createElement("path", { d: "M4 7h16M4 12h16M4 17h16" })
+              )
+        )
+      )
     ),
 
-    React.createElement("nav", { className: "flex items-center gap-4 sm:gap-5 text-xs font-medium text-[#5C5850]" },
-      React.createElement("a", {
-        href: "#terminal",
-        onClick: (e) => handleNavClick(e, '#terminal'),
-        className: `nav-brush-link hover:text-[#1E1D1B] transition-colors ${activeHash === '#terminal' ? 'is-active text-[#1E1D1B]' : ''}`
-      }, "Ghost OS"),
-      React.createElement("a", {
-        href: "#duel-section",
-        onClick: (e) => handleNavClick(e, '#duel-section'),
-        className: `nav-brush-link hover:text-[#A52A2A] transition-colors font-semibold text-[#1E1D1B] flex items-center gap-1.5 ${activeHash === '#duel-section' ? 'is-active' : ''}`
-      }, Icons.swords, "Duel"),
-      React.createElement("a", {
-        href: "#skills",
-        onClick: (e) => handleNavClick(e, '#skills'),
-        className: `nav-brush-link hover:text-[#1E1D1B] transition-colors ${activeHash === '#skills' ? 'is-active text-[#1E1D1B]' : ''}`
-      }, "Arsenal"),
-      React.createElement("a", {
-        href: "#projects",
-        onClick: (e) => handleNavClick(e, '#projects'),
-        className: `nav-brush-link hover:text-[#1E1D1B] transition-colors ${activeHash === '#projects' ? 'is-active text-[#1E1D1B]' : ''}`
-      }, "Projects"),
-      React.createElement("a", {
-        href: "#opensource",
-        onClick: (e) => handleNavClick(e, '#opensource'),
-        className: `nav-brush-link hover:text-[#1E1D1B] transition-colors hidden sm:inline ${activeHash === '#opensource' ? 'is-active text-[#1E1D1B]' : ''}`
-      }, "Open Source"),
-      React.createElement("a", {
-        href: "#leetcode",
-        onClick: (e) => handleNavClick(e, '#leetcode'),
-        className: `nav-brush-link hover:text-[#1E1D1B] transition-colors ${activeHash === '#leetcode' ? 'is-active text-[#1E1D1B]' : ''}`
-      }, "LeetCode"),
-      React.createElement("button", {
-        onClick: triggerVisualSlash,
-        className: "sumie-btn bg-[#292929]/70 hover:bg-[#A52A2A] border border-[#cbbda5]/20 hover:border-[#A52A2A] text-[#1E1D1B] px-3 py-1 rounded-full text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-      },
-        React.createElement("span", { className: "flex items-center" }, Icons.swords),
-        React.createElement("span", { className: "font-mono font-medium hidden sm:inline" }, "Strike")
+    // Mobile / Tablet Washi Dropdown Drawer
+    mobileOpen && React.createElement("div", {
+      className: "lg:hidden mt-2 bg-[#F3EFE4]/95 backdrop-blur-md border border-[#1E1D1B]/20 rounded-2xl p-4 shadow-2xl flex flex-col gap-2"
+    },
+      navItems.map((item) =>
+        React.createElement("a", {
+          key: item.href,
+          href: item.href,
+          onClick: (e) => handleNavClick(e, item.href),
+          className: `px-3 py-2 rounded-xl text-sm font-medium flex items-center justify-between transition-colors ${
+            activeHash === item.href
+              ? 'bg-[#A52A2A]/12 text-[#A52A2A] font-semibold'
+              : 'text-[#1E1D1B] hover:bg-[#1E1D1B]/5'
+          }`
+        },
+          React.createElement("span", { className: "flex items-center gap-2" },
+            item.isDuel && Icons.swords,
+            item.label
+          ),
+          activeHash === item.href && React.createElement("span", { className: "hanko-seal w-4 h-4 rounded-sm text-[9px]" }, "印")
+        )
       ),
       React.createElement("a", {
         href: "mailto:kaushaldahal1122@gmail.com",
-        className: "sumie-btn bg-[#A52A2A] hover:bg-[#872020] text-[#F3EFE4] font-medium px-3.5 py-1 rounded-full text-xs transition-colors hidden sm:inline border border-[#cbbda5]/20"
+        onClick: () => setMobileOpen(false),
+        className: "mt-1 sumie-btn w-full text-center bg-[#A52A2A] hover:bg-[#872020] text-[#F3EFE4] font-medium py-2.5 rounded-xl text-xs transition-colors"
       }, "Get in Touch")
     )
   );
