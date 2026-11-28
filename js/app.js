@@ -397,7 +397,7 @@ function HeroSection() {
             ),
             React.createElement("a", {
               href: "#terminal",
-              className: "bg-black/50 backdrop-blur-md hover:bg-[#1E1D1B]/[0.09] border border-[#1E1D1B]/20 text-[#2B2926] font-mono text-xs px-6 py-3.5 rounded-xl transition-all flex items-center gap-2"
+              className: "sumie-btn bg-[#EAE3D2]/90 backdrop-blur-md hover:bg-[#1E1D1B] border border-[#1E1D1B]/20 text-[#1E1D1B] hover:text-[#F3EFE4] font-mono text-xs px-6 py-3.5 rounded-xl transition-all flex items-center gap-2"
             },
               React.createElement("span", { className: "flex items-center text-[#A52A2A]" }, Icons.swords),
               React.createElement("span", null, "LAUNCH GHOST_OS")
@@ -506,7 +506,7 @@ function FeudalPixelShowcaseSection() {
             key: scene.id,
             src: scene.src,
             alt: scene.title,
-            className: `absolute inset-0 w-full h-full object-contain transition-opacity duration-500 ease-in-out ${
+            className: `absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ease-in-out ${
               activeIdx === idx ? 'opacity-100' : 'opacity-0'
             }`
           })
@@ -519,7 +519,7 @@ function FeudalPixelShowcaseSection() {
       },
         React.createElement("div", null,
           React.createElement("div", { className: "flex items-center justify-between gap-2 mb-4" },
-            React.createElement("span", { className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#A52A2A]/15 border border-[#A52A2A]/30 text-[#d49a74]" },
+            React.createElement("span", { className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#A52A2A]/12 border border-[#A52A2A]/30 text-[#A52A2A]" },
               current.tag
             ),
             React.createElement("span", { className: "font-mono text-xs text-[#5C5850]" },
