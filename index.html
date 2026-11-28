@@ -585,7 +585,7 @@ function HeroSection() {
   useEffect(() => {
     const timer = setInterval(() => {
       setBgIndex(prev => (prev + 1) % heroScenes.length);
-    }, 1500);
+    }, 2500);
     return () => clearInterval(timer);
   }, []);
 
@@ -828,7 +828,7 @@ function FeudalPixelShowcaseSection() {
     if (isPaused) return;
     const timer = setInterval(() => {
       setActiveIdx(prev => (prev + 1) % scenes.length);
-    }, 1500);
+    }, 2500);
     return () => clearInterval(timer);
   }, [isPaused]);
 
