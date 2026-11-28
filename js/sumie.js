@@ -20,36 +20,37 @@ function GlobalInkBackground() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = (canvas.width = Math.floor(window.innerWidth * 0.5));
+    let height = (canvas.height = Math.floor(window.innerHeight * 0.5));
     let rafId = 0;
+    let lastDraw = 0;
 
     const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = canvas.width = Math.floor(window.innerWidth * 0.5);
+      height = canvas.height = Math.floor(window.innerHeight * 0.5);
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
     // Organic slowly drifting Sumi-e ink-wash clouds on warm Washi paper
-    const clouds = Array.from({ length: 7 }, (_, i) => ({
+    const clouds = Array.from({ length: 5 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 200 + Math.random() * 250,
-      vx: (Math.random() - 0.5) * 0.16,
-      vy: (Math.random() - 0.5) * 0.12,
+      r: 110 + Math.random() * 140,
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: (Math.random() - 0.5) * 0.1,
       phase: i * 1.4,
-      alpha: 0.032 + Math.random() * 0.03,
-      isVermilion: i === 3
+      alpha: 0.035 + Math.random() * 0.025,
+      isVermilion: i === 2
     }));
 
     // Floating fine black sumi ink flecks
-    const flecks = Array.from({ length: 26 }, () => ({
+    const flecks = Array.from({ length: 18 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.8 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: -0.1 - Math.random() * 0.18,
-      alpha: 0.12 + Math.random() * 0.22
+      r: 0.6 + Math.random() * 1.2,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: -0.08 - Math.random() * 0.14,
+      alpha: 0.12 + Math.random() * 0.2
     }));
 
     const drawFrame = (time) => {
@@ -104,7 +105,8 @@ function GlobalInkBackground() {
       drawFrame(0);
     } else {
       const loop = (now) => {
-        if (!document.hidden) {
+        if (!document.hidden && now - lastDraw >= 33) {
+          lastDraw = now;
           drawFrame(now);
         }
         rafId = requestAnimationFrame(loop);
@@ -129,54 +131,22 @@ function GlobalInkBackground() {
    2. SamuraiAtmosphere: Sumi-e Painting & Misty Mountain Parallax on Washi
    --------------------------------------------------------------------- */
 function SamuraiAtmosphere() {
-  const inkArtRef = React.useRef(null);
-  const mountainRef = React.useRef(null);
-
-  React.useEffect(() => {
-    if (SUMIE_REDUCED_MOTION) return;
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY || 0;
-        if (inkArtRef.current) {
-          inkArtRef.current.style.transform = `translate3d(0, ${Math.min(55, y * 0.03)}px, 0)`;
-        }
-        if (mountainRef.current) {
-          mountainRef.current.style.transform = `translate3d(0, ${Math.min(45, y * 0.025)}px, 0)`;
-        }
-        ticking = false;
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return React.createElement(
     'div',
     { className: 'samurai-atmosphere-layer', 'aria-hidden': 'true' },
-    // Subtle Sumi-e Ink Bleed Texture on top-left corner blended into Washi paper
+    // Lightweight static Washi mist & Sumi-e horizon (zero scroll-jank mix-blend-multiply)
     React.createElement('img', {
-      src: 'assets/sumie/paper_ink_mist.jpg',
-      alt: '',
-      className: 'absolute top-0 left-0 w-full h-full object-cover opacity-[0.16] mix-blend-multiply pointer-events-none select-none'
-    }),
-    // Authentic Sumi-e Cliff Samurai Ink Painting softly blended on the right horizon
-    React.createElement('img', {
-      ref: inkArtRef,
       src: 'assets/sumie/samurai_cliff_ink.jpg',
       alt: '',
-      className: 'hidden md:block absolute top-16 right-0 w-[44vw] max-w-[620px] h-auto object-contain opacity-[0.14] mix-blend-multiply pointer-events-none select-none will-change-transform'
+      loading: 'lazy',
+      className: 'hidden md:block absolute top-16 right-0 w-[42vw] max-w-[580px] h-auto object-contain opacity-[0.08] pointer-events-none select-none'
     }),
-    // Misty Mountain Horizon Silhouette along bottom
     React.createElement(
       'svg',
       {
-        ref: mountainRef,
         viewBox: '0 0 1440 320',
         preserveAspectRatio: 'none',
-        className: 'absolute bottom-0 left-0 w-full h-44 sm:h-64 opacity-[0.09] pointer-events-none will-change-transform'
+        className: 'absolute bottom-0 left-0 w-full h-44 sm:h-64 opacity-[0.07] pointer-events-none'
       },
       React.createElement('path', {
         d: 'M0,320 L0,210 Q180,120 340,195 T680,155 T1040,190 T1440,130 L1440,320 Z',

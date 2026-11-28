@@ -710,39 +710,52 @@ function GhostOSWorkstation() {
   }, [history, activeWindow]);
 
   const crtIcons = {
-    folder: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("path", { d: "M3 5h6l2 2h10v12H3z" }),
-      React.createElement("path", { d: "M3 9h18" })
+    // Lacquered Sakai Scroll Chest
+    folder: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round" },
+      React.createElement("path", { d: "M3 7h18v12H3z" }),
+      React.createElement("path", { d: "M2 7l2-3h16l2 3" }),
+      React.createElement("path", { d: "M12 10l3 3-3 3-3-3z" })
     ),
-    art: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16 }),
-      React.createElement("path", { d: "M3 16l5-5 4 4 3-3 6 4" }),
-      React.createElement("circle", { cx: 8.5, cy: 8.5, r: 1.5 })
+    // Torii Gate & Full Moon Artwork Frame
+    art: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round" },
+      React.createElement("path", { d: "M3 6c5 1.5 13 1.5 18 0" }),
+      React.createElement("path", { d: "M5 10h14M7 7v13M17 7v13" }),
+      React.createElement("circle", { cx: 12, cy: 14.5, r: 2.2 })
     ),
-    scroll: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("path", { d: "M6 3h10l4 4v14H6z" }),
-      React.createElement("path", { d: "M16 3v4h4M9 11h8M9 15h8M9 19h5" })
+    // Unrolled Japanese Makimono Scroll
+    scroll: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round" },
+      React.createElement("rect", { x: 4, y: 4, width: 14, height: 16, rx: 2 }),
+      React.createElement("path", { d: "M18 6h2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-2" }),
+      React.createElement("path", { d: "M8 9h6M8 12h6M8 15h4" })
     ),
-    activity: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16 }),
-      React.createElement("path", { d: "M6 13h3l2-5 3 8 2-3h2" })
+    // Sakai Clan Twin-Mountain Mon Crest
+    activity: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round" },
+      React.createElement("circle", { cx: 12, cy: 12, r: 9 }),
+      React.createElement("path", { d: "M6 15l4-6 2 3 2-3 4 6" }),
+      React.createElement("path", { d: "M8 17h8" })
     ),
-    terminal: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16 }),
-      React.createElement("path", { d: "M7 9l4 3-4 3M12 15h5" })
+    // Katana Terminal Prompt
+    terminal: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round" },
+      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16, rx: 1.5 }),
+      React.createElement("path", { d: "M7 9l4 3-4 3M13 15h4" })
     ),
-    swords: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("path", { d: "M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" }),
-      React.createElement("path", { d: "M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2" })
+    // Crossed Sakai Katanas
+    swords: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round" },
+      React.createElement("path", { d: "M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4" }),
+      React.createElement("path", { d: "M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4" })
     ),
-    user: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("rect", { x: 3, y: 3, width: 18, height: 18 }),
-      React.createElement("circle", { cx: 12, cy: 10, r: 3 }),
-      React.createElement("path", { d: "M7 19c0-2.8 2.2-4 5-4s5 1.2 5 4" })
+    // Samurai Kabuto Helmet
+    user: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round" },
+      React.createElement("path", { d: "M7 4l5 4 5-4" }),
+      React.createElement("path", { d: "M5 13a7 7 0 0 1 14 0" }),
+      React.createElement("path", { d: "M3 16l3-3h12l3 3" }),
+      React.createElement("path", { d: "M8 16v4h8v-4" })
     ),
-    mail: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
-      React.createElement("rect", { x: 3, y: 5, width: 18, height: 14 }),
-      React.createElement("path", { d: "M3 6l9 7 9-7" })
+    // Wax-Sealed Dispatch Scroll
+    mail: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round" },
+      React.createElement("rect", { x: 3, y: 5, width: 18, height: 14, rx: 1.5 }),
+      React.createElement("path", { d: "M3 6l9 7 9-7" }),
+      React.createElement("circle", { cx: 12, cy: 13, r: 1.8 })
     )
   };
 
@@ -794,10 +807,19 @@ function GhostOSWorkstation() {
 
       // Deeply Recessed Inner CRT Bezel Lip
       React.createElement("div", { className: "crt-screen-recess" },
-      // Inner CRT Phosphor Screen
+      // Inner CRT Phosphor Screen with Sakai Sumi-e Wallpaper
       React.createElement("div", {
         className: "crt-screen-inner rounded-[16px] min-h-[500px] sm:min-h-[540px] p-4 sm:p-6 font-mono text-xs flex flex-col justify-between border border-[#2a241b]"
       },
+        // Sakai Samurai Phosphor-Amber Wallpaper Layer
+        React.createElement("img", {
+          src: "assets/sumie/samurai_cliff_ink.jpg",
+          alt: "Sakai OS Wallpaper",
+          className: "absolute inset-0 w-full h-full object-cover object-center opacity-[0.18] sepia saturate-150 hue-rotate-[-10deg] contrast-125 pointer-events-none select-none z-0"
+        }),
+        React.createElement("div", {
+          className: "absolute inset-0 bg-gradient-to-t from-[#10100e]/90 via-[#10100e]/55 to-[#10100e]/85 pointer-events-none z-0"
+        }),
         // Top Screen Header / Breadcrumb Bar
         React.createElement("div", { className: "flex justify-between items-center pb-3 border-b border-[#cba05c]/20 text-[11px] text-[#cba05c]/70 z-10" },
           React.createElement("div", { className: "flex items-center gap-2" },
@@ -2670,7 +2692,7 @@ function RevealFooter() {
 
   return React.createElement("footer", {
     id: "reveal-footer",
-    className: "w-full md:sticky md:bottom-0 md:z-0 relative bg-[#E6DEC9] border-t border-[#1E1D1B]/15 pt-12 sm:pt-16 overflow-hidden select-none"
+    className: "w-full relative z-20 bg-[#E6DEC9] border-t border-[#1E1D1B]/15 pt-12 sm:pt-16 overflow-hidden select-none"
   },
     // Top Content Area
     React.createElement("div", { className: "max-w-6xl mx-auto px-6 relative z-10" },
@@ -3323,33 +3345,9 @@ function App() {
   const [showIntro, setShowIntro] = useState(true);
 
   useEffect(() => {
-    initThree();
     if (typeof initSumieScrollReveals === 'function') {
       setTimeout(initSumieScrollReveals, 80);
     }
-
-    const lenis = new Lenis({
-      duration: 0.7,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -8 * t)),
-      orientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1.1,
-      touchMultiplier: 1.2
-    });
-
-    lenis.on('scroll', ScrollTrigger.update);
-
-    let animationFrameId;
-    function raf(time) {
-      lenis.raf(time);
-      animationFrameId = requestAnimationFrame(raf);
-    }
-    animationFrameId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      lenis.destroy();
-    };
   }, []);
 
   return React.createElement("div", { className: "w-full min-h-screen relative" },
@@ -3357,7 +3355,7 @@ function App() {
     typeof SamuraiAtmosphere === 'function' && React.createElement(SamuraiAtmosphere),
     showIntro && React.createElement(SamuraiIntroOpener, { onComplete: () => setShowIntro(false) }),
     React.createElement(Navbar),
-    React.createElement("main", { className: "w-full relative z-10 bg-[#F3EFE4]/90 shadow-[0_24px_60px_rgba(0,0,0,0.9)]" },
+    React.createElement("main", { className: "w-full relative z-10 bg-[#F3EFE4]" },
       React.createElement(HeroSection),
       typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "心" }),
       React.createElement(FeudalPixelShowcaseSection),
