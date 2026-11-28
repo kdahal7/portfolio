@@ -488,14 +488,11 @@ class PlayScene extends Phaser.Scene {
       if (this.trauma === 0) this.cameras.main.setFollowOffset(0, 0);
     }
 
-    // Hit-Stop freeze frames
+    // Hit-Stop visual freeze (safe counter without pausing Phaser physics world)
     if (this.hitStopTimer > 0) {
       this.hitStopTimer -= realDt;
-      this.physics.world.pause();
+      this.player.setVelocity(0, 0);
       return;
-    }
-    if (this.physics.world.isPaused) {
-      this.physics.world.resume();
     }
 
     this.tick += 1;
@@ -723,7 +720,7 @@ class HudScene extends Phaser.Scene {
     this.bossBarFill = this.add.rectangle(GAME_CONFIG.WIDTH / 2 - 160, 80, 320, 10, 0xA52A2A, 1)
       .setOrigin(0, 0.5).setVisible(false);
 
-    this.game.events.on('hud-update', (d) => {
+    this._onHudUpdate = (d) => {
       if (!this.scene.isActive()) return;
       const seals = '印 '.repeat(d.hp) + '・ '.repeat(Math.max(0, d.maxHp - d.hp));
       this.hpText.setText(seals.trim());
@@ -740,6 +737,10 @@ class HudScene extends Phaser.Scene {
         this.bossBarBg.setVisible(false);
         this.bossBarFill.setVisible(false);
       }
+    };
+    this.game.events.on('hud-update', this._onHudUpdate);
+    this.events.once('shutdown', () => {
+      this.game.events.off('hud-update', this._onHudUpdate);
     });
   }
 }
@@ -798,16 +799,21 @@ class GameOverScene extends Phaser.Scene {
   }
 }
 
-// Boot Phaser 3.90 Game
+// Boot Phaser 3.90 Game (HD Crisp Rendering)
 const phaserConfig = {
   type: Phaser.AUTO,
   parent: 'game',
   width: GAME_CONFIG.WIDTH,
   height: GAME_CONFIG.HEIGHT,
   backgroundColor: '#F3EFE4',
+  render: {
+    antialias: true,
+    roundPixels: false
+  },
   scale: {
     mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    zoom: window.devicePixelRatio || 1
   },
   physics: {
     default: 'arcade',
