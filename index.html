@@ -509,6 +509,16 @@ function HeroSection() {
 
   const heroScenes = [
     {
+      id: "torii_moon",
+      title: "Torii Moon Samurai",
+      src: "assets/pixel/torii_moon_samurai.jpg"
+    },
+    {
+      id: "torii_mist",
+      title: "Misty Torii Ronin",
+      src: "assets/pixel/torii_mist_ronin.jpg"
+    },
+    {
       id: "crimson_moon",
       title: "Crimson Moon Pagoda",
       src: "assets/pixel/crimson_moon_pagoda.jpg"
@@ -525,11 +535,10 @@ function HeroSection() {
     }
   ];
 
-  // Automatic image photo change every 4.5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       setBgIndex(prev => (prev + 1) % heroScenes.length);
-    }, 4500);
+    }, 1500);
     return () => clearInterval(timer);
   }, []);
 
@@ -545,7 +554,7 @@ function HeroSection() {
           src: scene.src,
           alt: scene.title,
           style: { imageRendering: "pixelated" },
-          className: `absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
+          className: `absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${
             bgIndex === idx ? 'opacity-40 scale-105' : 'opacity-0 scale-100'
           }`
         })
@@ -576,7 +585,7 @@ function HeroSection() {
               src: scene.src,
               alt: scene.title,
               style: { imageRendering: "pixelated" },
-              className: `absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+              className: `absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
                 bgIndex === idx ? 'opacity-55' : 'opacity-0'
               }`
             })
@@ -732,6 +741,20 @@ function FeudalPixelShowcaseSection() {
 
   const scenes = [
     {
+      id: "torii_moon",
+      title: "Torii Moon Samurai",
+      tag: "Feudal Silhouette // Full Moon",
+      desc: "Lone samurai standing beneath a sacred Torii gate framed by pine forests, snowy peaks, and a glowing full moon.",
+      src: "assets/pixel/torii_moon_samurai.jpg"
+    },
+    {
+      id: "torii_mist",
+      title: "Misty Torii Ronin",
+      tag: "Monochrome Ink // Forest Gate",
+      desc: "Kasa-hat ronin with katana beneath an ancient Torii gate in a misty forest.",
+      src: "assets/pixel/torii_mist_ronin.jpg"
+    },
+    {
       id: "crimson_moon",
       title: "Crimson Moon Pagoda",
       tag: "16-Bit Pixel Art // Feudal Night",
@@ -754,12 +777,11 @@ function FeudalPixelShowcaseSection() {
     }
   ];
 
-  // Auto-cycle every 4 seconds unless hovered
   useEffect(() => {
     if (isPaused) return;
     const timer = setInterval(() => {
       setActiveIdx(prev => (prev + 1) % scenes.length);
-    }, 4000);
+    }, 1500);
     return () => clearInterval(timer);
   }, [isPaused]);
 
@@ -772,19 +794,15 @@ function FeudalPixelShowcaseSection() {
     React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6" },
       React.createElement("div", null,
         React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase block mb-1" },
-          "ATMOSPHERIC PIXEL CHRONICLES // AUTO-CYCLING"
+          "FEUDAL CHRONICLES // VISUALS"
         ),
         React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight" },
           "Feudal Samurai Vistas"
         )
-      ),
-      React.createElement("div", { className: "flex items-center gap-2 text-xs font-mono text-gray-400" },
-        React.createElement("span", { className: `w-2 h-2 rounded-full ${isPaused ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}` }),
-        React.createElement("span", null, isPaused ? "Paused on hover" : "Auto-changing every 4s")
       )
     ),
 
-    // Main Auto-Changing Widescreen Stage (Clean, no thumbnail bar below)
+    // Main Widescreen Stage
     React.createElement("div", {
       className: "relative w-full h-[260px] sm:h-[380px] md:h-[440px] rounded-3xl overflow-hidden border border-white/15 bg-[#141620] shadow-2xl group",
       onMouseEnter: () => setIsPaused(true),
@@ -795,8 +813,7 @@ function FeudalPixelShowcaseSection() {
           key: scene.id,
           src: scene.src,
           alt: scene.title,
-          style: { imageRendering: "pixelated" },
-          className: `absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+          className: `absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
             activeIdx === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
           }`
         })
@@ -1716,9 +1733,31 @@ function ProjectsSection() {
       link: "#pixel-chronicles"
     },
     {
+      id: "torii_moon_slide",
+      title: "Torii Moon Samurai",
+      number: "10",
+      category: "Feudal Silhouette // Full Moon",
+      date: "2026",
+      image: "assets/pixel/torii_moon_samurai.jpg",
+      desc: "Lone samurai standing beneath a sacred Torii gate framed by pine forests, snowy peaks, and a glowing full moon.",
+      stack: ["Torii Gate", "Full Moon", "Samurai Silhouette", "Vector Art"],
+      link: "#pixel-chronicles"
+    },
+    {
+      id: "torii_mist_slide",
+      title: "Misty Torii Ronin",
+      number: "11",
+      category: "Monochrome Ink // Forest Gate",
+      date: "2026",
+      image: "assets/pixel/torii_mist_ronin.jpg",
+      desc: "Kasa-hat ronin with katana beneath an ancient Torii gate in a misty forest.",
+      stack: ["Monochrome Ink", "Torii Gate", "Ronin", "Atmospheric"],
+      link: "#pixel-chronicles"
+    },
+    {
       id: "sumie",
       title: "Ghost of Tsushima & Yōtei",
-      number: "10",
+      number: "12",
       category: "Sumi-e Motion Visuals",
       date: "2026",
       image: "assets/atsu_sumie.jpg",
