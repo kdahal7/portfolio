@@ -78,8 +78,8 @@ function GlobalInkBackground() {
         const radius = c.r + Math.sin(t * 1.4 + c.phase) * 18;
         const grad = ctx.createRadialGradient(c.x, c.y, radius * 0.08, c.x, c.y, radius);
         if (c.isVermilion) {
-          grad.addColorStop(0, `rgba(165, 42, 42, ${c.alpha * 0.7})`);
-          grad.addColorStop(0.6, `rgba(165, 42, 42, ${c.alpha * 0.2})`);
+          grad.addColorStop(0, `rgba(181, 120, 96, ${c.alpha * 0.7})`);
+          grad.addColorStop(0.6, `rgba(181, 120, 96, ${c.alpha * 0.2})`);
           grad.addColorStop(1, 'rgba(21, 21, 21, 0)');
         } else {
           grad.addColorStop(0, `rgba(41, 41, 41, ${c.alpha * 1.6})`);
@@ -176,11 +176,11 @@ function SamuraiAtmosphere() {
       },
       React.createElement('path', {
         d: 'M0,320 L0,210 Q180,120 340,195 T680,155 T1040,190 T1440,130 L1440,320 Z',
-        fill: '#292929'
+        fill: '#32302c'
       }),
       React.createElement('path', {
         d: 'M0,320 L0,255 Q240,185 490,245 T960,215 T1440,235 L1440,320 Z',
-        fill: '#151515'
+        fill: '#232220'
       })
     ),
     // Subtle Bamboo Silhouette Stalks on far left edge
@@ -193,7 +193,7 @@ function SamuraiAtmosphere() {
       },
       React.createElement('path', {
         d: 'M24,480 L30,360 M31,354 L36,240 M37,234 L42,110 M43,104 L46,15',
-        stroke: '#D8C9A9',
+        stroke: '#cbbda5',
         strokeWidth: '4',
         strokeLinecap: 'round'
       }),
@@ -205,7 +205,7 @@ function SamuraiAtmosphere() {
       }),
       React.createElement('path', {
         d: 'M36,240 Q70,220 96,232 Q68,244 36,240 Z M42,110 Q78,86 108,96 Q74,112 42,110 Z M53,210 Q18,190 -4,202 Q24,214 53,210 Z',
-        fill: '#D8C9A9'
+        fill: '#cbbda5'
       })
     )
   );
@@ -259,7 +259,7 @@ function triggerInkTransition(targetSelector, originX, originY) {
   const drawOrganicBlot = (radius, alpha) => {
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#0c0c0c';
+    ctx.fillStyle = '#232220';
     ctx.beginPath();
     for (let i = 0; i <= lobes; i++) {
       const idx = i % lobes;
@@ -286,7 +286,7 @@ function triggerInkTransition(targetSelector, originX, originY) {
     ctx.fill();
 
     // Subtle warm ink bleed edge
-    ctx.strokeStyle = 'rgba(165, 42, 42, 0.25)';
+    ctx.strokeStyle = 'rgba(181, 120, 96, 0.25)';
     ctx.lineWidth = 6;
     ctx.stroke();
     ctx.restore();
@@ -346,7 +346,7 @@ function initInkCursorEffects() {
       drop.style.top = `${e.clientY}px`;
       drop.style.width = `${size}px`;
       drop.style.height = `${size}px`;
-      drop.style.background = isVermilion ? 'rgba(165, 42, 42, 0.85)' : 'rgba(233, 223, 201, 0.65)';
+      drop.style.background = isVermilion ? 'rgba(181, 120, 96, 0.85)' : 'rgba(233, 223, 201, 0.65)';
       document.body.appendChild(drop);
 
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
@@ -381,7 +381,7 @@ function InkSectionDivider({ kanji }) {
       React.createElement('path', {
         d: 'M4,9 Q90,3 180,9 T356,8',
         fill: 'none',
-        stroke: '#D8C9A9',
+        stroke: '#cbbda5',
         strokeWidth: '2.2',
         strokeLinecap: 'round',
         opacity: '0.35'
@@ -389,7 +389,7 @@ function InkSectionDivider({ kanji }) {
       React.createElement('path', {
         d: 'M24,11 Q130,14 260,8 T348,10',
         fill: 'none',
-        stroke: '#A52A2A',
+        stroke: '#b57860',
         strokeWidth: '1.1',
         strokeLinecap: 'round',
         opacity: '0.55'
@@ -409,7 +409,7 @@ function InkSectionDivider({ kanji }) {
       React.createElement('path', {
         d: 'M4,8 Q90,14 180,9 T356,9',
         fill: 'none',
-        stroke: '#D8C9A9',
+        stroke: '#cbbda5',
         strokeWidth: '2.2',
         strokeLinecap: 'round',
         opacity: '0.35'
@@ -417,7 +417,7 @@ function InkSectionDivider({ kanji }) {
       React.createElement('path', {
         d: 'M12,10 Q110,6 240,11 T336,8',
         fill: 'none',
-        stroke: '#A52A2A',
+        stroke: '#b57860',
         strokeWidth: '1.1',
         strokeLinecap: 'round',
         opacity: '0.55'

@@ -2,16 +2,16 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        darkBg: '#151515',
-        cardBg: '#1c1b19',
-        cardHover: '#292929',
-        cardBorder: 'rgba(216, 201, 169, 0.14)',
-        accent: '#A52A2A',
-        accentHover: '#8a2020',
-        accentGlow: 'rgba(165, 42, 42, 0.22)',
-        accentAmber: '#D8C9A9',
-        boneWhite: '#E9DFC9',
-        textMuted: '#A6A29A'
+        darkBg: '#232220',
+        cardBg: '#2c2b28',
+        cardHover: '#353330',
+        cardBorder: 'rgba(226, 217, 200, 0.10)',
+        accent: '#b57860',
+        accentHover: '#9e654f',
+        accentGlow: 'rgba(181, 120, 96, 0.14)',
+        accentAmber: '#cbbda5',
+        boneWhite: '#e4ddd0',
+        textMuted: '#a39d93'
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
