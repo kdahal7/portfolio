@@ -470,14 +470,18 @@ function GhostOSWorkstation() {
   const [activeWindow, setActiveWindow] = useState('console'); // default opens console
   const [currentTime, setCurrentTime] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicMutedByUser, setMusicMutedByUser] = useState(false);
 
   // Terminal state inside the OS
   const [history, setHistory] = useState([
     { type: 'sys', text: "SAKAI_OS v2.4 (Ghost of Tsushima Workstation) initialized." },
     { type: 'telemetry', text: "Telemetry active: @GV2023006226 | 416 LeetCode Solved | 15.8k stars Repos" },
-    { type: 'sys', text: "Type 'help' or click any desktop icon to inspect files." }
+    { type: 'sys', text: "Calm Samurai ambient audio ready. Type 'help', 'neofetch', or 'music' to begin." }
   ]);
   const [cmdInput, setCmdInput] = useState('');
+  const [cmdHistory, setCmdHistory] = useState([]);
+  const [historyCursor, setHistoryCursor] = useState(-1);
   const logContainerRef = useRef(null);
 
   // Clock timer
@@ -491,8 +495,37 @@ function GhostOSWorkstation() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (typeof stopSamuraiMusic === 'function') stopSamuraiMusic();
+    };
+  }, []);
+
+  const ensureAmbientStarted = () => {
+    if (soundEnabled && !musicMutedByUser && !musicPlaying && typeof startSamuraiMusic === 'function') {
+      if (startSamuraiMusic()) setMusicPlaying(true);
+    }
+  };
+
+  const toggleAmbientMusic = () => {
+    if (musicPlaying) {
+      if (typeof stopSamuraiMusic === 'function') stopSamuraiMusic();
+      setMusicPlaying(false);
+      setMusicMutedByUser(true);
+    } else {
+      if (typeof startSamuraiMusic === 'function' && startSamuraiMusic()) {
+        setMusicPlaying(true);
+        setMusicMutedByUser(false);
+        setSoundEnabled(true);
+      }
+    }
+  };
+
   const playClickAudio = () => {
-    if (soundEnabled) playBladeSlashSound();
+    if (soundEnabled && typeof playBambooKeySound === 'function') {
+      playBambooKeySound();
+    }
+    ensureAmbientStarted();
   };
 
   const openApp = (appId) => {
@@ -513,7 +546,10 @@ function GhostOSWorkstation() {
 
   const commandResponses = {
     help: [
-      "SAKAI_OS Available Commands:",
+      "SAKAI_OS v2.4 // Available Commands:",
+      "  • neofetch  - Display Sakai OS system specs & crest",
+      "  • music     - Toggle calm Samurai ambient koto & wind audio",
+      "  • whoami    - Samurai engineer identity & status",
       "  • about     - University, CGPA, and engineering background",
       "  • skills    - Technical languages, tools, and platforms",
       "  • projects  - FloatChat, Insurance Q&A, Banking Analytics",
@@ -521,7 +557,21 @@ function GhostOSWorkstation() {
       "  • strike    - Katana blade slash FX + sound chime",
       "  • duel      - Scroll to Jin Sakai vs Atsu standoff",
       "  • contact   - Direct email and professional socials",
-      "  • clear     - Clear terminal buffer"
+      "  • clear     - Clear terminal buffer (Tab autocompletes)"
+    ],
+    neofetch: [
+      "      /\\\\          kaushal@sakai-os",
+      "     /  \\\\         -------------------------",
+      "    / /\\ \\        OS      : SAKAI_OS v2.4 (Tsushima)",
+      "   / ____ \\       Kernel  : GHOST-60HZ // WebAudio",
+      "  /_/    \\_\\      Shell   : katana-sh (Hirajoshi)",
+      "   [ 冥  人 ]     CGPA    : 8.21 (GITAM CSE '27)",
+      "                  Solved  : 416 LeetCode (@GV2023006226)",
+      "                  OpenSrc : 15.8k stars (Rust PR #422)"
+    ],
+    whoami: [
+      "kaushal_dahal // Ghost of Tsushima Systems Engineer",
+      "Status: Ready for Software Engineering & Distributed Systems roles."
     ],
     about: [
       "Kaushal Dahal // Software & Systems Engineer",
@@ -561,13 +611,31 @@ function GhostOSWorkstation() {
     ]
   };
 
+  const availableCmds = [...Object.keys(commandResponses), 'music', 'clear'];
+
   const executeCommand = (cmdText) => {
     const raw = cmdText.trim();
     const clean = raw.toLowerCase();
     if (!clean) return;
 
+    playClickAudio();
+    setCmdHistory(prev => [raw, ...prev].slice(0, 25));
+    setHistoryCursor(-1);
+
     if (clean === 'clear') {
       setHistory([]);
+      setCmdInput('');
+      return;
+    }
+
+    if (clean === 'music') {
+      const nextPlaying = !musicPlaying;
+      toggleAmbientMusic();
+      setHistory(prev => [
+        ...prev,
+        { type: 'input', text: `$ ${raw}` },
+        { type: 'telemetry', text: nextPlaying ? "AUDIO: Calm Samurai Hirajoshi ambient music started." : "AUDIO: Ambient music paused." }
+      ]);
       setCmdInput('');
       return;
     }
@@ -847,24 +915,24 @@ function GhostOSWorkstation() {
               activeWindow === 'console' && React.createElement("div", { className: "flex flex-col h-full justify-between" },
                 React.createElement("div", {
                   ref: logContainerRef,
-                  className: "flex-1 overflow-y-auto flex flex-col gap-1 pr-2 max-h-56"
+                  className: "flex-1 overflow-y-auto flex flex-col gap-1 pr-2 max-h-60"
                 },
                   history.map((item, idx) => {
-                    let color = "text-[#cba05c]";
-                    if (item.type === 'sys') color = "text-gray-400";
-                    if (item.type === 'telemetry') color = "text-[#d49a74] font-bold";
-                    if (item.type === 'input') color = "text-white font-bold";
+                    let color = "text-[#cba05c] whitespace-pre-wrap";
+                    if (item.type === 'sys') color = "text-gray-400 whitespace-pre-wrap";
+                    if (item.type === 'telemetry') color = "text-[#d49a74] font-bold whitespace-pre-wrap";
+                    if (item.type === 'input') color = "text-white font-bold whitespace-pre-wrap";
                     return React.createElement("div", { key: idx, className: color }, item.text);
                   })
                 ),
 
                 React.createElement("div", { className: "pt-3 border-t border-[#cba05c]/20 flex flex-col gap-2" },
                   React.createElement("div", { className: "flex flex-wrap gap-1.5 text-[10px]" },
-                    ["help", "about", "skills", "projects", "leetcode", "strike", "duel", "clear"].map((c, i) =>
+                    ["neofetch", "music", "whoami", "about", "skills", "projects", "leetcode", "strike", "clear"].map((c, i) =>
                       React.createElement("button", {
                         key: i,
                         onClick: () => executeCommand(c),
-                        className: "bg-[#cba05c]/10 hover:bg-[#cba05c] hover:text-black text-[#cba05c] px-2 py-0.5 rounded border border-[#cba05c]/30 transition-colors"
+                        className: "bg-[#cba05c]/10 hover:bg-[#cba05c] hover:text-black text-[#cba05c] px-2 py-0.5 rounded border border-[#cba05c]/30 transition-colors cursor-pointer"
                       }, c)
                     )
                   ),
@@ -872,17 +940,43 @@ function GhostOSWorkstation() {
                     onSubmit: (e) => { e.preventDefault(); executeCommand(cmdInput); },
                     className: "flex items-center gap-2 pt-1"
                   },
-                    React.createElement("span", { className: "text-[#cba05c] font-bold" }, "$"),
+                    React.createElement("span", { className: "text-[#d49a74] font-bold" }, "sakai:~$"),
                     React.createElement("input", {
                       type: "text",
                       value: cmdInput,
-                      onChange: (e) => setCmdInput(e.target.value),
-                      placeholder: "Type a command like 'projects' or 'strike'...",
+                      onChange: (e) => {
+                        setCmdInput(e.target.value);
+                        if (soundEnabled && typeof playBambooKeySound === 'function') playBambooKeySound();
+                        ensureAmbientStarted();
+                      },
+                      onKeyDown: (e) => {
+                        if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
+                          e.preventDefault();
+                          const nextIdx = Math.min(historyCursor + 1, cmdHistory.length - 1);
+                          setHistoryCursor(nextIdx);
+                          setCmdInput(cmdHistory[nextIdx]);
+                        } else if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          if (historyCursor <= 0) {
+                            setHistoryCursor(-1);
+                            setCmdInput('');
+                          } else {
+                            const nextIdx = historyCursor - 1;
+                            setHistoryCursor(nextIdx);
+                            setCmdInput(cmdHistory[nextIdx]);
+                          }
+                        } else if (e.key === 'Tab') {
+                          e.preventDefault();
+                          const match = availableCmds.find(c => c.startsWith(cmdInput.trim().toLowerCase()));
+                          if (match) setCmdInput(match);
+                        }
+                      },
+                      placeholder: "Type 'neofetch', 'music', 'strike' (Tab autocompletes)...",
                       className: "flex-1 bg-transparent text-white font-mono text-xs focus:outline-none"
                     }),
                     React.createElement("button", {
                       type: "submit",
-                      className: "bg-[#cba05c] hover:bg-[#cba05c] text-black font-bold px-3 py-1 rounded text-xs transition-colors"
+                      className: "bg-[#cba05c] hover:bg-[#d49a74] text-black font-bold px-3 py-1 rounded text-xs transition-colors cursor-pointer"
                     }, "Execute")
                   )
                 )
@@ -990,14 +1084,33 @@ function GhostOSWorkstation() {
             )
           ),
 
-          // Right Tray: Sound Toggle & Clock
+          // Right Tray: Calm Samurai Ambient Music Toggle, SFX Toggle & Clock
           React.createElement("div", { className: "flex items-center gap-3 text-gray-400 font-mono" },
             React.createElement("button", {
-              onClick: () => { setSoundEnabled(!soundEnabled); playClickAudio(); },
-              className: "hover:text-[#cba05c] transition-colors flex items-center gap-1 text-[11px]"
+              onClick: toggleAmbientMusic,
+              className: `px-2 py-0.5 rounded border text-[10px] flex items-center gap-1.5 transition-all cursor-pointer ${
+                musicPlaying
+                  ? 'border-[#cba05c]/60 bg-[#cba05c]/15 text-[#cba05c]'
+                  : 'border-white/10 bg-white/5 text-gray-400 hover:text-white'
+              }`,
+              title: "Toggle Calm Samurai Ambient Music"
+            },
+              React.createElement("span", { className: `w-1.5 h-1.5 rounded-full ${musicPlaying ? 'bg-[#cba05c] animate-ping' : 'bg-gray-500'}` }),
+              React.createElement("span", null, musicPlaying ? "BGM: SAMURAI ON" : "BGM: PLAY")
+            ),
+            React.createElement("button", {
+              onClick: () => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (!next && musicPlaying && typeof stopSamuraiMusic === 'function') {
+                  stopSamuraiMusic();
+                  setMusicPlaying(false);
+                }
+              },
+              className: "hover:text-[#cba05c] transition-colors flex items-center gap-1 text-[11px] cursor-pointer"
             },
               React.createElement("span", { className: "flex items-center" }, soundEnabled ? Icons.speaker : Icons.speakerMute),
-              React.createElement("span", { className: "hidden sm:inline" }, soundEnabled ? "Sound ON" : "Muted")
+              React.createElement("span", { className: "hidden sm:inline" }, soundEnabled ? "SFX ON" : "Muted")
             ),
             React.createElement("span", { className: "text-[#cba05c] font-bold" }, currentTime || "10:48 AM")
           )
