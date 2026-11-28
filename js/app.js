@@ -2774,7 +2774,7 @@ function SamuraiIntroOpener({ onComplete }) {
           y: Math.sin(angle) * dist + 50,
           opacity: 0,
           scale: 0.2,
-          duration: 0.95 + Math.random() * 0.45,
+          duration: 1.15 + Math.random() * 0.55,
           ease: 'power3.out'
         });
       }
@@ -3012,8 +3012,10 @@ function SamuraiIntroOpener({ onComplete }) {
     }, '<+=0.15')
     .to(overlayRef.current, {
       opacity: 0,
-      duration: 0.2
+      duration: 0.25
     });
+
+    tl.timeScale(0.72);
 
     return () => {
       floatLeft.kill();
