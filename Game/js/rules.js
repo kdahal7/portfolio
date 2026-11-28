@@ -13,16 +13,16 @@ const GAME_CONFIG = {
 
 // Platformer feel targets (snappy Celeste-inspired samurai agility)
 const PLAYER_TUNING = {
-  MOVE_SPEED: 310,
-  GROUND_ACCEL: 2600,
-  AIR_ACCEL: 1750,
-  JUMP_VELOCITY: -580,
-  GRAVITY_RISE: 1450,
-  GRAVITY_FALL: 2550,      // 1.76x rise gravity for crisp landings
-  TERMINAL_FALL: 820,
-  TAP_HOP_CUT: 0.48,       // variable jump height multiplier on release
-  COYOTE_TICKS: 6,         // ~100ms grace after walking off a ledge
-  BUFFER_TICKS: 8,         // ~133ms jump input buffer before landing
+  MOVE_SPEED: 320,
+  GROUND_ACCEL: 2800,
+  AIR_ACCEL: 1900,
+  JUMP_VELOCITY: -680,
+  GRAVITY_RISE: 1350,      // Max jump height ~171px (easily clears 110px platform tiers)
+  GRAVITY_FALL: 2450,
+  TERMINAL_FALL: 840,
+  TAP_HOP_CUT: 0.5,
+  COYOTE_TICKS: 7,
+  BUFFER_TICKS: 8,
   DASH_SPEED: 740,
   DASH_DURATION_MS: 165,
   DASH_COOLDOWN_MS: 520,

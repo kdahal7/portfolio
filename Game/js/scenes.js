@@ -158,16 +158,20 @@ class PlayScene extends Phaser.Scene {
 
     // Platforms Static Group
     this.platforms = this.physics.add.staticGroup();
-    // Main continuous floor
+    // Main continuous floor (solid from all sides)
     for (let x = 120; x < GAME_CONFIG.WORLD_WIDTH; x += 240) {
       this.platforms.create(x, GAME_CONFIG.FLOOR_Y + 14, 'ink-platform').refreshBody();
     }
-    // Elevated tactical rooftops / platforms
+    // Elevated one-way tactical rooftops / upper tracks (jump up through from below!)
     [
-      [420, 415], [760, 345], [1160, 415],
-      [1520, 365], [1920, 365], [2160, 430]
+      [420, 440], [760, 335], [1160, 440],
+      [1520, 335], [1920, 335], [2160, 440]
     ].forEach(([px, py]) => {
-      this.platforms.create(px, py, 'ink-platform').refreshBody();
+      const plat = this.platforms.create(px, py, 'ink-platform');
+      plat.refreshBody();
+      plat.body.checkCollision.down = false;
+      plat.body.checkCollision.left = false;
+      plat.body.checkCollision.right = false;
     });
 
     // Player Samurai
@@ -601,7 +605,9 @@ class PlayScene extends Phaser.Scene {
       const dx = this.player.x - e.x;
       const dist = Math.abs(dx);
       const dy = Math.abs(this.player.y - e.y);
-      e.setFlipX(dx < 0);
+      if (dist > 14) {
+        e.setFlipX(dx < 0);
+      }
       if (e.warnBadge) e.warnBadge.setPosition(e.x, e.y - (e.enemyType === 'boss' ? 62 : 46));
 
       if (e.state === 'stunned') {
@@ -618,21 +624,23 @@ class PlayScene extends Phaser.Scene {
         if (now >= e.stateUntil) {
           if (e.warnBadge) e.warnBadge.setVisible(false);
           if (e.enemyType === 'archer') {
-            // Shoot ink arrow
-            const arrow = this.projectiles.create(e.x + Math.sign(dx) * 20, e.y - 6, 'arrow');
-            arrow.setFlipX(dx > 0);
-            arrow.setVelocityX(Math.sign(dx) * 410);
+            // Shoot ink arrow toward player horizontally
+            const shootDir = dx >= 0 ? 1 : -1;
+            const arrow = this.projectiles.create(e.x + shootDir * 20, e.y - 6, 'arrow');
+            arrow.setFlipX(shootDir > 0);
+            arrow.setVelocityX(shootDir * 410);
             this.time.delayedCall(2200, () => { if (arrow.active) arrow.destroy(); });
           } else {
             // Melee lunge strike
-            e.setVelocityX(Math.sign(dx) * (e.enemyType === 'boss' ? 320 : 250));
-            if (dist < e.spec.attackRange + 24 && dy < 54) {
+            const lungeDir = dx >= 0 ? 1 : -1;
+            e.setVelocityX(lungeDir * (e.enemyType === 'boss' ? 320 : 250));
+            if (dist < e.spec.attackRange + 24 && dy < 58) {
               if (this.isParrying) {
                 // PERFECT PARRY STUNS ENEMY!
                 this.parries += 1;
                 e.state = 'stunned';
                 e.stunUntil = now + 1350;
-                e.setVelocityX(-Math.sign(dx) * 260);
+                e.setVelocityX(-lungeDir * 260);
                 e.setTint(0xD8C9A9);
                 GameAudio.playParryClang();
                 this.addJuice('parry', (this.player.x + e.x) / 2, this.player.y - 8, 0xA52A2A);
@@ -640,7 +648,7 @@ class PlayScene extends Phaser.Scene {
                 this.emitHud();
                 return;
               } else {
-                this.damagePlayer(e.spec.damage, Math.sign(dx));
+                this.damagePlayer(e.spec.damage, lungeDir);
               }
             }
           }
@@ -656,12 +664,14 @@ class PlayScene extends Phaser.Scene {
         return;
       }
 
-      // Patrol / Chase
-      if (dist <= e.spec.attackRange && dy < 72) {
+      // Patrol / Chase with horizontal deadzone (prevents back-and-forth jitter when hero is still or above)
+      const verticalOk = e.enemyType === 'archer' ? dy < 160 : dy < 72;
+      if (dist <= e.spec.attackRange && verticalOk) {
         e.state = 'windup';
         e.stateUntil = now + e.spec.windupMs;
+        e.setVelocityX(0);
         if (e.warnBadge) e.warnBadge.setVisible(true);
-      } else if (dist < 620) {
+      } else if (dist > 22 && dist < 640) {
         e.setVelocityX(Math.sign(dx) * e.spec.speed);
       } else {
         e.setVelocityX(0);
