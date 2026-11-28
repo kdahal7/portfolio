@@ -786,12 +786,14 @@ function FeudalPixelShowcaseSection() {
   }, [isPaused]);
 
   const current = scenes[activeIdx];
+  const prevSlide = () => setActiveIdx(prev => (prev - 1 + scenes.length) % scenes.length);
+  const nextSlide = () => setActiveIdx(prev => (prev + 1) % scenes.length);
 
   return React.createElement("section", {
     id: "pixel-chronicles",
     className: "py-14 px-4 sm:px-6 max-w-6xl mx-auto relative z-20 select-none"
   },
-    React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6" },
+    React.createElement("div", { className: "flex items-end justify-between gap-4 mb-6" },
       React.createElement("div", null,
         React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase block mb-1" },
           "FEUDAL CHRONICLES // VISUALS"
@@ -799,46 +801,82 @@ function FeudalPixelShowcaseSection() {
         React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight" },
           "Feudal Samurai Vistas"
         )
+      ),
+      React.createElement("div", { className: "flex items-center gap-2" },
+        React.createElement("button", {
+          onClick: prevSlide,
+          className: "w-9 h-9 rounded-full bg-[#181a22] border border-white/10 hover:border-[#c87948] text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer font-mono text-sm",
+          title: "Previous"
+        }, "<"),
+        React.createElement("button", {
+          onClick: nextSlide,
+          className: "w-9 h-9 rounded-full bg-[#181a22] border border-white/10 hover:border-[#c87948] text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer font-mono text-sm",
+          title: "Next"
+        }, ">")
       )
     ),
 
-    // Main Widescreen Stage
+    // Split Editorial Gallery: Full Uncropped 16:9 Artwork Left + Clean Metadata & Selector Right
     React.createElement("div", {
-      className: "relative w-full h-[260px] sm:h-[380px] md:h-[440px] rounded-3xl overflow-hidden border border-white/15 bg-[#141620] shadow-2xl group",
+      className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
       onMouseEnter: () => setIsPaused(true),
       onMouseLeave: () => setIsPaused(false)
     },
-      scenes.map((scene, idx) =>
-        React.createElement("img", {
-          key: scene.id,
-          src: scene.src,
-          alt: scene.title,
-          className: `absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
-            activeIdx === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
-          }`
-        })
+      // Left 8 Columns: Full Uncropped Picture Frame (zero text overlay covering the art)
+      React.createElement("div", {
+        className: "lg:col-span-8 relative aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-[#0c0e14] shadow-2xl"
+      },
+        scenes.map((scene, idx) =>
+          React.createElement("img", {
+            key: scene.id,
+            src: scene.src,
+            alt: scene.title,
+            className: `absolute inset-0 w-full h-full object-contain transition-opacity duration-500 ease-in-out ${
+              activeIdx === idx ? 'opacity-100' : 'opacity-0'
+            }`
+          })
+        )
       ),
 
-      // Subtle Gradient Overlay at Bottom
+      // Right 4 Columns: Clean Editorial Details & Scene Selector
       React.createElement("div", {
-        className: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none"
-      }),
-
-      // Overlay Caption
-      React.createElement("div", { className: "absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 z-10 pointer-events-none" },
+        className: "lg:col-span-4 bg-[#181a22] border border-white/10 rounded-2xl p-6 flex flex-col justify-between shadow-xl"
+      },
         React.createElement("div", null,
-          React.createElement("span", { className: "inline-block text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[#d49a74] mb-2" },
-            current.tag
+          React.createElement("div", { className: "flex items-center justify-between gap-2 mb-4" },
+            React.createElement("span", { className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#c87948]/15 border border-[#c87948]/30 text-[#d49a74]" },
+              current.tag
+            ),
+            React.createElement("span", { className: "font-mono text-xs text-gray-400" },
+              `0${activeIdx + 1} / 0${scenes.length}`
+            )
           ),
-          React.createElement("h3", { className: "font-display text-xl sm:text-2xl font-bold text-white leading-tight" },
+          React.createElement("h3", { className: "font-display text-xl sm:text-2xl font-bold text-white leading-tight mb-2" },
             current.title
           ),
-          React.createElement("p", { className: "text-xs sm:text-sm text-gray-300 max-w-xl mt-1" },
+          React.createElement("p", { className: "text-xs sm:text-sm text-gray-400 leading-relaxed" },
             current.desc
           )
         ),
-        React.createElement("div", { className: "font-mono text-xs text-white/60 bg-black/60 px-3 py-1 rounded-full border border-white/10 self-start sm:self-end" },
-          `0${activeIdx + 1} / 0${scenes.length}`
+
+        // Scene List Selector
+        React.createElement("div", { className: "flex flex-col gap-1.5 mt-6 pt-4 border-t border-white/10" },
+          scenes.map((s, idx) =>
+            React.createElement("button", {
+              key: s.id,
+              onClick: () => setActiveIdx(idx),
+              className: `w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                activeIdx === idx
+                  ? 'bg-[#c87948]/20 text-white border border-[#c87948]/50'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
+              }`
+            },
+              React.createElement("span", { className: "truncate" }, `0${idx + 1}. ${s.title}`),
+              React.createElement("span", {
+                className: `w-1.5 h-1.5 rounded-full ${activeIdx === idx ? 'bg-[#c87948]' : 'bg-white/15'}`
+              })
+            )
+          )
         )
       )
     )
