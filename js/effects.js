@@ -226,11 +226,7 @@ function initKatanaCursor() {
 
   const dot = document.createElement('div');
   dot.className = 'katana-cursor-dot';
-  dot.innerHTML = `<svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M3 3 L24 14 L15 17 L12 26 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M3 3 L15 17" stroke="#c87948" stroke-width="1.4" stroke-linecap="round"/>
-    <circle cx="15" cy="17" r="2.2" fill="#c87948" stroke="#0f172a" stroke-width="1"/>
-  </svg>`;
+  dot.innerHTML = `<img src="assets/favicon.png" alt="Samurai Cursor" />`;
 
   const ring = document.createElement('div');
   ring.className = 'katana-cursor-ring';
@@ -256,7 +252,7 @@ function initKatanaCursor() {
       dot.style.opacity = '1';
       ring.style.opacity = '1';
     }
-    dot.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0)`;
+    dot.style.transform = `translate3d(${targetX - 18}px, ${targetY - 18}px, 0)`;
 
     const hovering = e.target && e.target.closest && e.target.closest(interactiveSelector);
     if (hovering) ring.classList.add('is-hover');
@@ -266,13 +262,13 @@ function initKatanaCursor() {
   document.addEventListener('mousedown', () => {
     isDown = true;
     ring.classList.add('is-active');
-    dot.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0) scale(0.85) rotate(-12deg)`;
+    dot.style.transform = `translate3d(${targetX - 18}px, ${targetY - 18}px, 0) scale(0.82)`;
   });
 
   document.addEventListener('mouseup', () => {
     isDown = false;
     ring.classList.remove('is-active');
-    dot.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0)`;
+    dot.style.transform = `translate3d(${targetX - 18}px, ${targetY - 18}px, 0)`;
   });
 
   document.addEventListener('mouseleave', () => {
