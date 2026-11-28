@@ -2719,15 +2719,14 @@ function AIAssistant() {
 }
 
 // Master App Component
-// Cinematic Page-Entry Opener: Samurai Rope Curtain Pull + Blade Duel Spark Reveal
+// Cinematic Page-Entry Opener: Inked Crimson Draped Curtains + Hand Pull + Blade Duel Spark Reveal
 function SamuraiIntroOpener({ onComplete }) {
   const overlayRef = useRef(null);
   const topSplitRef = useRef(null);
   const bottomSplitRef = useRef(null);
   const leftCurtainRef = useRef(null);
   const rightCurtainRef = useRef(null);
-  const ropeSamuraiRef = useRef(null);
-  const ropeRef = useRef(null);
+  const handPullRef = useRef(null);
   const jinIntroRef = useRef(null);
   const atsuIntroRef = useRef(null);
   const slashBeamRef = useRef(null);
@@ -2778,41 +2777,32 @@ function SamuraiIntroOpener({ onComplete }) {
       }
     };
 
-    // Continuous gentle floating / billowing fabric motion on the curtains & rope
+    // Gentle floating / billowing fabric motion on the crimson curtains
     const floatLeft = gsap.to(leftCurtainRef.current, {
-      y: -10,
-      skewX: -2.2,
+      y: -8,
+      skewX: -2,
       scaleY: 1.015,
-      duration: 1.1,
+      duration: 1.0,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
       transformOrigin: 'top left'
     });
     const floatRight = gsap.to(rightCurtainRef.current, {
-      y: -10,
-      skewX: 2.2,
+      y: -8,
+      skewX: 2,
       scaleY: 1.015,
-      duration: 1.1,
+      duration: 1.0,
       repeat: -1,
       yoyo: true,
       ease: 'sine.inOut',
       transformOrigin: 'top right'
-    });
-    const floatRope = gsap.to(ropeRef.current, {
-      rotation: 1.5,
-      duration: 0.9,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-      transformOrigin: 'top center'
     });
 
     const tl = gsap.timeline({
       onComplete: () => {
         floatLeft.kill();
         floatRight.kill();
-        floatRope.kill();
         document.body.style.overflow = '';
         onComplete();
       }
@@ -2826,40 +2816,39 @@ function SamuraiIntroOpener({ onComplete }) {
     gsap.set(sparkRingRef.current, { scale: 0.1, opacity: 0 });
     gsap.set(seamGlowRef.current, { scaleX: 0, opacity: 0 });
 
-    // BEAT 1 (0.0s - 1.75s): Floating curtains sway, Samurai tugs braided rope & curtains billow open
-    tl.to(ropeSamuraiRef.current, {
-      y: 30,
-      rotation: -8,
-      duration: 0.55,
+    // BEAT 1 (0.0s - 1.85s): Inked hand pinches & sweeps the crimson draped curtains diagonally upward/outward
+    tl.to(handPullRef.current, {
+      x: 18,
+      y: -14,
+      rotation: -6,
+      duration: 0.45,
       ease: 'power2.inOut',
       delay: 0.35
     })
-    .to(ropeRef.current, {
-      y: 42,
-      scaleY: 1.07,
-      duration: 0.55,
-      ease: 'power2.inOut'
+    .to(rightCurtainRef.current, {
+      xPercent: 108,
+      yPercent: -28,
+      skewX: 9,
+      rotation: -10,
+      duration: 1.25,
+      ease: 'power3.inOut'
+    }, '-=0.1')
+    .to(handPullRef.current, {
+      xPercent: 165,
+      yPercent: -65,
+      rotation: -14,
+      opacity: 0,
+      duration: 1.15,
+      ease: 'power3.inOut'
     }, '<')
     .to(leftCurtainRef.current, {
       xPercent: -108,
-      skewX: -7,
-      rotation: 2.5,
-      duration: 1.15,
+      yPercent: -24,
+      skewX: -9,
+      rotation: 10,
+      duration: 1.25,
       ease: 'power3.inOut'
-    }, '-=0.15')
-    .to(rightCurtainRef.current, {
-      xPercent: 108,
-      skewX: 7,
-      rotation: -2.5,
-      duration: 1.15,
-      ease: 'power3.inOut'
-    }, '<')
-    .to([ropeSamuraiRef.current, ropeRef.current], {
-      xPercent: 130,
-      opacity: 0,
-      duration: 0.65,
-      ease: 'power2.in'
-    }, '<+=0.25')
+    }, '<+=0.08')
 
     // BEAT 2 (1.65s - 3.9s): Two Samurai enter, dramatic standoff pause, rush & clash blades
     .to(jinIntroRef.current, {
@@ -2874,7 +2863,6 @@ function SamuraiIntroOpener({ onComplete }) {
       duration: 0.55,
       ease: 'power2.out'
     }, '<')
-    // Brief tense standoff beat before strike
     .to([jinIntroRef.current, atsuIntroRef.current], {
       y: -4,
       duration: 0.35,
@@ -2936,7 +2924,7 @@ function SamuraiIntroOpener({ onComplete }) {
       duration: 0.4
     }, '<+=0.2')
 
-    // BEAT 3 (3.9s - 5.05s): Sword spark splits the screen open to reveal website
+    // BEAT 3 (3.9s - 5.1s): Sword spark splits the screen open to reveal website
     .to(seamGlowRef.current, {
       scaleX: 1,
       opacity: 1,
@@ -2970,11 +2958,105 @@ function SamuraiIntroOpener({ onComplete }) {
     return () => {
       floatLeft.kill();
       floatRight.kill();
-      floatRope.kill();
       document.body.style.overflow = '';
       tl.kill();
     };
   }, []);
+
+  // Helper to generate crimson draped curtain SVG with black ink folds & fringe tassels
+  const renderCrimsonCurtainSVG = (side) => {
+    const isLeft = side === 'left';
+    const fringeTicks = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const x = isLeft ? t * 480 + 10 : 490 - t * 480;
+      const y = isLeft ? 830 - Math.sin(t * 1.4) * 90 : 830 - Math.sin(t * 1.4) * 90;
+      fringeTicks.push(
+        React.createElement("line", {
+          key: i,
+          x1: x,
+          y1: y,
+          x2: x + (isLeft ? -6 : 6),
+          y2: y + 48,
+          stroke: "#8f1310",
+          strokeWidth: "5",
+          strokeLinecap: "round"
+        }),
+        React.createElement("line", {
+          key: "ink-" + i,
+          x1: x + 2,
+          y1: y,
+          x2: x + (isLeft ? -4 : 8),
+          y2: y + 48,
+          stroke: "#09090b",
+          strokeWidth: "1.8",
+          strokeLinecap: "round"
+        })
+      );
+    }
+
+    return React.createElement("svg", {
+      viewBox: "0 0 500 900",
+      preserveAspectRatio: "none",
+      className: "w-full h-full drop-shadow-[0_25px_45px_rgba(0,0,0,0.95)]"
+    },
+      // Main Crimson Draped Fabric Body
+      React.createElement("path", {
+        d: isLeft
+          ? "M0 0 L500 0 L500 720 Q340 830 0 845 Z"
+          : "M0 0 L500 0 L500 845 Q160 830 0 720 Z",
+        fill: "#b31917",
+        stroke: "#09090b",
+        strokeWidth: "5"
+      }),
+      // Deep Shadow Fold Shading
+      React.createElement("path", {
+        d: isLeft
+          ? "M0 0 L170 0 Q140 460 110 835 L0 845 Z"
+          : "M500 0 L330 0 Q360 460 390 835 L500 845 Z",
+        fill: "#85100f",
+        opacity: "0.7"
+      }),
+      React.createElement("path", {
+        d: isLeft
+          ? "M290 0 L390 0 Q370 430 430 755 L340 795 Q290 420 290 0 Z"
+          : "M210 0 L110 0 Q130 430 70 755 L160 795 Q210 420 210 0 Z",
+        fill: "#780e0d",
+        opacity: "0.65"
+      }),
+      // Bold Comic/Woodcut Black Ink Fold Lines
+      React.createElement("path", {
+        d: isLeft
+          ? "M80 0 Q110 380 65 820 M195 0 Q235 410 190 810 M330 0 Q380 390 365 775 M430 0 Q455 340 475 730"
+          : "M420 0 Q390 380 435 820 M305 0 Q265 410 310 810 M170 0 Q120 390 135 775 M70 0 Q45 340 25 730",
+        fill: "none",
+        stroke: "#09090b",
+        strokeWidth: "4.5",
+        strokeLinecap: "round"
+      }),
+      // Fine Ink Cross-Hatching Accents
+      React.createElement("path", {
+        d: isLeft
+          ? "M115 240 Q135 390 120 560 M250 180 Q285 380 265 620 M395 140 Q425 320 420 540"
+          : "M385 240 Q365 390 380 560 M250 180 Q215 380 235 620 M105 140 Q75 320 80 540",
+        fill: "none",
+        stroke: "#09090b",
+        strokeWidth: "2.2",
+        strokeLinecap: "round"
+      }),
+      // Bottom Hem Trim Line
+      React.createElement("path", {
+        d: isLeft
+          ? "M0 830 Q340 815 500 705"
+          : "M500 830 Q160 815 0 705",
+        fill: "none",
+        stroke: "#09090b",
+        strokeWidth: "4"
+      }),
+      // Tasseled Fringe Trim
+      fringeTicks
+    );
+  };
 
   return React.createElement("div", {
     ref: overlayRef,
@@ -2983,7 +3065,7 @@ function SamuraiIntroOpener({ onComplete }) {
     // Top & Bottom Split Doors (Open from the sword spark seam at the end)
     React.createElement("div", {
       ref: topSplitRef,
-      className: "absolute top-0 left-0 right-0 h-1/2 bg-[#0a0b10] border-b border-[#c87948]/30 overflow-hidden"
+      className: "absolute top-0 left-0 right-0 h-1/2 bg-[#07080c] border-b border-[#c87948]/30 overflow-hidden"
     },
       React.createElement("div", {
         className: "absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-80 h-80 rounded-full bg-[#c87948]/15 blur-3xl pointer-events-none"
@@ -2991,111 +3073,101 @@ function SamuraiIntroOpener({ onComplete }) {
     ),
     React.createElement("div", {
       ref: bottomSplitRef,
-      className: "absolute bottom-0 left-0 right-0 h-1/2 bg-[#0a0b10] border-t border-[#c87948]/30 overflow-hidden"
+      className: "absolute bottom-0 left-0 right-0 h-1/2 bg-[#07080c] border-t border-[#c87948]/30 overflow-hidden"
     },
       React.createElement("div", {
         className: "absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#c87948]/15 blur-3xl pointer-events-none"
       })
     ),
 
-    // Duel Arena Center Layer (Visible once curtains part)
+    // Duel Arena Center Layer (Visible once crimson curtains sweep away)
     React.createElement("div", {
       className: "absolute inset-0 flex items-center justify-center pointer-events-none z-10"
     },
-      // Jin Sakai (Left)
       React.createElement("img", {
         ref: jinIntroRef,
         src: "assets/jin_sakai.png",
         alt: "Jin Sakai",
         className: "w-36 sm:w-52 h-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.95)]"
       }),
-      // Atsu of Yotei (Right)
       React.createElement("img", {
         ref: atsuIntroRef,
         src: "assets/atsu_yotei.png",
         alt: "Atsu of Yotei",
         className: "w-36 sm:w-52 h-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.95)]"
       }),
-
-      // Diagonal Katana Slash Beam
       React.createElement("div", {
         ref: slashBeamRef,
         className: "absolute w-[340px] sm:w-[560px] h-[5px] bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_25px_#fff,0_0_50px_#c87948] -rotate-12"
       }),
-
-      // Clash Shockwave Ring
       React.createElement("div", {
         ref: sparkRingRef,
         className: "absolute w-24 h-24 rounded-full border-2 border-[#ffd79a] shadow-[0_0_30px_#c87948]"
       }),
-
-      // Spark Particles Container
       React.createElement("div", {
         ref: sparksContainerRef,
         className: "absolute inset-0 overflow-hidden"
       }),
-
-      // Horizontal Spark Rift Seam that splits the screen open
       React.createElement("div", {
         ref: seamGlowRef,
         className: "absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[4px] bg-gradient-to-r from-transparent via-[#ffd79a] to-transparent shadow-[0_0_35px_#fff,0_0_70px_#c87948]"
       })
     ),
 
-    // Floating Pleated Japanese Stage Curtains (Left & Right, suspended above bottom edge)
+    // Left & Right Floating Crimson Draped Theater Curtains
     React.createElement("div", {
       ref: leftCurtainRef,
-      style: {
-        background: "repeating-linear-gradient(90deg, #160d12 0px, #2a151e 22px, #11090d 44px)"
-      },
-      className: "absolute -top-6 bottom-6 left-0 w-[52%] border-r-4 border-b-2 border-[#c87948] rounded-br-3xl shadow-[20px_24px_50px_rgba(0,0,0,0.9)] z-20 flex items-center justify-end pr-6 sm:pr-12"
-    },
-      React.createElement("div", { className: "font-mono text-[10px] tracking-[0.35em] text-[#d49a74]/60 uppercase" }, "冥人")
-    ),
+      className: "absolute -top-8 bottom-4 left-0 w-[54%] z-20 pointer-events-none"
+    }, renderCrimsonCurtainSVG('left')),
+
     React.createElement("div", {
       ref: rightCurtainRef,
-      style: {
-        background: "repeating-linear-gradient(90deg, #160d12 0px, #2a151e 22px, #11090d 44px)"
-      },
-      className: "absolute -top-6 bottom-6 right-0 w-[52%] border-l-4 border-b-2 border-[#c87948] rounded-bl-3xl shadow-[-20px_24px_50px_rgba(0,0,0,0.9)] z-20 flex items-center justify-start pl-6 sm:pl-12"
-    },
-      React.createElement("div", { className: "font-mono text-[10px] tracking-[0.35em] text-[#d49a74]/60 uppercase" }, "SAMURAI")
-    ),
+      className: "absolute -top-8 bottom-4 right-0 w-[54%] z-20 pointer-events-none"
+    }, renderCrimsonCurtainSVG('right')),
 
-    // Braided Golden Rope & Silhouette Samurai Pulling the Curtain Open
+    // Stylized Engraved Hand Pinching & Pulling the Crimson Curtain Back (Matching Video Reference)
     React.createElement("div", {
-      ref: ropeRef,
-      className: "absolute top-0 right-[14%] sm:right-[18%] w-2 h-[68vh] z-30 pointer-events-none",
-      style: {
-        background: "repeating-linear-gradient(45deg, #cba05c 0px, #cba05c 6px, #7a5824 6px, #7a5824 12px)",
-        boxShadow: "0 0 12px rgba(0,0,0,0.8)"
-      }
-    }),
-    React.createElement("div", {
-      ref: ropeSamuraiRef,
-      className: "absolute bottom-[14%] right-[8%] sm:right-[14%] w-28 sm:w-36 h-36 sm:h-44 z-30 pointer-events-none"
+      ref: handPullRef,
+      className: "absolute top-[36%] left-[44%] sm:left-[47%] w-36 sm:w-48 h-36 sm:h-48 z-30 pointer-events-none drop-shadow-[0_12px_28px_rgba(0,0,0,0.9)]"
     },
-      // Stylized Samurai Silhouette Pulling the Curtain Rope
-      React.createElement("svg", { viewBox: "0 0 120 140", className: "w-full h-full fill-[#090a0f] stroke-[#c87948]", strokeWidth: "1.5" },
-        // Kasa Straw Hat
-        React.createElement("path", { d: "M28 32 L62 14 L96 32 Z" }),
-        // Head & Torso Haori Coat
-        React.createElement("circle", { cx: "62", cy: "39", r: "8" }),
-        React.createElement("path", { d: "M46 49 L78 49 L86 96 L38 96 Z" }),
-        // Arms reaching up to grip the rope
-        React.createElement("path", { d: "M52 54 L36 30 L42 26 L58 50", strokeWidth: "1.5" }),
-        React.createElement("path", { d: "M70 54 L46 34 L50 30 L74 50", strokeWidth: "1.5" }),
-        // Katana Scabbard at Waist
-        React.createElement("path", { d: "M30 84 L96 68", stroke: "#cba05c", strokeWidth: "3", strokeLinecap: "round" }),
-        // Hakama Legs Stance
-        React.createElement("path", { d: "M42 96 L32 134 L48 134 L56 102 L68 134 L84 134 L76 96 Z" })
+      React.createElement("svg", { viewBox: "0 0 220 200", className: "w-full h-full" },
+        // Dark Samurai Sleeve / Arm extending from right
+        React.createElement("path", {
+          d: "M138 118 L220 158 L220 200 L122 146 Z",
+          fill: "#111218",
+          stroke: "#09090b",
+          strokeWidth: "3"
+        }),
+        // Engraved Hand Palm & Fingers Pinching Curtain
+        React.createElement("path", {
+          d: "M142 122 C128 112 108 110 88 94 C72 82 54 78 46 84 C40 88 46 98 62 104 C48 102 36 106 38 114 C40 121 56 122 72 122 C58 126 52 134 58 140 C64 146 84 140 100 138 C112 138 124 144 134 148 Z",
+          fill: "#f3e5d8",
+          stroke: "#09090b",
+          strokeWidth: "3.5",
+          strokeLinejoin: "round"
+        }),
+        // Thumb Pinching Forward
+        React.createElement("path", {
+          d: "M110 108 C94 94 74 88 54 90 C44 91 42 98 52 102 C72 106 88 112 102 120",
+          fill: "#edd7c4",
+          stroke: "#09090b",
+          strokeWidth: "3",
+          strokeLinecap: "round"
+        }),
+        // Engraved Woodcut Cross-Hatch Shading Lines on Hand
+        React.createElement("path", {
+          d: "M108 126 L124 134 M102 132 L118 139 M80 112 L94 116 M74 128 L88 132",
+          stroke: "#09090b",
+          strokeWidth: "1.8",
+          strokeLinecap: "round"
+        })
       )
     ),
 
     // Skip Intro Button (Always accessible)
     React.createElement("button", {
       onClick: finishIntro,
-      className: "absolute top-5 right-5 z-40 px-4 py-1.5 rounded-full bg-black/70 hover:bg-[#c87948] border border-white/15 text-xs font-mono text-gray-200 hover:text-white transition-all cursor-pointer backdrop-blur-md"
+      className: "absolute top-5 right-5 z-40 px-4 py-1.5 rounded-full bg-black/75 hover:bg-[#c87948] border border-white/15 text-xs font-mono text-gray-200 hover:text-white transition-all cursor-pointer backdrop-blur-md"
     }, "SKIP INTRO ->")
   );
 }
