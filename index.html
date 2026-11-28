@@ -779,6 +779,7 @@ function GhostOSWorkstation() {
 
   const desktopIcons = [
     { id: 'projects', label: 'Projects.exe', icon: 'folder', tag: 'Featured' },
+    { id: 'visuals', label: 'PixelArt.bmp', icon: 'art', tag: '16-Bit' },
     { id: 'scrolls', label: 'Scrolls.doc', icon: 'scroll', tag: '15.8k stars' },
     { id: 'leetcode', label: 'Telemetry.log', icon: 'activity', tag: '416 Solved' },
     { id: 'console', label: 'Console.sh', icon: 'terminal', tag: 'CLI Bash' },
@@ -859,6 +860,49 @@ function GhostOSWorkstation() {
             // Window Content Router
             React.createElement("div", { className: "flex-1 p-4 overflow-y-auto text-[#cba05c] leading-relaxed font-mono" },
               
+              // 0. Visuals Pixel Art Window
+              activeWindow === 'visuals' && React.createElement("div", { className: "flex flex-col gap-4" },
+                React.createElement("div", { className: "flex justify-between items-center text-xs text-[#d49a74] pb-2 border-b border-[#cba05c]/20" },
+                  React.createElement("span", null, "FEUDAL PIXEL GALLERY // 16-BIT SAMURAI EDITS"),
+                  React.createElement("span", null, "2 IMAGES LOADED")
+                ),
+                React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
+                  [
+                    {
+                      title: "Sakura Blossom Castle",
+                      tag: "16-Bit Pixel Art // Feudal Japan",
+                      src: "assets/pixel/samurai_sakura_pixel.png",
+                      desc: "Lone samurai standing under blooming pink sakura cherry blossom on golden autumn hills overlooking ancient pagoda castle."
+                    },
+                    {
+                      title: "Purple Mist Summit",
+                      tag: "16-Bit Pixel Art // Lone Ronin",
+                      src: "assets/pixel/samurai_purple_mist_pixel.png",
+                      desc: "Silhouetted kasa-hat wanderer gazing out across ethereal violet mountain tiers and distant migrating birds."
+                    }
+                  ].map((pImg, idx) =>
+                    React.createElement("div", {
+                      key: idx,
+                      className: "border border-[#cba05c]/40 rounded-xl overflow-hidden bg-black/60 p-2.5 flex flex-col justify-between group"
+                    },
+                      React.createElement("div", { className: "h-36 sm:h-40 w-full overflow-hidden rounded-lg mb-2 relative" },
+                        React.createElement("img", {
+                          src: pImg.src,
+                          alt: pImg.title,
+                          style: { imageRendering: "pixelated" },
+                          className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        }),
+                        React.createElement("span", {
+                          className: "absolute top-2 left-2 text-[9px] font-mono px-2 py-0.5 rounded bg-black/80 text-[#d49a74] border border-[#cba05c]/30"
+                        }, pImg.tag)
+                      ),
+                      React.createElement("h4", { className: "font-bold text-white text-xs mb-1" }, pImg.title),
+                      React.createElement("p", { className: "text-[11px] text-gray-400 font-sans leading-relaxed" }, pImg.desc)
+                    )
+                  )
+                )
+              ),
+
               // 1. Projects Window
               activeWindow === 'projects' && React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
                 [
@@ -1464,9 +1508,31 @@ function ProjectsSection() {
       link: "https://github.com/akitaonrails/ai-memory/pull/422"
     },
     {
+      id: "sakura_pixel",
+      title: "Sakura Blossom Castle",
+      number: "08",
+      category: "16-Bit Pixel Art // Feudal Japan",
+      date: "2026",
+      image: "assets/pixel/samurai_sakura_pixel.png",
+      desc: "Retro 16-bit pixel edit of lone samurai standing under blooming pink sakura cherry blossom on golden autumn hills overlooking an ancient castle.",
+      stack: ["16-Bit Pixel Art", "Minecraft Aesthetic", "Retro RPG", "Feudal Japan"],
+      link: "#reveal-footer"
+    },
+    {
+      id: "purple_mist_pixel",
+      title: "Purple Mist Summit",
+      number: "09",
+      category: "16-Bit Pixel Art // Lone Ronin",
+      date: "2026",
+      image: "assets/pixel/samurai_purple_mist_pixel.png",
+      desc: "Pixel art composition of silhouetted kasa-hat wanderer gazing out across ethereal violet mountain tiers and distant migrating birds.",
+      stack: ["16-Bit Pixel Art", "Atmospheric Vista", "Samurai Horizon", "Retro Gaming"],
+      link: "#reveal-footer"
+    },
+    {
       id: "sumie",
       title: "Ghost of Tsushima & Yōtei",
-      number: "08",
+      number: "10",
       category: "Sumi-e Motion Visuals",
       date: "2026",
       image: "assets/atsu_sumie.jpg",
@@ -2524,17 +2590,10 @@ function RevealFooter() {
 
   const scenes = [
     {
-      id: "twilight",
-      title: "Twilit Citadel Panorama",
-      tag: "Ghost of Tsushima 16-Bit",
-      desc: "Kasa-hat ronin overlooking a cliffside pagoda castle across misty twilight waters.",
-      image: "assets/pixel/samurai_reveal_footer_pano.png"
-    },
-    {
       id: "sakura",
       title: "Sakura Blossom Castle",
-      tag: "Pixel Art Edit // Alireza Ravayi",
-      desc: "Lone samurai standing under blooming pink sakura cherry blossom on golden autumn hills.",
+      tag: "16-Bit Pixel Edit // Alireza Ravayi",
+      desc: "Lone samurai under blooming pink sakura cherry blossom on golden autumn hills overlooking an ancient castle.",
       image: "assets/pixel/samurai_sakura_pixel.png"
     },
     {
@@ -2543,6 +2602,13 @@ function RevealFooter() {
       tag: "Minecraft-Style Retro Horizon",
       desc: "Silhouetted wanderer against ethereal violet mountain tiers and distant migrating birds.",
       image: "assets/pixel/samurai_purple_mist_pixel.png"
+    },
+    {
+      id: "twilight",
+      title: "Twilit Citadel Panorama",
+      tag: "Ghost of Tsushima 16-Bit",
+      desc: "Kasa-hat ronin overlooking a cliffside pagoda castle across misty twilight waters.",
+      image: "assets/pixel/samurai_reveal_footer_pano.png"
     }
   ];
 
@@ -2559,7 +2625,7 @@ function RevealFooter() {
     // Top Content Area
     React.createElement("div", { className: "max-w-6xl mx-auto px-6 relative z-10" },
       // Header & Navigation Columns Grid
-      React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10" },
+      React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-white/10" },
         // Left Column: Big Headline & Bio
         React.createElement("div", { className: "lg:col-span-7 flex flex-col justify-between" },
           React.createElement("div", null,
@@ -2570,29 +2636,8 @@ function RevealFooter() {
             React.createElement("h2", { className: "font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4" },
               "Go beyond the last line of code."
             ),
-            React.createElement("p", { className: "text-gray-400 text-sm sm:text-base font-sans max-w-xl leading-relaxed mb-6" },
+            React.createElement("p", { className: "text-gray-400 text-sm sm:text-base font-sans max-w-xl leading-relaxed mb-4" },
               "A quiet space for what comes next. Built with precision, algorithms, samurai discipline, and modern engineering. Open for impactful software engineering and distributed systems roles."
-            )
-          ),
-
-          // Interactive Pixel Art Landscape Switcher
-          React.createElement("div", { className: "mt-4 pt-4 border-t border-white/5" },
-            React.createElement("div", { className: "text-xs font-mono text-gray-400 mb-2 flex items-center gap-2" },
-              React.createElement("span", { className: "text-[#c87948] font-bold" }, "SELECT PIXEL SCENE:"),
-              React.createElement("span", { className: "text-white/60 text-[11px]" }, current.tag)
-            ),
-            React.createElement("div", { className: "flex flex-wrap gap-2" },
-              scenes.map((s, idx) =>
-                React.createElement("button", {
-                  key: s.id,
-                  onClick: () => setActiveScene(idx),
-                  className: `px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
-                    activeScene === idx
-                      ? 'bg-[#c87948] text-white font-semibold shadow-lg shadow-[#c87948]/20 border border-[#e08f5d]'
-                      : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/5'
-                  }`
-                }, s.title)
-              )
             )
           )
         ),
@@ -2640,8 +2685,57 @@ function RevealFooter() {
         )
       ),
 
+      // PROMINENT 3-CARD VISUAL GALLERY: ALL 3 PIXEL ART IMAGES SIMULTANEOUSLY VISIBLE
+      React.createElement("div", { className: "pt-8 pb-4" },
+        React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6" },
+          React.createElement("div", { className: "flex items-center gap-2" },
+            React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "FEUDAL PIXEL GALLERY // 16-BIT CHRONICLES"),
+            React.createElement("span", { className: "text-white/40 text-xs font-mono" }, "— All 3 Scenes Displayed")
+          ),
+          React.createElement("span", { className: "text-xs font-mono text-gray-400" }, "Click any artwork to focus panorama below")
+        ),
+
+        // 3 Visible Image Cards Grid
+        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" },
+          scenes.map((s, idx) =>
+            React.createElement("div", {
+              key: s.id,
+              onClick: () => setActiveScene(idx),
+              className: `group relative rounded-2xl overflow-hidden border cursor-pointer transition-all duration-300 ${
+                activeScene === idx
+                  ? 'border-[#c87948] ring-2 ring-[#c87948]/40 shadow-[0_0_30px_rgba(200,121,72,0.35)] scale-[1.02] bg-[#1a1d28]'
+                  : 'border-white/10 hover:border-white/30 bg-[#141620]'
+              }`
+            },
+              // Card Image (Always Visible!)
+              React.createElement("div", { className: "h-52 sm:h-56 w-full overflow-hidden relative" },
+                React.createElement("img", {
+                  src: s.image,
+                  alt: s.title,
+                  style: { imageRendering: "pixelated" },
+                  className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                }),
+                React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" }),
+                React.createElement("span", {
+                  className: "absolute top-3 left-3 text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[#d49a74]"
+                }, s.tag),
+                activeScene === idx && React.createElement("span", {
+                  className: "absolute top-3 right-3 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#c87948] text-white font-bold"
+                }, "ACTIVE")
+              ),
+
+              // Card Metadata
+              React.createElement("div", { className: "p-4 bg-[#141620]" },
+                React.createElement("h4", { className: "font-display font-bold text-white text-base mb-1.5 group-hover:text-[#c87948] transition-colors" }, s.title),
+                React.createElement("p", { className: "text-xs text-gray-300 font-sans leading-relaxed" }, s.desc)
+              )
+            )
+          )
+        )
+      ),
+
       // Bottom Bar: Copyright & Back To Top
-      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-6 text-xs font-mono text-gray-500" },
+      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-6 border-t border-white/10 text-xs font-mono text-gray-500" },
         React.createElement("div", { className: "flex items-center gap-2" },
           React.createElement("span", { className: "text-white/80 font-medium" }, "Kaushal Dahal"),
           React.createElement("span", null, "•"),
@@ -2696,7 +2790,6 @@ function RevealFooter() {
     )
   );
 }
-
 
 // AI Assistant Floating Widget (Clean & Minimalist)
 function AIAssistant() {
