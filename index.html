@@ -2518,6 +2518,186 @@ function ContactSection() {
   );
 }
 
+// Framer-Inspired Reveal Footer with Pixel-Art Samurai Panoramic Landscapes
+function RevealFooter() {
+  const [activeScene, setActiveScene] = useState(0);
+
+  const scenes = [
+    {
+      id: "twilight",
+      title: "Twilit Citadel Panorama",
+      tag: "Ghost of Tsushima 16-Bit",
+      desc: "Kasa-hat ronin overlooking a cliffside pagoda castle across misty twilight waters.",
+      image: "assets/pixel/samurai_reveal_footer_pano.png"
+    },
+    {
+      id: "sakura",
+      title: "Sakura Blossom Castle",
+      tag: "Pixel Art Edit // Alireza Ravayi",
+      desc: "Lone samurai standing under blooming pink sakura cherry blossom on golden autumn hills.",
+      image: "assets/pixel/samurai_sakura_pixel.png"
+    },
+    {
+      id: "purple_mist",
+      title: "Purple Mist Summit",
+      tag: "Minecraft-Style Retro Horizon",
+      desc: "Silhouetted wanderer against ethereal violet mountain tiers and distant migrating birds.",
+      image: "assets/pixel/samurai_purple_mist_pixel.png"
+    }
+  ];
+
+  const current = scenes[activeScene];
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return React.createElement("footer", {
+    id: "reveal-footer",
+    className: "w-full relative bg-[#0e1017] border-t border-white/10 pt-16 sm:pt-20 overflow-hidden select-none"
+  },
+    // Top Content Area
+    React.createElement("div", { className: "max-w-6xl mx-auto px-6 relative z-10" },
+      // Header & Navigation Columns Grid
+      React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10" },
+        // Left Column: Big Headline & Bio
+        React.createElement("div", { className: "lg:col-span-7 flex flex-col justify-between" },
+          React.createElement("div", null,
+            React.createElement("div", { className: "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-[#d49a74] mb-5" },
+              React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#c87948] animate-pulse" }),
+              "REVEAL FOOTER // 冥人 GHOST DISPATCH"
+            ),
+            React.createElement("h2", { className: "font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4" },
+              "Go beyond the last line of code."
+            ),
+            React.createElement("p", { className: "text-gray-400 text-sm sm:text-base font-sans max-w-xl leading-relaxed mb-6" },
+              "A quiet space for what comes next. Built with precision, algorithms, samurai discipline, and modern engineering. Open for impactful software engineering and distributed systems roles."
+            )
+          ),
+
+          // Interactive Pixel Art Landscape Switcher
+          React.createElement("div", { className: "mt-4 pt-4 border-t border-white/5" },
+            React.createElement("div", { className: "text-xs font-mono text-gray-400 mb-2 flex items-center gap-2" },
+              React.createElement("span", { className: "text-[#c87948] font-bold" }, "SELECT PIXEL SCENE:"),
+              React.createElement("span", { className: "text-white/60 text-[11px]" }, current.tag)
+            ),
+            React.createElement("div", { className: "flex flex-wrap gap-2" },
+              scenes.map((s, idx) =>
+                React.createElement("button", {
+                  key: s.id,
+                  onClick: () => setActiveScene(idx),
+                  className: `px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                    activeScene === idx
+                      ? 'bg-[#c87948] text-white font-semibold shadow-lg shadow-[#c87948]/20 border border-[#e08f5d]'
+                      : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/5'
+                  }`
+                }, s.title)
+              )
+            )
+          )
+        ),
+
+        // Right Column: Navigation Links
+        React.createElement("div", { className: "lg:col-span-5 grid grid-cols-2 gap-8" },
+          // Column 1: Explore
+          React.createElement("div", { className: "flex flex-col gap-3" },
+            React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "EXPLORE"),
+            [
+              { name: "Home", href: "#hero" },
+              { name: "Sakai OS CRT", href: "#sakai-os" },
+              { name: "Samurai Duel", href: "#duel-section" },
+              { name: "3D Projects", href: "#projects" },
+              { name: "LeetCode (416 Solved)", href: "#leetcode" },
+              { name: "Tech Matrix", href: "#skills" }
+            ].map((link, idx) =>
+              React.createElement("a", {
+                key: idx,
+                href: link.href,
+                className: "text-sm text-gray-400 hover:text-white transition-colors font-sans"
+              }, link.name)
+            )
+          ),
+
+          // Column 2: Dispatch & Telemetry
+          React.createElement("div", { className: "flex flex-col gap-3" },
+            React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "DISPATCH"),
+            [
+              { name: "GitHub ->", href: "https://github.com/KaushalDahal" },
+              { name: "LinkedIn ->", href: "https://linkedin.com/in/kaushaldahal" },
+              { name: "LeetCode Profile ->", href: "https://leetcode.com/u/GV2023006226/" },
+              { name: "Email Direct ->", href: "mailto:kaushaldahal1122@gmail.com" },
+              { name: "Upstream PR #422 ->", href: "https://github.com/akitaonrails/ai-memory/pull/422" }
+            ].map((link, idx) =>
+              React.createElement("a", {
+                key: idx,
+                href: link.href,
+                target: link.href.startsWith("http") ? "_blank" : undefined,
+                rel: "noreferrer",
+                className: "text-sm text-gray-400 hover:text-[#d49a74] transition-colors font-sans flex items-center gap-1"
+              }, link.name)
+            )
+          )
+        )
+      ),
+
+      // Bottom Bar: Copyright & Back To Top
+      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-6 text-xs font-mono text-gray-500" },
+        React.createElement("div", { className: "flex items-center gap-2" },
+          React.createElement("span", { className: "text-white/80 font-medium" }, "Kaushal Dahal"),
+          React.createElement("span", null, "•"),
+          React.createElement("span", null, "B.Tech CSE GITAM '27 (CGPA 8.21)"),
+          React.createElement("span", null, "•"),
+          React.createElement("span", { className: "text-[#c87948]" }, "Ghost of Tsushima Edition")
+        ),
+        React.createElement("button", {
+          onClick: scrollToTop,
+          className: "group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-[#c87948]/20 border border-white/10 hover:border-[#c87948]/50 text-gray-300 hover:text-white transition-all cursor-pointer"
+        },
+          React.createElement("span", null, "BACK TO TOP"),
+          React.createElement("span", { className: "text-[#c87948] group-hover:-translate-y-0.5 transition-transform" }, "^")
+        )
+      )
+    ),
+
+    // Full-Bleed Panoramic Pixel-Art Landscape Stage (Framer Reveal Footer Visual)
+    React.createElement("div", {
+      className: "relative w-full h-[280px] sm:h-[380px] md:h-[460px] overflow-hidden group mt-4"
+    },
+      // Gradient Vignette Blending Landscape into Dark Charcoal Theme
+      React.createElement("div", {
+        className: "absolute inset-0 bg-gradient-to-b from-[#0e1017] via-transparent to-black/60 pointer-events-none z-10"
+      }),
+
+      // Ambient Corner Vignettes
+      React.createElement("div", {
+        className: "absolute inset-0 bg-gradient-to-r from-[#0e1017]/80 via-transparent to-[#0e1017]/80 pointer-events-none z-10"
+      }),
+
+      // Crisp 16-Bit Pixel Art Landscape Image
+      React.createElement("img", {
+        key: current.id,
+        src: current.image,
+        alt: current.title,
+        style: {
+          imageRendering: "pixelated"
+        },
+        className: "w-full h-full object-cover object-bottom select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+      }),
+
+      // Floating Scene Badge at Bottom Center
+      React.createElement("div", {
+        className: "absolute bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-mono text-gray-300 pointer-events-none flex items-center gap-2"
+      },
+        React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-[#c87948]" }),
+        React.createElement("span", { className: "text-white font-medium" }, current.title),
+        React.createElement("span", { className: "text-gray-500" }, "—"),
+        React.createElement("span", { className: "text-[#d49a74]" }, current.desc)
+      )
+    )
+  );
+}
+
+
 // AI Assistant Floating Widget (Clean & Minimalist)
 function AIAssistant() {
   const [open, setOpen] = useState(false);
@@ -2664,6 +2844,7 @@ function App() {
       React.createElement(ExperienceSection),
       React.createElement(ContactSection)
     ),
+    React.createElement(RevealFooter),
     React.createElement(AIAssistant)
   );
 }
