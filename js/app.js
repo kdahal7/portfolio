@@ -54,32 +54,73 @@ const Icons = {
 
 // Minimalist Top Pill Navigation
 function Navbar() {
+  const [activeHash, setActiveHash] = useState('#hero');
+
+  const handleNavClick = (e, href) => {
+    e.preventDefault();
+    setActiveHash(href);
+    if (typeof triggerInkTransition === 'function') {
+      triggerInkTransition(href, e.clientX, e.clientY);
+    } else {
+      const el = document.querySelector(href);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return React.createElement("header", {
-    className: "fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl mx-auto flex items-center justify-between bg-[#181a22]/90 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-full shadow-2xl"
+    className: "fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl mx-auto flex items-center justify-between bg-[#151515]/90 backdrop-blur-md border border-[#D8C9A9]/20 px-5 py-2.5 rounded-full shadow-2xl"
   },
-    React.createElement("div", { className: "flex items-center gap-2.5 font-display font-bold text-sm tracking-wide text-white" },
-      React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#c87948]" }),
+    React.createElement("a", {
+      href: "#hero",
+      onClick: (e) => handleNavClick(e, '#hero'),
+      className: "flex items-center gap-2.5 font-display font-bold text-sm tracking-wide text-[#E9DFC9] cursor-pointer"
+    },
+      React.createElement("span", { className: "hanko-seal w-5 h-5 rounded-sm text-[10px]" }, "印"),
       React.createElement("span", null, "Kaushal Dahal"),
-      React.createElement("span", { className: "text-xs font-mono text-gray-500 hidden sm:inline" }, "/ GITAM CSE")
+      React.createElement("span", { className: "text-xs font-mono text-[#A6A29A] hidden sm:inline" }, "/ GITAM CSE")
     ),
 
-    React.createElement("nav", { className: "flex items-center gap-4 sm:gap-5 text-xs font-medium text-gray-400" },
-      React.createElement("a", { href: "#terminal", className: "hover:text-white transition-colors" }, "Ghost OS"),
-      React.createElement("a", { href: "#duel-section", className: "hover:text-[#c87948] transition-colors font-semibold text-white flex items-center gap-1.5" }, Icons.swords, "Duel"),
-      React.createElement("a", { href: "#skills", className: "hover:text-white transition-colors" }, "Arsenal"),
-      React.createElement("a", { href: "#projects", className: "hover:text-white transition-colors" }, "Projects"),
-      React.createElement("a", { href: "#opensource", className: "hover:text-white transition-colors hidden sm:inline" }, "Open Source"),
-      React.createElement("a", { href: "#leetcode", className: "hover:text-white transition-colors" }, "LeetCode"),
+    React.createElement("nav", { className: "flex items-center gap-4 sm:gap-5 text-xs font-medium text-[#A6A29A]" },
+      React.createElement("a", {
+        href: "#terminal",
+        onClick: (e) => handleNavClick(e, '#terminal'),
+        className: `nav-brush-link hover:text-[#E9DFC9] transition-colors ${activeHash === '#terminal' ? 'is-active text-[#E9DFC9]' : ''}`
+      }, "Ghost OS"),
+      React.createElement("a", {
+        href: "#duel-section",
+        onClick: (e) => handleNavClick(e, '#duel-section'),
+        className: `nav-brush-link hover:text-[#A52A2A] transition-colors font-semibold text-[#E9DFC9] flex items-center gap-1.5 ${activeHash === '#duel-section' ? 'is-active' : ''}`
+      }, Icons.swords, "Duel"),
+      React.createElement("a", {
+        href: "#skills",
+        onClick: (e) => handleNavClick(e, '#skills'),
+        className: `nav-brush-link hover:text-[#E9DFC9] transition-colors ${activeHash === '#skills' ? 'is-active text-[#E9DFC9]' : ''}`
+      }, "Arsenal"),
+      React.createElement("a", {
+        href: "#projects",
+        onClick: (e) => handleNavClick(e, '#projects'),
+        className: `nav-brush-link hover:text-[#E9DFC9] transition-colors ${activeHash === '#projects' ? 'is-active text-[#E9DFC9]' : ''}`
+      }, "Projects"),
+      React.createElement("a", {
+        href: "#opensource",
+        onClick: (e) => handleNavClick(e, '#opensource'),
+        className: `nav-brush-link hover:text-[#E9DFC9] transition-colors hidden sm:inline ${activeHash === '#opensource' ? 'is-active text-[#E9DFC9]' : ''}`
+      }, "Open Source"),
+      React.createElement("a", {
+        href: "#leetcode",
+        onClick: (e) => handleNavClick(e, '#leetcode'),
+        className: `nav-brush-link hover:text-[#E9DFC9] transition-colors ${activeHash === '#leetcode' ? 'is-active text-[#E9DFC9]' : ''}`
+      }, "LeetCode"),
       React.createElement("button", {
         onClick: triggerVisualSlash,
-        className: "bg-white/5 hover:bg-[#c87948] border border-white/10 hover:border-[#c87948] text-gray-300 hover:text-white px-3 py-1 rounded-full text-xs transition-colors flex items-center gap-1.5"
+        className: "sumie-btn bg-[#292929]/70 hover:bg-[#A52A2A] border border-[#D8C9A9]/20 hover:border-[#A52A2A] text-[#E9DFC9] px-3 py-1 rounded-full text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
       },
         React.createElement("span", { className: "flex items-center" }, Icons.swords),
         React.createElement("span", { className: "font-mono font-medium hidden sm:inline" }, "Strike")
       ),
       React.createElement("a", {
         href: "mailto:kaushaldahal1122@gmail.com",
-        className: "bg-[#c87948] hover:bg-[#b56839] text-white font-medium px-3.5 py-1 rounded-full text-xs transition-colors hidden sm:inline"
+        className: "sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] font-medium px-3.5 py-1 rounded-full text-xs transition-colors hidden sm:inline border border-[#D8C9A9]/20"
       }, "Get in Touch")
     )
   );
@@ -154,7 +195,7 @@ function HeroSection() {
 
       // LEFT COLUMN: Sticky Profile Identity Card with Auto-Changing Backdrop
       React.createElement("div", {
-        className: "lg:col-span-5 bg-[#181a22]/90 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden"
+        className: "lg:col-span-5 sumie-card backdrop-blur-md border border-[#D8C9A9]/15 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden"
       },
         // Profile Image / Avatar Frame with Auto-Changing Pixel Art Landscape Behind
         React.createElement("div", {
@@ -274,7 +315,7 @@ function HeroSection() {
 
           // Verified Metrics Grid (Clean high-contrast cards)
           React.createElement("div", {
-            className: "grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#181a22]/90 backdrop-blur-md border border-white/10 mb-8 shadow-xl"
+            className: "grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl sumie-card backdrop-blur-md border border-[#D8C9A9]/15 mb-8 shadow-xl"
           },
             [
               { label: "LeetCode Solved", val: "+416" },
@@ -297,7 +338,7 @@ function HeroSection() {
           React.createElement("div", { className: "flex flex-wrap items-center gap-4" },
             React.createElement("a", {
               href: "#projects",
-              className: "bg-[#c87948] hover:bg-[#b56839] text-white font-display font-bold text-xs tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-lg flex items-center gap-2"
+              className: "sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] font-display font-bold text-xs tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-lg flex items-center gap-2"
             },
               React.createElement("span", null, "VIEW PROJECTS"),
               Icons.arrowUpRight
@@ -387,12 +428,12 @@ function FeudalPixelShowcaseSection() {
       React.createElement("div", { className: "flex items-center gap-2" },
         React.createElement("button", {
           onClick: prevSlide,
-          className: "w-9 h-9 rounded-full bg-[#181a22] border border-white/10 hover:border-[#c87948] text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer font-mono text-sm",
+          className: "w-9 h-9 rounded-full sumie-card border border-[#D8C9A9]/15 hover:border-[#c87948] text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer font-mono text-sm",
           title: "Previous"
         }, "<"),
         React.createElement("button", {
           onClick: nextSlide,
-          className: "w-9 h-9 rounded-full bg-[#181a22] border border-white/10 hover:border-[#c87948] text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer font-mono text-sm",
+          className: "w-9 h-9 rounded-full sumie-card border border-[#D8C9A9]/15 hover:border-[#c87948] text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer font-mono text-sm",
           title: "Next"
         }, ">")
       )
@@ -422,7 +463,7 @@ function FeudalPixelShowcaseSection() {
 
       // Right 4 Columns: Clean Editorial Details & Scene Selector
       React.createElement("div", {
-        className: "lg:col-span-4 bg-[#181a22] border border-white/10 rounded-2xl p-6 flex flex-col justify-between shadow-xl"
+        className: "lg:col-span-4 sumie-card border border-[#D8C9A9]/15 rounded-2xl p-6 flex flex-col justify-between shadow-xl"
       },
         React.createElement("div", null,
           React.createElement("div", { className: "flex items-center justify-between gap-2 mb-4" },
@@ -1334,7 +1375,7 @@ function SamuraiDuelSection() {
 
     React.createElement("div", {
       ref: containerRef,
-      className: "bg-[#181a22] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 will-change-transform"
+      className: "sumie-card border border-[#D8C9A9]/15 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 will-change-transform"
     },
       // Radial Sparks Burst on Impact
       clashing && React.createElement("div", {
@@ -1392,7 +1433,7 @@ function SamuraiDuelSection() {
         React.createElement("button", {
           onClick: triggerDuelClash,
           disabled: clashing,
-          className: `bg-[#c87948] hover:bg-[#b56839] text-white font-display font-bold text-xs tracking-wider px-6 py-3 rounded-full shadow-xl transition-all flex items-center gap-2 ${
+          className: `sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] font-display font-bold text-xs tracking-wider px-6 py-3 rounded-full shadow-xl transition-all flex items-center gap-2 ${
             clashing ? "scale-95 opacity-80" : "hover:scale-105"
           }`
         },
@@ -1640,7 +1681,7 @@ function ProjectsSection() {
       ),
 
       // View Switcher (3D Curved Cylinder vs Grid Matrix)
-      React.createElement("div", { className: "flex items-center gap-1.5 bg-[#181a22] border border-white/10 p-1 rounded-full text-xs font-mono" },
+      React.createElement("div", { className: "flex items-center gap-1.5 sumie-card border border-[#D8C9A9]/15 p-1 rounded-full text-xs font-mono" },
         React.createElement("button", {
           onClick: () => setViewMode('curved'),
           className: `px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -1793,7 +1834,7 @@ function ProjectsSection() {
         React.createElement("div", {
           key: idx,
           onClick: () => setActiveModal(p),
-          className: "bg-[#181a22] border border-white/10 hover:border-[#c87948]/50 rounded-2xl overflow-hidden flex flex-col justify-between group transition-all duration-200 shadow-xl cursor-pointer"
+          className: "sumie-card border border-[#D8C9A9]/15 hover:border-[#c87948]/50 rounded-2xl overflow-hidden flex flex-col justify-between group transition-all duration-200 shadow-xl cursor-pointer"
         },
           React.createElement("div", { className: "w-full h-48 overflow-hidden relative" },
             React.createElement("img", {
@@ -1884,7 +1925,7 @@ function ProjectsSection() {
             React.createElement("a", {
               href: activeModal.link,
               onClick: () => setActiveModal(null),
-              className: "px-5 py-2 rounded-xl bg-[#c87948] hover:bg-[#b56839] text-white text-xs font-display font-bold flex items-center gap-1.5 transition-colors shadow-lg"
+              className: "px-5 py-2 rounded-xl sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] text-xs font-display font-bold flex items-center gap-1.5 transition-colors shadow-lg"
             },
               React.createElement("span", null, "Launch Telemetry"),
               Icons.arrowUpRight
@@ -1937,7 +1978,7 @@ function OpenSourceAndLeetCodeSection() {
                 href: p.pr,
                 target: "_blank",
                 rel: "noreferrer",
-                className: "bg-[#181a22] border border-white/10 hover:border-[#c87948]/50 p-5 rounded-xl transition-all block group"
+                className: "sumie-card border border-[#D8C9A9]/15 hover:border-[#c87948]/50 p-5 rounded-xl transition-all block group"
               },
                 React.createElement("div", { className: "flex justify-between items-center mb-2" },
                   React.createElement("span", { className: "font-display font-bold text-white group-hover:text-[#c87948] transition-colors" }, p.repo),
@@ -1955,7 +1996,7 @@ function OpenSourceAndLeetCodeSection() {
       ),
 
       // Right: Verified LeetCode Gauge (@GV2023006226)
-      React.createElement("div", { id: "leetcode", className: "bg-[#181a22] border border-white/10 p-8 rounded-2xl flex flex-col justify-between shadow-xl" },
+      React.createElement("div", { id: "leetcode", className: "sumie-card border border-[#D8C9A9]/15 p-8 rounded-2xl flex flex-col justify-between shadow-xl" },
         React.createElement("div", null,
           React.createElement("div", { className: "flex justify-between items-center mb-6" },
             React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase" }, "LEETCODE PROFILE"),
@@ -2330,7 +2371,7 @@ function ToolsSection() {
       ),
 
       // View Mode Toggle (Floating Drift vs Grid Matrix)
-      React.createElement("div", { className: "flex items-center gap-1.5 bg-[#181a22] border border-white/10 p-1 rounded-full text-xs font-mono" },
+      React.createElement("div", { className: "flex items-center gap-1.5 sumie-card border border-[#D8C9A9]/15 p-1 rounded-full text-xs font-mono" },
         React.createElement("button", {
           onClick: () => { setViewMode('float'); setOpen(null); },
           className: `px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 ${
@@ -2471,7 +2512,7 @@ function ToolsSection() {
       TechItems.map((item, idx) =>
         React.createElement("div", {
           key: idx,
-          className: "bg-[#181a22] border border-white/10 hover:border-[#c87948]/50 p-5 rounded-2xl flex flex-col justify-between group transition-all duration-200 shadow-md"
+          className: "sumie-card border border-[#D8C9A9]/15 hover:border-[#c87948]/50 p-5 rounded-2xl flex flex-col justify-between group transition-all duration-200 shadow-md"
         },
           React.createElement("div", { className: "flex justify-between items-start mb-3" },
             React.createElement("div", { className: "flex items-center gap-3" },
@@ -2547,7 +2588,7 @@ function ContactSection() {
   };
 
   return React.createElement("section", { id: "contact", className: "py-24 px-6 max-w-4xl mx-auto z-20 relative" },
-    React.createElement("div", { className: "bg-[#181a22] border border-white/10 rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden" },
+    React.createElement("div", { className: "sumie-card border border-[#D8C9A9]/15 rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden" },
       React.createElement("div", { className: "text-center mb-10" },
         React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase block mb-2" }, "GET IN TOUCH"),
         React.createElement("h2", { className: "font-display text-3xl sm:text-4xl font-bold text-white" }, "Let's Work Together")
@@ -2614,7 +2655,7 @@ function ContactSection() {
 
             React.createElement("button", {
               type: "submit",
-              className: "w-full bg-[#c87948] hover:bg-[#b56839] text-white font-display font-bold text-sm tracking-wide py-4 rounded-xl shadow-lg transition-all"
+              className: "w-full sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] font-display font-bold text-sm tracking-wide py-4 rounded-xl shadow-lg transition-all"
             }, "SEND MESSAGE")
           )
     )
@@ -2766,7 +2807,7 @@ function AIAssistant() {
 
   return React.createElement("div", { className: "fixed bottom-5 right-5 z-50 flex flex-col items-end" },
     open && React.createElement("div", {
-      className: "w-[90vw] sm:w-[360px] h-[460px] bg-[#181a22] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden mb-3"
+      className: "w-[90vw] sm:w-[360px] h-[460px] sumie-card border border-[#D8C9A9]/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden mb-3"
     },
       React.createElement("div", { className: "bg-[#161924] p-3.5 border-b border-white/10 flex justify-between items-center" },
         React.createElement("div", { className: "flex items-center gap-2" },
@@ -2816,14 +2857,14 @@ function AIAssistant() {
         }),
         React.createElement("button", {
           type: "submit",
-          className: "bg-[#c87948] hover:bg-[#b56839] text-white font-bold text-xs px-3.5 py-2 rounded-lg transition-colors"
+          className: "sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] font-bold text-xs px-3.5 py-2 rounded-lg transition-colors"
         }, "Send")
       )
     ),
 
     React.createElement("button", {
       onClick: () => setOpen(!open),
-      className: "bg-[#c87948] hover:bg-[#b56839] text-white font-display font-bold text-xs px-4 py-2.5 rounded-full shadow-xl transition-all flex items-center gap-2"
+      className: "sumie-btn bg-[#A52A2A] hover:bg-[#8a2020] text-[#E9DFC9] font-display font-bold text-xs px-4 py-2.5 rounded-full shadow-xl transition-all flex items-center gap-2"
     },
       React.createElement("span", { className: "flex items-center" }, Icons.spark),
       React.createElement("span", null, open ? "Close Assistant" : "Ask AI Assistant")
@@ -3283,6 +3324,9 @@ function App() {
 
   useEffect(() => {
     initThree();
+    if (typeof initSumieScrollReveals === 'function') {
+      setTimeout(initSumieScrollReveals, 80);
+    }
 
     const lenis = new Lenis({
       duration: 0.7,
@@ -3309,17 +3353,27 @@ function App() {
   }, []);
 
   return React.createElement("div", { className: "w-full min-h-screen relative" },
+    typeof GlobalInkBackground === 'function' && React.createElement(GlobalInkBackground),
+    typeof SamuraiAtmosphere === 'function' && React.createElement(SamuraiAtmosphere),
     showIntro && React.createElement(SamuraiIntroOpener, { onComplete: () => setShowIntro(false) }),
     React.createElement(Navbar),
-    React.createElement("main", { className: "w-full relative z-10 bg-[#131418] shadow-[0_24px_60px_rgba(0,0,0,0.9)]" },
+    React.createElement("main", { className: "w-full relative z-10 bg-[#151515]/88 shadow-[0_24px_60px_rgba(0,0,0,0.9)]" },
       React.createElement(HeroSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "心" }),
       React.createElement(FeudalPixelShowcaseSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "機" }),
       React.createElement(GhostOSWorkstation),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "武" }),
       React.createElement(SamuraiDuelSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "創" }),
       React.createElement(ProjectsSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "戦" }),
       React.createElement(OpenSourceAndLeetCodeSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "技" }),
       React.createElement(ToolsSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "道" }),
       React.createElement(ExperienceSection),
+      typeof InkSectionDivider === 'function' && React.createElement(InkSectionDivider, { kanji: "縁" }),
       React.createElement(ContactSection)
     ),
     React.createElement(RevealFooter),

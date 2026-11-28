@@ -2,20 +2,21 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        darkBg: '#131418',
-        cardBg: '#181a22',
-        cardHover: '#1e212b',
-        cardBorder: 'rgba(255, 255, 255, 0.07)',
-        accent: '#c87948',
-        accentHover: '#b56839',
-        accentGlow: 'rgba(200, 121, 72, 0.18)',
-        accentAmber: '#cba05c',
-        boneWhite: '#eeedf0',
-        textMuted: '#9aa0ac'
+        darkBg: '#151515',
+        cardBg: '#1c1b19',
+        cardHover: '#292929',
+        cardBorder: 'rgba(216, 201, 169, 0.14)',
+        accent: '#A52A2A',
+        accentHover: '#8a2020',
+        accentGlow: 'rgba(165, 42, 42, 0.22)',
+        accentAmber: '#D8C9A9',
+        boneWhite: '#E9DFC9',
+        textMuted: '#A6A29A'
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'sans-serif'],
+        display: ['"Shippori Mincho"', '"Space Grotesk"', 'serif'],
+        serifjp: ['"Shippori Mincho"', 'serif'],
         mono: ['"JetBrains Mono"', 'monospace']
       },
       animation: {
