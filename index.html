@@ -1374,57 +1374,309 @@ function SamuraiDuelSection() {
   );
 }
 
-// Featured Systems & Projects Section
+// 3D Curved Wrap-Around Carousel for Projects (Framer CurvedCarousel Engine)
 function ProjectsSection() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewMode, setViewMode] = useState('curved'); // 'curved' | 'grid'
+  const [autoplay, setAutoplay] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartX, setDragStartX] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const autoplayTimerRef = useRef(null);
+
   const projects = [
     {
+      id: "floatchat",
       title: "FloatChat: Deep-Sea Oceanographic AI",
       category: "Smart India Hackathon • Ministry of Earth Sciences",
       date: "2025",
-      desc: "Built a conversational platform allowing scientists to query and visualize deep-sea ARGO float ocean telemetry using Hybrid RAG (Text-to-SQL + FAISS vector search), FastAPI backend, and Leaflet.js interactive maps.",
-      stack: ["Hybrid RAG", "FastAPI", "FAISS", "Text-to-SQL", "Leaflet.js"]
+      desc: "Conversational oceanographic platform querying deep-sea ARGO float telemetry using Hybrid RAG (Text-to-SQL + FAISS vector search), FastAPI backend, and Leaflet.js interactive maps.",
+      stack: ["Hybrid RAG", "FastAPI", "FAISS", "Text-to-SQL", "Leaflet.js"],
+      accent: "#c87948",
+      link: "#terminal"
     },
     {
+      id: "hackrx",
       title: "Low-Latency Insurance Policy Q&A Engine",
       category: "Bajaj HackRx Qualifier",
       date: "2025",
-      desc: "Architected a FastAPI document intelligence service using PyMuPDF chunking, FAISS semantic search, multi-key Groq API rotation, and two-tier caching to guarantee policy query answers within strict 5-second timeouts.",
-      stack: ["FastAPI", "FAISS", "Groq API", "PyMuPDF", "Semantic Search"]
+      desc: "High-throughput document intelligence service using PyMuPDF chunking, FAISS semantic search, multi-key Groq API rotation, and two-tier caching guaranteeing responses within 5-second SLA.",
+      stack: ["FastAPI", "FAISS", "Groq API", "PyMuPDF", "Semantic Search"],
+      accent: "#cba05c",
+      link: "#terminal"
     },
     {
+      id: "banking",
       title: "Banking Customer & Transaction Analytics",
       category: "Financial Dashboard",
       date: "2025",
-      desc: "Engineered an analytics platform analyzing 500+ customers and 5,000+ financial transactions with SQLite relational queries, interactive KPI cards, customer segmentation, and Plotly visualizations.",
-      stack: ["Python", "Streamlit", "SQLite", "Plotly", "Pandas"]
+      desc: "Interactive analytics suite analyzing 500+ customers and 5,000+ transactions with SQLite relational queries, KPI telemetry cards, cohort segmentation, and dynamic Plotly charts.",
+      stack: ["Python", "Streamlit", "SQLite", "Plotly", "Pandas"],
+      accent: "#d49a74",
+      link: "#terminal"
     },
     {
+      id: "kanban",
       title: "Custom Pointer-Based Kanban Engine",
       category: "Data Structures & Systems",
       date: "2026",
-      desc: "Implemented a Trello-like Kanban workflow engine in Java utilizing a custom Singly Linked List with head/tail pointers and Hash Map stage indexing to achieve O(1) column retrieval and stage transitions.",
-      stack: ["Java", "Singly Linked List", "Hash Map", "O(1) Stage Routing"]
+      desc: "Trello-like Kanban workflow engine in Java utilizing custom Singly Linked List with head/tail pointers and Hash Map stage indexing to achieve O(1) column retrieval and stage transitions.",
+      stack: ["Java", "Singly Linked List", "Hash Map", "O(1) Stage Routing"],
+      accent: "#c87948",
+      link: "#terminal"
+    },
+    {
+      id: "sakai_os",
+      title: "Sakai OS v2.4 CRT Workstation",
+      category: "Interactive Retro Systems // 冥人",
+      date: "2026",
+      desc: "Authentic vintage CRT terminal with phosphor amber display, scanlines, window manager, and interactive CLI console celebrating Ghost of Tsushima & Yōtei.",
+      stack: ["React 18", "Retro CRT", "Audio FX", "CLI Bash", "Phosphor Amber"],
+      accent: "#cba05c",
+      link: "#terminal"
+    },
+    {
+      id: "duel",
+      title: "Samurai Standoff Combat Engine",
+      category: "High-Performance Motion // GSAP",
+      date: "2026",
+      desc: "Choreographed combat standoff between Jin Sakai and Atsu featuring dynamic forward charge, blade clash, parry recoil, screen tremor, and spark particle systems.",
+      stack: ["GSAP 3", "Interactive Duel", "Synthesized Web Audio", "State Machine"],
+      accent: "#d49a74",
+      link: "#duel-section"
     }
   ];
 
-  return React.createElement("section", { id: "projects", className: "py-20 px-6 max-w-6xl mx-auto z-20 relative" },
-    React.createElement("div", { className: "text-center mb-14" },
-      React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase block mb-2" }, "PORTFOLIO"),
-      React.createElement("h2", { className: "font-display text-3xl sm:text-4xl font-bold text-white" }, "Featured Projects")
+  const total = projects.length;
+
+  const nextSlide = () => {
+    setCurrentIndex(prev => (prev + 1) % total);
+  };
+
+  const prevSlide = () => {
+    setCurrentIndex(prev => (prev - 1 + total) % total);
+  };
+
+  // Autoplay loop (pauses when user hovers or drags)
+  useEffect(() => {
+    if (!autoplay || isDragging || viewMode !== 'curved') return;
+    autoplayTimerRef.current = setInterval(() => {
+      nextSlide();
+    }, 4500);
+    return () => clearInterval(autoplayTimerRef.current);
+  }, [autoplay, isDragging, viewMode]);
+
+  // Pointer drag gestures for 3D curved cylinder
+  const handlePointerDown = (e) => {
+    setIsDragging(true);
+    setDragStartX(e.clientX || (e.touches && e.touches[0].clientX) || 0);
+    setDragOffset(0);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isDragging) return;
+    const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+    const diff = clientX - dragStartX;
+    setDragOffset(diff);
+  };
+
+  const handlePointerUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    if (dragOffset < -50) {
+      nextSlide();
+    } else if (dragOffset > 50) {
+      prevSlide();
+    }
+    setDragOffset(0);
+  };
+
+  return React.createElement("section", { id: "projects", className: "py-20 px-4 sm:px-6 max-w-6xl mx-auto z-20 relative select-none" },
+    // Section Header & View Mode Switcher
+    React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 mb-10" },
+      React.createElement("div", { className: "text-center sm:text-left" },
+        React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase block mb-1" },
+          "3D CURVED CAROUSEL // FRAMER PANORAMIC ENGINE"
+        ),
+        React.createElement("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-white" },
+          "Featured Projects"
+        ),
+        React.createElement("p", { className: "text-gray-400 text-xs sm:text-sm mt-1" },
+          "Panoramic 3D cylindrical wrap-around carousel. Drag to spin or click any flanking card to center."
+        )
+      ),
+
+      // View Switcher (3D Curved Cylinder vs Grid Matrix)
+      React.createElement("div", { className: "flex items-center gap-1.5 bg-[#181a22] border border-white/10 p-1 rounded-full text-xs font-mono" },
+        React.createElement("button", {
+          onClick: () => setViewMode('curved'),
+          className: `px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 ${
+            viewMode === 'curved' ? 'bg-[#c87948] text-white font-semibold shadow-md' : 'text-gray-400 hover:text-white'
+          }`
+        },
+          React.createElement("span", { className: "w-2 h-2 rounded-full bg-white animate-pulse" }),
+          "3D Curved Carousel"
+        ),
+        React.createElement("button", {
+          onClick: () => setViewMode('grid'),
+          className: `px-3.5 py-1.5 rounded-full transition-all ${
+            viewMode === 'grid' ? 'bg-[#c87948] text-white font-semibold shadow-md' : 'text-gray-400 hover:text-white'
+          }`
+        }, "Grid Matrix")
+      )
     ),
 
-    React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6" },
+    // VIEW 1: 3D CURVED WRAP-AROUND CAROUSEL
+    viewMode === 'curved' ? React.createElement("div", {
+      className: "relative w-full min-h-[520px] sm:min-h-[580px] rounded-3xl bg-[#14161f] border border-white/10 overflow-hidden flex flex-col justify-between py-6 px-2 sm:px-4 shadow-2xl",
+      onMouseEnter: () => setAutoplay(false),
+      onMouseLeave: () => setAutoplay(true),
+      onPointerDown: handlePointerDown,
+      onPointerMove: handlePointerMove,
+      onPointerUp: handlePointerUp,
+      style: { touchAction: "pan-y" }
+    },
+      // Ambient radial lighting behind 3D cards
+      React.createElement("div", {
+        className: "absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(200,121,72,0.1),transparent_70%)] pointer-events-none"
+      }),
+
+      // 3D Perspective Stage
+      React.createElement("div", {
+        className: "relative w-full h-[400px] sm:h-[440px] flex items-center justify-center",
+        style: {
+          perspective: "1400px",
+          perspectiveOrigin: "50% 50%",
+          transformStyle: "preserve-3d"
+        }
+      },
+        projects.map((p, index) => {
+          // Compute shortest cyclic distance on the cylinder (-2, -1, 0, 1, 2)
+          let delta = index - currentIndex;
+          if (delta > total / 2) delta -= total;
+          if (delta < -total / 2) delta += total;
+
+          // Limit visible cards in cylinder to [-2, 2]
+          const isVisible = Math.abs(delta) <= 2;
+          if (!isVisible) return null;
+
+          const isCenter = delta === 0;
+
+          // 3D Cylinder Arc Mathematical Projection
+          const cardWidth = 320;
+          const radiusDepth = 240;
+          const angle = delta * 24; // degrees along the cylindrical curve
+          const angleRad = (angle * Math.PI) / 180;
+
+          const x = Math.sin(angleRad) * (cardWidth * 1.05) + (isDragging ? dragOffset * 0.4 : 0);
+          const z = (Math.cos(angleRad) - 1) * radiusDepth - Math.abs(delta) * 50;
+          const rotateY = -angle * 0.9;
+          const verticalDip = Math.abs(delta) * 12;
+          const scale = 1 - Math.abs(delta) * 0.08;
+          const opacity = 1 - Math.abs(delta) * 0.28;
+          const zIndex = 20 - Math.abs(delta) * 5;
+
+          return React.createElement("div", {
+            key: p.id,
+            onClick: () => { if (!isCenter) setCurrentIndex(index); },
+            className: `absolute w-[290px] sm:w-[350px] min-h-[340px] sm:min-h-[370px] rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-transform duration-300 select-none ${
+              isCenter 
+                ? 'bg-[#191c28] border-2 border-[#c87948] shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_30px_rgba(200,121,72,0.25)] cursor-default' 
+                : 'bg-[#161822]/90 border border-white/10 hover:border-[#c87948]/50 shadow-xl cursor-pointer hover:brightness-110'
+            }`,
+            style: {
+              transform: `translateX(${x}px) translateY(${verticalDip}px) translateZ(${z}px) rotateY(${rotateY}deg) scale(${scale})`,
+              transformOrigin: "50% 50%",
+              opacity: opacity,
+              zIndex: zIndex,
+              backfaceVisibility: "hidden"
+            }
+          },
+            // Card Content
+            React.createElement("div", null,
+              React.createElement("div", { className: "flex justify-between items-center mb-3 text-xs font-mono text-gray-400" },
+                React.createElement("span", { className: "text-[#d49a74] font-medium tracking-wide truncate max-w-[200px]" }, p.category),
+                React.createElement("span", { className: "bg-white/5 px-2 py-0.5 rounded text-[10px]" }, p.date)
+              ),
+              React.createElement("h3", { className: "font-display text-lg sm:text-xl font-bold text-white mb-2.5 leading-snug" },
+                p.title
+              ),
+              React.createElement("p", { className: "text-gray-300 text-xs sm:text-sm leading-relaxed line-clamp-4" },
+                p.desc
+              )
+            ),
+
+            // Card Footer & Tech Stack Chips
+            React.createElement("div", { className: "pt-4 border-t border-white/10" },
+              React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-3 font-mono text-[11px] text-gray-400" },
+                p.stack.slice(0, 4).map((tech, i) =>
+                  React.createElement("span", { key: i, className: "bg-white/5 border border-white/5 px-2 py-0.5 rounded" }, tech)
+                )
+              ),
+              isCenter && React.createElement("a", {
+                href: p.link,
+                className: "inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#c87948] hover:text-[#d49a74] transition-colors"
+              },
+                React.createElement("span", null, "Launch Telemetry"),
+                Icons.arrowUpRight
+              )
+            )
+          );
+        })
+      ),
+
+      // Bottom Navigation Toolbar: Prev / Next buttons & Pagination Dots
+      React.createElement("div", { className: "flex items-center justify-between px-4 sm:px-8 pt-4 border-t border-white/5 relative z-30" },
+        // Prev Arrow Button
+        React.createElement("button", {
+          onClick: prevSlide,
+          className: "w-10 h-10 rounded-full bg-white/5 hover:bg-[#c87948] hover:text-white border border-white/10 text-gray-300 flex items-center justify-center transition-colors shadow-md cursor-pointer",
+          title: "Previous Project"
+        },
+          React.createElement("svg", { className: "w-4 h-4 fill-none stroke-current stroke-2", viewBox: "0 0 24 24" },
+            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M15 19l-7-7 7-7" })
+          )
+        ),
+
+        // Carousel Pagination Indicators
+        React.createElement("div", { className: "flex items-center gap-2" },
+          projects.map((_, dotIdx) =>
+            React.createElement("button", {
+              key: dotIdx,
+              onClick: () => setCurrentIndex(dotIdx),
+              className: `transition-all rounded-full cursor-pointer ${
+                currentIndex === dotIdx ? 'w-6 h-2 bg-[#c87948]' : 'w-2 h-2 bg-white/20 hover:bg-white/40'
+              }`,
+              title: `Go to project ${dotIdx + 1}`
+            })
+          )
+        ),
+
+        // Next Arrow Button
+        React.createElement("button", {
+          onClick: nextSlide,
+          className: "w-10 h-10 rounded-full bg-white/5 hover:bg-[#c87948] hover:text-white border border-white/10 text-gray-300 flex items-center justify-center transition-colors shadow-md cursor-pointer",
+          title: "Next Project"
+        },
+          React.createElement("svg", { className: "w-4 h-4 fill-none stroke-current stroke-2", viewBox: "0 0 24 24" },
+            React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M9 5l7 7-7 7" })
+          )
+        )
+      )
+    ) :
+    // VIEW 2: CLASSIC GRID MATRIX
+    React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" },
       projects.map((p, idx) =>
         React.createElement("div", {
           key: idx,
-          className: "bg-[#181a22] border border-white/10 hover:border-[#c87948]/50 p-7 rounded-2xl flex flex-col justify-between group transition-all duration-200 shadow-xl"
+          className: "bg-[#181a22] border border-white/10 hover:border-[#c87948]/50 p-6 sm:p-7 rounded-2xl flex flex-col justify-between group transition-all duration-200 shadow-xl"
         },
           React.createElement("div", null,
             React.createElement("div", { className: "flex justify-between items-center mb-3 text-xs font-mono text-gray-400" },
-              React.createElement("span", { className: "text-[#c98a62] font-medium" }, p.category),
+              React.createElement("span", { className: "text-[#d49a74] font-medium" }, p.category),
               React.createElement("span", null, p.date)
             ),
-            React.createElement("h3", { className: "font-display text-xl font-bold text-white mb-3 group-hover:text-[#c87948] transition-colors flex items-center justify-between" },
+            React.createElement("h3", { className: "font-display text-xl font-bold text-white mb-2.5 group-hover:text-[#c87948] transition-colors flex items-center justify-between" },
               React.createElement("span", null, p.title),
               Icons.arrowUpRight
             ),
@@ -1741,28 +1993,28 @@ function ToolsSection() {
 
   const n = TechItems.length;
 
-  // Plastic constant mathematical scatter around center title
-  const positions = TechItems.map((item, i) => {
-    const fr = v => v - Math.floor(v);
-    const j = Math.floor(i / 2);
-    const bx = 52 + 38 * fr(0.5 + (j + 1) / GOLDEN_CONSTANT);
-    const by = 13 + 74 * fr(0.5 + (j + 1) / (GOLDEN_CONSTANT * GOLDEN_CONSTANT));
-    let x, y;
-    if (i % 2 === 0) {
-      x = bx;
-      y = by;
-    } else {
-      x = 100 - bx;
-      y = 100 - by;
-    }
-
-    // Keep clear from center editorial box
-    if (x > 28 && x < 72 && y > 30 && y < 70) {
-      if (y <= 50) y = Math.max(12, y - 24);
-      else y = Math.min(88, y + 24);
-    }
-    return { x: Math.max(8, Math.min(92, x)), y: Math.max(10, Math.min(90, y)) };
-  });
+  // Guaranteed non-overlapping orbital coordinates for all 14 tech tiles (min distance > 133px)
+  const fixedPositions = [
+    // Top Row (4 tiles)
+    { x: 12, y: 14 },
+    { x: 37, y: 14 },
+    { x: 63, y: 14 },
+    { x: 88, y: 14 },
+    // Bottom Row (4 tiles)
+    { x: 12, y: 86 },
+    { x: 37, y: 86 },
+    { x: 63, y: 86 },
+    { x: 88, y: 86 },
+    // Left Wing (3 tiles)
+    { x: 10, y: 38 },
+    { x: 22, y: 52 },
+    { x: 10, y: 66 },
+    // Right Wing (3 tiles)
+    { x: 90, y: 38 },
+    { x: 78, y: 52 },
+    { x: 90, y: 66 }
+  ];
+  const positions = TechItems.map((item, i) => fixedPositions[i] || { x: 50, y: 50 });
 
   // Floating drift physics animation loop
   useEffect(() => {
@@ -1774,9 +2026,10 @@ function ToolsSection() {
     let last = performance.now();
     let running = true;
 
-    const floatAmount = 14;
-    const sway = 4;
-    const floatSpeed = 0.9;
+    // Calibrated drift amplitude: non-overlapping and smooth organic sway
+    const floatAmount = 7;
+    const sway = 2.5;
+    const floatSpeed = 0.85;
 
     const tick = (now) => {
       if (!running) return;
