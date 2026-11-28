@@ -5,17 +5,17 @@
 }
 
 :root {
-  --ink-black: #232220;
-  --ink-charcoal: #2e2d2a;
-  --washi-warm: #e4ddd0;
-  --washi-parchment: #cbbda5;
-  --vermilion: #b57860;
-  --mist-grey: #a39d93;
+  --washi-bg: #F3EFE4;
+  --washi-card: #EAE3D2;
+  --ink-primary: #1E1D1B;
+  --ink-secondary: #5C5850;
+  --vermilion: #A52A2A;
+  --mist-grey: #8C867B;
 }
 
 html, body {
-  background: var(--ink-black);
-  color: var(--washi-warm);
+  background: var(--washi-bg);
+  color: var(--ink-primary);
   font-family: 'Plus Jakarta Sans', sans-serif;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
@@ -27,25 +27,25 @@ html, body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #232220;
+  background: #F3EFE4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3b3935;
+  background: #C9BFA9;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b57860;
+  background: #A52A2A;
 }
 
-/* Layered Washi Rice-Paper Fiber Grain & Mist Texture */
+/* Layered Warm Washi Rice-Paper Fiber Grain & Ink Mist */
 .subtle-grid {
   position: fixed;
   inset: 0;
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(228, 221, 208, 0.03) 0%, transparent 55%),
-    radial-gradient(circle at 80% 75%, rgba(181, 120, 96, 0.03) 0%, transparent 50%),
-    repeating-linear-gradient(0deg, rgba(228, 221, 208, 0.012) 0px, transparent 1px, transparent 4px),
-    repeating-linear-gradient(90deg, rgba(203, 189, 165, 0.01) 0px, transparent 1px, transparent 5px);
+    radial-gradient(circle at 18% 15%, rgba(30, 29, 27, 0.035) 0%, transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(165, 42, 42, 0.03) 0%, transparent 45%),
+    repeating-linear-gradient(0deg, rgba(30, 29, 27, 0.018) 0px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(92, 88, 80, 0.014) 0px, transparent 1px, transparent 5px);
   pointer-events: none;
   z-index: 1;
 }
@@ -79,25 +79,29 @@ html, body {
   overflow: hidden;
 }
 
-/* Organic Sumi-e Card & Paper Surfaces (Soft Matte Low-Contrast) */
+/* Organic Sumi-e Card & Washi Parchment Surfaces */
 .sumie-card {
-  background: linear-gradient(155deg, rgba(46, 45, 42, 0.92) 0%, rgba(38, 37, 34, 0.96) 100%);
-  border: 1px solid rgba(226, 217, 200, 0.10);
+  background: linear-gradient(155deg, rgba(247, 244, 236, 0.94) 0%, rgba(234, 227, 210, 0.96) 100%);
+  border: 1px solid rgba(30, 29, 27, 0.14);
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(228, 221, 208, 0.05);
+    0 12px 30px rgba(30, 29, 27, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
   position: relative;
   transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
 }
 
 .sumie-card:hover {
-  border-color: rgba(181, 120, 96, 0.38);
+  border-color: rgba(165, 42, 42, 0.45);
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(228, 221, 208, 0.08);
+    0 18px 40px rgba(30, 29, 27, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
-/* Sumi-e Brush Button with Soft Clay-Ink Ripple */
+.sumie-ink-filter {
+  filter: url(#sumie-ink-edge);
+}
+
+/* Sumi-e Brush Button with Ink-Spread Hover */
 .sumie-btn {
   position: relative;
   overflow: hidden;
@@ -108,7 +112,7 @@ html, body {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(181, 120, 96, 0.26) 0%, rgba(56, 54, 50, 0.18) 60%, transparent 100%);
+  background: radial-gradient(circle at center, rgba(30, 29, 27, 0.16) 0%, rgba(165, 42, 42, 0.12) 60%, transparent 100%);
   transform: scale(0);
   opacity: 0;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
@@ -120,17 +124,17 @@ html, body {
   opacity: 1;
 }
 
-/* Muted Clay-Vermilion Hanko Seal Stamp */
+/* Vermilion Hanko Seal Stamp */
 .hanko-seal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(181, 120, 96, 0.65);
-  color: #e4ddd0;
-  background: rgba(164, 96, 75, 0.72);
+  border: 1.5px solid #A52A2A;
+  color: #F3EFE4;
+  background: #A52A2A;
   font-family: 'Shippori Mincho', serif;
   font-weight: 700;
-  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(165, 42, 42, 0.25);
 }
 
 /* Navigation Brush Stroke Underline */
@@ -143,11 +147,12 @@ html, body {
   left: 0;
   right: 0;
   bottom: -4px;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, #b57860 25%, #cbbda5 75%, transparent);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #A52A2A 20%, #1E1D1B 80%, transparent);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: url(#sumie-ink-edge);
 }
 .nav-brush-link:hover::after,
 .nav-brush-link.is-active::after {

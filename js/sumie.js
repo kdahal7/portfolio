@@ -1,13 +1,6 @@
 /* =====================================================================
    JAPANESE SAMURAI SUMI-E INK WASH EXPERIENCE SYSTEM
-   Reusable Components:
-   - GlobalInkBackground
-   - SamuraiAtmosphere
-   - InkTransition (triggerInkTransition)
-   - InkCursorEffects
-   - InkSectionDivider
-   - InkButton
-   - InkReveal (initSumieScrollReveals)
+   Light Warm Washi Paper (#F3EFE4) + Sumi Charcoal Ink (#1E1D1B) + Vermilion (#A52A2A)
    ===================================================================== */
 
 const SUMIE_REDUCED_MOTION =
@@ -16,7 +9,7 @@ const SUMIE_REDUCED_MOTION =
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------------------------------------------------------------
-   1. GlobalInkBackground: Procedural Ink Clouds, Diffusion & Mist Canvas
+   1. GlobalInkBackground: Procedural Black Ink Clouds & Particles on Washi
    --------------------------------------------------------------------- */
 function GlobalInkBackground() {
   const canvasRef = React.useRef(null);
@@ -37,54 +30,53 @@ function GlobalInkBackground() {
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
-    // Organic slowly drifting ink-wash clouds
+    // Organic slowly drifting Sumi-e ink-wash clouds on warm Washi paper
     const clouds = Array.from({ length: 7 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 180 + Math.random() * 240,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: (Math.random() - 0.5) * 0.14,
-      phase: i * 1.3,
-      alpha: 0.045 + Math.random() * 0.045,
-      isVermilion: i === 2
+      r: 200 + Math.random() * 250,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: (Math.random() - 0.5) * 0.12,
+      phase: i * 1.4,
+      alpha: 0.032 + Math.random() * 0.03,
+      isVermilion: i === 3
     }));
 
-    // Floating fine ink flecks & paper-fiber ash particles
-    const flecks = Array.from({ length: 28 }, () => ({
+    // Floating fine black sumi ink flecks
+    const flecks = Array.from({ length: 26 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.9 + Math.random() * 2.1,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: -0.12 - Math.random() * 0.22,
-      alpha: 0.12 + Math.random() * 0.25
+      r: 0.8 + Math.random() * 1.9,
+      vx: (Math.random() - 0.5) * 0.24,
+      vy: -0.1 - Math.random() * 0.18,
+      alpha: 0.12 + Math.random() * 0.22
     }));
 
     const drawFrame = (time) => {
       ctx.clearRect(0, 0, width, height);
-      const t = time * 0.0004;
+      const t = time * 0.00038;
 
-      // Render soft watercolor ink clouds
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
         if (!SUMIE_REDUCED_MOTION) {
-          c.x += c.vx + Math.sin(t + c.phase) * 0.12;
-          c.y += c.vy + Math.cos(t * 0.8 + c.phase) * 0.1;
+          c.x += c.vx + Math.sin(t + c.phase) * 0.1;
+          c.y += c.vy + Math.cos(t * 0.8 + c.phase) * 0.08;
           if (c.x < -c.r) c.x = width + c.r;
           if (c.x > width + c.r) c.x = -c.r;
           if (c.y < -c.r) c.y = height + c.r;
           if (c.y > height + c.r) c.y = -c.r;
         }
 
-        const radius = c.r + Math.sin(t * 1.4 + c.phase) * 18;
-        const grad = ctx.createRadialGradient(c.x, c.y, radius * 0.08, c.x, c.y, radius);
+        const radius = c.r + Math.sin(t * 1.3 + c.phase) * 16;
+        const grad = ctx.createRadialGradient(c.x, c.y, radius * 0.06, c.x, c.y, radius);
         if (c.isVermilion) {
-          grad.addColorStop(0, `rgba(181, 120, 96, ${c.alpha * 0.7})`);
-          grad.addColorStop(0.6, `rgba(181, 120, 96, ${c.alpha * 0.2})`);
-          grad.addColorStop(1, 'rgba(21, 21, 21, 0)');
+          grad.addColorStop(0, `rgba(165, 42, 42, ${c.alpha * 0.55})`);
+          grad.addColorStop(0.6, `rgba(165, 42, 42, ${c.alpha * 0.15})`);
+          grad.addColorStop(1, 'rgba(243, 239, 228, 0)');
         } else {
-          grad.addColorStop(0, `rgba(41, 41, 41, ${c.alpha * 1.6})`);
-          grad.addColorStop(0.5, `rgba(216, 201, 169, ${c.alpha * 0.28})`);
-          grad.addColorStop(1, 'rgba(21, 21, 21, 0)');
+          grad.addColorStop(0, `rgba(30, 29, 27, ${c.alpha * 1.4})`);
+          grad.addColorStop(0.55, `rgba(92, 88, 80, ${c.alpha * 0.45})`);
+          grad.addColorStop(1, 'rgba(243, 239, 228, 0)');
         }
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -92,7 +84,6 @@ function GlobalInkBackground() {
         ctx.fill();
       }
 
-      // Render drifting ink flecks
       for (let i = 0; i < flecks.length; i++) {
         const f = flecks[i];
         if (!SUMIE_REDUCED_MOTION) {
@@ -102,7 +93,7 @@ function GlobalInkBackground() {
           if (f.x < -10) f.x = width + 10;
           if (f.x > width + 10) f.x = -10;
         }
-        ctx.fillStyle = `rgba(233, 223, 201, ${f.alpha})`;
+        ctx.fillStyle = `rgba(30, 29, 27, ${f.alpha})`;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
@@ -135,11 +126,11 @@ function GlobalInkBackground() {
 }
 
 /* ---------------------------------------------------------------------
-   2. SamuraiAtmosphere: Distant Misty Mountains & Bamboo Silhouettes
+   2. SamuraiAtmosphere: Sumi-e Painting & Misty Mountain Parallax on Washi
    --------------------------------------------------------------------- */
 function SamuraiAtmosphere() {
+  const inkArtRef = React.useRef(null);
   const mountainRef = React.useRef(null);
-  const bambooLeftRef = React.useRef(null);
 
   React.useEffect(() => {
     if (SUMIE_REDUCED_MOTION) return;
@@ -149,11 +140,11 @@ function SamuraiAtmosphere() {
       ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY || 0;
-        if (mountainRef.current) {
-          mountainRef.current.style.transform = `translate3d(0, ${Math.min(60, y * 0.035)}px, 0)`;
+        if (inkArtRef.current) {
+          inkArtRef.current.style.transform = `translate3d(0, ${Math.min(55, y * 0.03)}px, 0)`;
         }
-        if (bambooLeftRef.current) {
-          bambooLeftRef.current.style.transform = `translate3d(0, ${Math.min(45, y * 0.025)}px, 0)`;
+        if (mountainRef.current) {
+          mountainRef.current.style.transform = `translate3d(0, ${Math.min(45, y * 0.025)}px, 0)`;
         }
         ticking = false;
       });
@@ -165,54 +156,42 @@ function SamuraiAtmosphere() {
   return React.createElement(
     'div',
     { className: 'samurai-atmosphere-layer', 'aria-hidden': 'true' },
-    // Subtle Misty Sumi-e Mountain Range Silhouette along bottom horizon
+    // Subtle Sumi-e Ink Bleed Texture on top-left corner blended into Washi paper
+    React.createElement('img', {
+      src: 'assets/sumie/paper_ink_mist.jpg',
+      alt: '',
+      className: 'absolute top-0 left-0 w-full h-full object-cover opacity-[0.16] mix-blend-multiply pointer-events-none select-none'
+    }),
+    // Authentic Sumi-e Cliff Samurai Ink Painting softly blended on the right horizon
+    React.createElement('img', {
+      ref: inkArtRef,
+      src: 'assets/sumie/samurai_cliff_ink.jpg',
+      alt: '',
+      className: 'hidden md:block absolute top-16 right-0 w-[44vw] max-w-[620px] h-auto object-contain opacity-[0.14] mix-blend-multiply pointer-events-none select-none will-change-transform'
+    }),
+    // Misty Mountain Horizon Silhouette along bottom
     React.createElement(
       'svg',
       {
         ref: mountainRef,
         viewBox: '0 0 1440 320',
         preserveAspectRatio: 'none',
-        className: 'absolute bottom-0 left-0 w-full h-48 sm:h-72 opacity-[0.16] pointer-events-none will-change-transform'
+        className: 'absolute bottom-0 left-0 w-full h-44 sm:h-64 opacity-[0.09] pointer-events-none will-change-transform'
       },
       React.createElement('path', {
         d: 'M0,320 L0,210 Q180,120 340,195 T680,155 T1040,190 T1440,130 L1440,320 Z',
-        fill: '#32302c'
+        fill: '#5C5850'
       }),
       React.createElement('path', {
         d: 'M0,320 L0,255 Q240,185 490,245 T960,215 T1440,235 L1440,320 Z',
-        fill: '#232220'
-      })
-    ),
-    // Subtle Bamboo Silhouette Stalks on far left edge
-    React.createElement(
-      'svg',
-      {
-        ref: bambooLeftRef,
-        viewBox: '0 0 180 480',
-        className: 'hidden lg:block absolute bottom-12 left-0 w-36 h-96 opacity-[0.12] pointer-events-none will-change-transform'
-      },
-      React.createElement('path', {
-        d: 'M24,480 L30,360 M31,354 L36,240 M37,234 L42,110 M43,104 L46,15',
-        stroke: '#cbbda5',
-        strokeWidth: '4',
-        strokeLinecap: 'round'
-      }),
-      React.createElement('path', {
-        d: 'M62,480 L58,340 M57,334 L53,210 M52,204 L48,80',
-        stroke: '#A6A29A',
-        strokeWidth: '2.5',
-        strokeLinecap: 'round'
-      }),
-      React.createElement('path', {
-        d: 'M36,240 Q70,220 96,232 Q68,244 36,240 Z M42,110 Q78,86 108,96 Q74,112 42,110 Z M53,210 Q18,190 -4,202 Q24,214 53,210 Z',
-        fill: '#cbbda5'
+        fill: '#1E1D1B'
       })
     )
   );
 }
 
 /* ---------------------------------------------------------------------
-   3. InkTransition: Organic Ink-Drop Spread & Dissolve Page Transition
+   3. InkTransition: Organic Ink-Drop Spread & Paper-Fiber Dissolve
    --------------------------------------------------------------------- */
 let activeInkTransition = false;
 
@@ -246,20 +225,19 @@ function triggerInkTransition(targetSelector, originX, originY) {
   const cy = typeof originY === 'number' ? originY : h / 2;
   const maxRadius = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 1.25;
 
-  // Pre-compute organic irregular ink lobes around 360 degrees
-  const lobes = 28;
-  const offsets = Array.from({ length: lobes }, () => 0.78 + Math.random() * 0.44);
+  const lobes = 30;
+  const offsets = Array.from({ length: lobes }, () => 0.76 + Math.random() * 0.46);
 
   let scrolled = false;
   const startTime = performance.now();
-  const spreadDuration = 420; // ms
-  const holdDuration = 120;   // ms
-  const dissolveDuration = 460; // ms
+  const spreadDuration = 400;
+  const holdDuration = 110;
+  const dissolveDuration = 440;
 
   const drawOrganicBlot = (radius, alpha) => {
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#232220';
+    ctx.fillStyle = '#1E1D1B';
     ctx.beginPath();
     for (let i = 0; i <= lobes; i++) {
       const idx = i % lobes;
@@ -285,9 +263,9 @@ function triggerInkTransition(targetSelector, originX, originY) {
     ctx.closePath();
     ctx.fill();
 
-    // Subtle warm ink bleed edge
-    ctx.strokeStyle = 'rgba(181, 120, 96, 0.25)';
-    ctx.lineWidth = 6;
+    // Subtle charcoal watercolor bleed ring
+    ctx.strokeStyle = 'rgba(92, 88, 80, 0.35)';
+    ctx.lineWidth = 10;
     ctx.stroke();
     ctx.restore();
   };
@@ -299,14 +277,14 @@ function triggerInkTransition(targetSelector, originX, originY) {
     if (elapsed < spreadDuration) {
       const p = elapsed / spreadDuration;
       const eased = 1 - Math.pow(1 - p, 3);
-      drawOrganicBlot(eased * maxRadius, 0.96);
+      drawOrganicBlot(eased * maxRadius, 0.94);
       requestAnimationFrame(step);
     } else if (elapsed < spreadDuration + holdDuration) {
       if (!scrolled) {
         scrolled = true;
         targetEl.scrollIntoView({ behavior: 'auto' });
       }
-      drawOrganicBlot(maxRadius, 0.96);
+      drawOrganicBlot(maxRadius, 0.94);
       requestAnimationFrame(step);
     } else if (elapsed < spreadDuration + holdDuration + dissolveDuration) {
       if (!scrolled) {
@@ -314,7 +292,7 @@ function triggerInkTransition(targetSelector, originX, originY) {
         targetEl.scrollIntoView({ behavior: 'auto' });
       }
       const p = (elapsed - spreadDuration - holdDuration) / dissolveDuration;
-      const alpha = Math.max(0, 0.96 * (1 - p));
+      const alpha = Math.max(0, 0.94 * (1 - p));
       drawOrganicBlot(maxRadius * (1 + p * 0.08), alpha);
       requestAnimationFrame(step);
     } else {
@@ -327,7 +305,7 @@ function triggerInkTransition(targetSelector, originX, originY) {
 }
 
 /* ---------------------------------------------------------------------
-   4. InkCursorEffects: Organic Ink Splash Droplets on Click
+   4. InkCursorEffects: Organic Sumi Ink Splash Droplets on Click
    --------------------------------------------------------------------- */
 function initInkCursorEffects() {
   if (SUMIE_REDUCED_MOTION) return;
@@ -340,17 +318,17 @@ function initInkCursorEffects() {
     for (let i = 0; i < count; i++) {
       const drop = document.createElement('span');
       drop.className = 'ink-splash-drop';
-      const size = 5 + Math.random() * 9;
+      const size = 4 + Math.random() * 8;
       const isVermilion = i === 0;
       drop.style.left = `${e.clientX}px`;
       drop.style.top = `${e.clientY}px`;
       drop.style.width = `${size}px`;
       drop.style.height = `${size}px`;
-      drop.style.background = isVermilion ? 'rgba(181, 120, 96, 0.85)' : 'rgba(233, 223, 201, 0.65)';
+      drop.style.background = isVermilion ? 'rgba(165, 42, 42, 0.8)' : 'rgba(30, 29, 27, 0.65)';
       document.body.appendChild(drop);
 
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
-      const dist = 16 + Math.random() * 28;
+      const dist = 14 + Math.random() * 26;
       if (typeof gsap !== 'undefined') {
         gsap.to(drop, {
           x: Math.cos(angle) * dist,
@@ -369,30 +347,30 @@ function initInkCursorEffects() {
 }
 
 /* ---------------------------------------------------------------------
-   5. InkSectionDivider: Calligraphic Sumi-e Brush Stroke + Hanko Seal
+   5. InkSectionDivider: SVG-Filtered Calligraphic Brush Stroke + Hanko Seal
    --------------------------------------------------------------------- */
 function InkSectionDivider({ kanji }) {
   return React.createElement(
     'div',
-    { className: 'max-w-5xl mx-auto px-6 py-4 flex items-center justify-center gap-4 select-none opacity-85' },
+    { className: 'max-w-5xl mx-auto px-6 py-4 flex items-center justify-center gap-4 select-none opacity-90' },
     React.createElement(
       'svg',
-      { viewBox: '0 0 360 18', className: 'flex-1 h-4 max-w-xs overflow-visible', 'aria-hidden': 'true' },
+      { viewBox: '0 0 360 18', className: 'flex-1 h-4 max-w-xs overflow-visible sumie-ink-filter', 'aria-hidden': 'true' },
       React.createElement('path', {
         d: 'M4,9 Q90,3 180,9 T356,8',
         fill: 'none',
-        stroke: '#cbbda5',
-        strokeWidth: '2.2',
+        stroke: '#1E1D1B',
+        strokeWidth: '2.4',
         strokeLinecap: 'round',
-        opacity: '0.35'
+        opacity: '0.42'
       }),
       React.createElement('path', {
         d: 'M24,11 Q130,14 260,8 T348,10',
         fill: 'none',
-        stroke: '#b57860',
+        stroke: '#A52A2A',
         strokeWidth: '1.1',
         strokeLinecap: 'round',
-        opacity: '0.55'
+        opacity: '0.45'
       })
     ),
     React.createElement(
@@ -405,22 +383,22 @@ function InkSectionDivider({ kanji }) {
     ),
     React.createElement(
       'svg',
-      { viewBox: '0 0 360 18', className: 'flex-1 h-4 max-w-xs overflow-visible', 'aria-hidden': 'true' },
+      { viewBox: '0 0 360 18', className: 'flex-1 h-4 max-w-xs overflow-visible sumie-ink-filter', 'aria-hidden': 'true' },
       React.createElement('path', {
         d: 'M4,8 Q90,14 180,9 T356,9',
         fill: 'none',
-        stroke: '#cbbda5',
-        strokeWidth: '2.2',
+        stroke: '#1E1D1B',
+        strokeWidth: '2.4',
         strokeLinecap: 'round',
-        opacity: '0.35'
+        opacity: '0.42'
       }),
       React.createElement('path', {
         d: 'M12,10 Q110,6 240,11 T336,8',
         fill: 'none',
-        stroke: '#b57860',
+        stroke: '#A52A2A',
         strokeWidth: '1.1',
         strokeLinecap: 'round',
-        opacity: '0.55'
+        opacity: '0.45'
       })
     )
   );
@@ -446,7 +424,6 @@ function initSumieScrollReveals() {
   }
   gsap.registerPlugin(ScrollTrigger);
 
-  // Brush-stroke wipe reveal for section headings
   const headings = document.querySelectorAll('main section h2');
   headings.forEach((h2) => {
     gsap.fromTo(
@@ -466,13 +443,12 @@ function initSumieScrollReveals() {
     );
   });
 
-  // Gentle ink diffusion reveal for major sections
   const sections = document.querySelectorAll('main section');
   sections.forEach((sec, idx) => {
-    if (idx === 0) return; // Hero visible immediately
+    if (idx === 0) return;
     gsap.fromTo(
       sec,
-      { y: 26, opacity: 0.15 },
+      { y: 24, opacity: 0.15 },
       {
         y: 0,
         opacity: 1,
