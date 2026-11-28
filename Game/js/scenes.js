@@ -7,6 +7,13 @@ class TitleScene extends Phaser.Scene {
     super('title');
   }
 
+  preload() {
+    this.load.image('bg-red-sun', 'assets/bg/sumie_red_sun.jpg');
+    this.load.image('bg-pine-peaks', 'assets/bg/sumie_pine_peaks.jpg');
+    this.load.image('bg-bamboo', 'assets/bg/bamboo_forest.jpg');
+    this.load.image('bg-canopy', 'assets/bg/bamboo_canopy.png');
+  }
+
   create() {
     buildSumieTextures(this);
     const w = GAME_CONFIG.WIDTH;
@@ -14,16 +21,13 @@ class TitleScene extends Phaser.Scene {
 
     this.cameras.main.setBackgroundColor('#F3EFE4');
 
-    // Distant Sumi-e mountain & Torii silhouette
-    const g = this.add.graphics();
-    g.fillStyle(0xDED5C1, 1);
-    g.fillTriangle(0, h, 260, 290, 560, h);
-    g.fillTriangle(380, h, 720, 240, 1080, h);
-    g.fillStyle(0xCFC3AA, 0.7);
-    g.fillRect(0, h - 75, w, 75);
+    // Sumi-e Red Sun & Mountain Painting Backdrop
+    this.add.image(w / 2, h / 2, 'bg-red-sun')
+      .setDisplaySize(w, h)
+      .setAlpha(0.75);
 
-    this.add.image(w * 0.76, h - 175, 'torii-gate').setAlpha(0.82);
-    this.add.image(w * 0.22, h - 108, 'samurai-player').setScale(1.85);
+    this.add.image(w * 0.78, h - 175, 'torii-gate').setAlpha(0.85);
+    this.add.image(w * 0.20, h - 108, 'samurai-player').setScale(1.85);
 
     // Title Typography
     this.add.text(w * 0.5, 110, '影 の 道', {
@@ -138,23 +142,23 @@ class PlayScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.HEIGHT);
     this.cameras.main.setBackgroundColor('#F3EFE4');
 
-    // Parallax Washi Mountains & Torii Landmarks
-    const bg = this.add.graphics().setScrollFactor(0.25);
-    bg.fillStyle(0xE2D9C5, 1);
-    bg.fillTriangle(-80, 630, 260, 260, 620, 630);
-    bg.fillTriangle(420, 630, 780, 210, 1180, 630);
-    bg.fillTriangle(980, 630, 1340, 270, 1680, 630);
+    // Parallax Sumi-e Pine Peaks (far) + Bamboo Forest (mid) + Torii Gates
+    this.add.image(GAME_CONFIG.WIDTH / 2, GAME_CONFIG.HEIGHT / 2, 'bg-pine-peaks')
+      .setScrollFactor(0.12)
+      .setDisplaySize(GAME_CONFIG.WIDTH + 180, GAME_CONFIG.HEIGHT)
+      .setAlpha(0.32);
 
-    // Decorative Bamboo & Torii Gates in world space
-    const deco = this.add.graphics();
-    for (let bx = 120; bx < GAME_CONFIG.WORLD_WIDTH; bx += 290) {
-      deco.lineStyle(5, 0x1E1D1B, 0.12);
-      deco.lineBetween(bx, 120, bx + 6, GAME_CONFIG.FLOOR_Y);
-      deco.lineStyle(3, 0x1E1D1B, 0.08);
-      deco.lineBetween(bx + 24, 170, bx + 20, GAME_CONFIG.FLOOR_Y);
-    }
-    this.add.image(440, GAME_CONFIG.FLOOR_Y - 120, 'torii-gate').setAlpha(0.75);
-    this.add.image(1540, GAME_CONFIG.FLOOR_Y - 120, 'torii-gate').setAlpha(0.85);
+    this.add.image(700, GAME_CONFIG.HEIGHT / 2, 'bg-bamboo')
+      .setScrollFactor(0.35)
+      .setDisplaySize(1400, GAME_CONFIG.HEIGHT)
+      .setAlpha(0.24);
+    this.add.image(1950, GAME_CONFIG.HEIGHT / 2, 'bg-canopy')
+      .setScrollFactor(0.35)
+      .setDisplaySize(1300, GAME_CONFIG.HEIGHT)
+      .setAlpha(0.24);
+
+    this.add.image(440, GAME_CONFIG.FLOOR_Y - 120, 'torii-gate').setAlpha(0.82);
+    this.add.image(1540, GAME_CONFIG.FLOOR_Y - 120, 'torii-gate').setAlpha(0.88);
 
     // Platforms Static Group
     this.platforms = this.physics.add.staticGroup();
