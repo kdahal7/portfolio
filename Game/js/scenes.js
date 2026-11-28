@@ -688,7 +688,13 @@ class PlayScene extends Phaser.Scene {
       this.kunai = Math.min(PLAYER_TUNING.MAX_KUNAI, this.kunai + 1);
       this.popText(enemy.x, enemy.y - 24, `+${enemy.spec.score}`, '#A52A2A');
 
+      this.checkWaveClear();
+
       enemy.once('animationcomplete', () => {
+        if (enemy.active) enemy.destroy();
+        this.checkWaveClear();
+      });
+      this.time.delayedCall(900, () => {
         if (enemy.active) enemy.destroy();
         this.checkWaveClear();
       });
@@ -900,13 +906,16 @@ class PlayScene extends Phaser.Scene {
 
     // Reflected projectiles hit enemies
     this.projectiles.getChildren().forEach((p) => {
-      if (!p.active || !p.reflected) return;
-      this.enemies.getChildren().forEach((e) => {
-        if (e.active && e.state !== 'dead' && Phaser.Geom.Intersects.RectangleToRectangle(p.getBounds(), e.getBounds())) {
+      if (!p.active || !p.reflected || !p.body) return;
+      const pBounds = p.getBounds();
+      const hitDir = p.body.velocity.x >= 0 ? 1 : -1;
+      for (const e of this.enemies.getChildren()) {
+        if (e.active && e.state !== 'dead' && Phaser.Geom.Intersects.RectangleToRectangle(pBounds, e.getBounds())) {
           p.destroy();
-          this.damageEnemy(e, 2, p.body.velocity.x >= 0 ? 1 : -1);
+          this.damageEnemy(e, 2, hitDir);
+          break;
         }
-      });
+      }
     });
 
     // Enemy AI State Machine
@@ -1076,17 +1085,18 @@ class HudScene extends Phaser.Scene {
       this.skillFrames[s.key] = frame;
     });
 
-    this.game.events.on('skill-flash', (skillKey) => {
+    this._onSkillFlash = (skillKey) => {
       const f = this.skillFrames[skillKey];
-      if (!f) return;
+      if (!f || !f.active) return;
       f.setStrokeStyle(2.5, 0xA52A2A, 1).setScale(1.14);
       this.tweens.add({
         targets: f,
         scale: 1,
         duration: 240,
-        onComplete: () => f.setStrokeStyle(1.5, 0xD8C9A9, 0.75)
+        onComplete: () => { if (f.active) f.setStrokeStyle(1.5, 0xD8C9A9, 0.75); }
       });
-    });
+    };
+    this.game.events.on('skill-flash', this._onSkillFlash);
 
     // Boss HP Bar
     this.bossLabel = this.add.text(w / 2, h - 56, '', {
@@ -1147,6 +1157,7 @@ class HudScene extends Phaser.Scene {
     this.events.once('shutdown', () => {
       this.game.events.off('hud-update', this._onHudUpdate);
       this.game.events.off('wave-banner', this._onWaveBanner);
+      this.game.events.off('skill-flash', this._onSkillFlash);
     });
   }
 }
