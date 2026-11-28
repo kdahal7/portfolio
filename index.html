@@ -113,6 +113,47 @@ html, body {
   opacity: 0.65;
 }
 
+/* Retro CRT Monitor & Ghost OS Styles */
+.crt-bezel {
+  background: linear-gradient(145deg, #1f2330, #11131a);
+  border: 12px solid #181b24;
+  box-shadow: 
+    0 30px 70px rgba(0, 0, 0, 0.95),
+    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.85);
+}
+
+.crt-screen-inner {
+  background: #0a0907;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.95);
+}
+
+.crt-screen-inner::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.32) 50%), linear-gradient(90deg, rgba(255, 87, 34, 0.03), rgba(0, 0, 0, 0.01), rgba(255, 179, 0, 0.03));
+  z-index: 25;
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+}
+
+.amber-glow {
+  color: #ffb300;
+  text-shadow: 0 0 7px rgba(255, 179, 0, 0.65), 0 0 14px rgba(255, 87, 34, 0.35);
+}
+
+.amber-border {
+  border-color: rgba(255, 179, 0, 0.35);
+}
+
+.amber-box-glow {
+  box-shadow: 0 0 16px rgba(255, 179, 0, 0.15), inset 0 0 10px rgba(255, 87, 34, 0.08);
+}
+
 /* Samurai Duel Animation Styles */
 @keyframes samurai-idle-jin {
   0%, 100% { transform: translateY(0px) rotate(0deg); }
@@ -407,9 +448,9 @@ function Navbar() {
     ),
 
     React.createElement("nav", { className: "flex items-center gap-4 sm:gap-5 text-xs font-medium text-gray-400" },
+      React.createElement("a", { href: "#terminal", className: "hover:text-white transition-colors" }, "Ghost OS"),
       React.createElement("a", { href: "#duel-section", className: "hover:text-[#ff5722] transition-colors font-semibold text-white" }, "⚔️ Duel"),
       React.createElement("a", { href: "#projects", className: "hover:text-white transition-colors" }, "Projects"),
-      React.createElement("a", { href: "#terminal", className: "hover:text-white transition-colors" }, "Terminal"),
       React.createElement("a", { href: "#opensource", className: "hover:text-white transition-colors hidden sm:inline" }, "Open Source"),
       React.createElement("a", { href: "#leetcode", className: "hover:text-white transition-colors" }, "LeetCode"),
       React.createElement("button", {
@@ -556,8 +597,8 @@ function HeroSection() {
               href: "#terminal",
               className: "bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-mono text-xs px-6 py-3.5 rounded-xl transition-all flex items-center gap-2"
             },
-              React.createElement("span", null, ">_"),
-              React.createElement("span", null, "LAUNCH TERMINAL")
+              React.createElement("span", null, "⚔️"),
+              React.createElement("span", null, "LAUNCH GHOST_OS")
             )
           )
         )
@@ -566,41 +607,78 @@ function HeroSection() {
   );
 }
 
-// Interactive Terminal (Clean Ghostty Style)
-function TerminalSection() {
+// Ghost of Tsushima Retro Workstation (SAKAI_OS v2.4 // 冥人)
+function GhostOSWorkstation() {
+  const [activeWindow, setActiveWindow] = useState('console'); // default opens console
+  const [currentTime, setCurrentTime] = useState('');
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  // Terminal state inside the OS
   const [history, setHistory] = useState([
-    { type: 'sys', text: "Kaushal Dahal's interactive environment. Type 'help' to inspect commands." },
-    { type: 'telemetry', text: "LeetCode verified telemetry: @GV2023006226 (416 Solved: 179 Easy, 187 Medium, 50 Hard)" }
+    { type: 'sys', text: "SAKAI_OS v2.4 (Ghost of Tsushima Workstation) initialized." },
+    { type: 'telemetry', text: "Telemetry active: @GV2023006226 | 416 LeetCode Solved | 15.8k★ Repos" },
+    { type: 'sys', text: "Type 'help' or click any desktop icon to inspect files." }
   ]);
   const [cmdInput, setCmdInput] = useState('');
   const logContainerRef = useRef(null);
 
+  // Clock timer
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const playClickAudio = () => {
+    if (soundEnabled) playBladeSlashSound();
+  };
+
+  const openApp = (appId) => {
+    playClickAudio();
+    if (appId === 'duel') {
+      triggerVisualSlash();
+      const el = document.getElementById('duel-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    setActiveWindow(appId);
+  };
+
+  const closeWindow = () => {
+    playClickAudio();
+    setActiveWindow(null);
+  };
+
   const commandResponses = {
     help: [
-      "Available commands:",
+      "SAKAI_OS Available Commands:",
       "  • about     - University, CGPA, and engineering background",
       "  • skills    - Technical languages, tools, and platforms",
       "  • projects  - FloatChat, Insurance Q&A, Banking Analytics",
-      "  • leetcode  - Verified stats for @GV2023006226",
+      "  • leetcode  - Verified telemetry for @GV2023006226",
       "  • strike    - Katana blade slash FX + sound chime",
+      "  • duel      - Scroll to Jin Sakai vs Atsu standoff",
       "  • contact   - Direct email and professional socials",
-      "  • clear     - Clear the terminal buffer"
+      "  • clear     - Clear terminal buffer"
     ],
     about: [
       "Kaushal Dahal // Software & Systems Engineer",
-      "• Education: B.Tech in Computer Science Engineering, GITAM University (2023 - Present)",
-      "• Academic Metric: CGPA 8.21",
-      "• Location: Visakhapatnam, India",
-      "• Internship: Web Developer Intern at Kshatriya Maunas Parivar (maunas.in, May-July 2026)"
+      "• Education: B.Tech in CSE at GITAM University (2023 - Present)",
+      "• Metric: CGPA 8.21 | Location: Visakhapatnam, India",
+      "• Experience: AI-Assisted Web Developer Intern at Kshatriya Maunas Parivar (maunas.in)"
     ],
     skills: [
-      "• Languages   : Rust, TypeScript, C++, Python, Java, JavaScript, SQL",
-      "• Frameworks   : React, Next.js, FastAPI, Streamlit, Tailwind CSS, Three.js",
-      "• Architecture : FAISS Vector Search, SQLite, Git, Docker, Linux, Netlify, Render"
+      "• Primary Languages : Rust, TypeScript, C++, Python, Java, JavaScript, SQL",
+      "• Frameworks & Web  : React, Next.js, FastAPI, Streamlit, Tailwind CSS, Three.js",
+      "• Tools & Systems   : SQLite, FAISS Vector Search, Docker, Git, Linux, Netlify"
     ],
     projects: [
       "1. FloatChat: Deep-Sea Oceanographic Data Platform (Hybrid RAG + FAISS + Leaflet.js)",
-      "2. Bajaj HackRx Q&A Engine: Document Retrieval under 5-second timeouts (FastAPI + Groq)",
+      "2. Bajaj HackRx Q&A Engine: Document Retrieval under 5s timeouts (FastAPI + Groq)",
       "3. Banking Customer & Transaction Analytics: SQLite + Streamlit + Plotly",
       "4. Custom Kanban Engine: Java Singly Linked List with Hash Map O(1) indexing"
     ],
@@ -613,7 +691,7 @@ function TerminalSection() {
       "• Active State : 1 Attempting"
     ],
     strike: [
-      "⚔️ SLASH! Katana blade unsheathed. Precision telemetry online."
+      "⚔️ SLASH! Sakai Katana unsheathed. Precision telemetry online."
     ],
     duel: [
       "⚔️ STANDOFF: Jin Sakai (Ghost of Tsushima) faces Atsu (Ghost of Yōtei) in a clash of precision."
@@ -636,8 +714,14 @@ function TerminalSection() {
       return;
     }
 
-    if (clean === 'strike' || clean === 'duel') {
+    if (clean === 'strike') {
       triggerVisualSlash();
+    }
+
+    if (clean === 'duel') {
+      triggerVisualSlash();
+      const el = document.getElementById('duel-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
     const lines = commandResponses[clean] || [
@@ -656,70 +740,329 @@ function TerminalSection() {
     if (logContainerRef.current) {
       logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
     }
-  }, [history]);
+  }, [history, activeWindow]);
 
-  return React.createElement("section", { id: "terminal", className: "py-16 px-6 max-w-4xl mx-auto z-20 relative" },
+  const desktopIcons = [
+    { id: 'projects', label: 'Projects.exe', icon: '📁', tag: 'Featured' },
+    { id: 'scrolls', label: 'Scrolls.doc', icon: '📜', tag: '15.8k★ PRs' },
+    { id: 'leetcode', label: 'Telemetry.log', icon: '⚡', tag: '416 Solved' },
+    { id: 'console', label: 'Console.sh', icon: '💻', tag: 'CLI Bash' },
+    { id: 'duel', label: 'Duel.bat', icon: '⚔️', tag: 'Standoff' },
+    { id: 'about', label: 'Identity.sys', icon: '🥋', tag: 'GITAM 8.21' },
+    { id: 'contact', label: 'Dispatch.msg', icon: '✉️', tag: 'Contact' }
+  ];
+
+  return React.createElement("section", { id: "terminal", className: "py-20 px-4 sm:px-6 max-w-5xl mx-auto z-20 relative" },
     React.createElement("div", { className: "text-center mb-8" },
-      React.createElement("span", { className: "font-mono text-xs text-[#ff5722] tracking-widest uppercase block mb-1" }, "CLI CONSOLE"),
-      React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-bold text-white" }, "Interactive Terminal")
+      React.createElement("span", { className: "font-mono text-xs text-[#ff5722] tracking-widest uppercase block mb-1" },
+        "INTERACTIVE RETRO WORKSTATION // 冥人 OS"
+      ),
+      React.createElement("h2", { className: "font-display text-2xl sm:text-4xl font-extrabold text-white uppercase tracking-tight" },
+        "Sakai Desktop OS v2.4"
+      ),
+      React.createElement("p", { className: "text-gray-400 text-xs sm:text-sm font-sans max-w-lg mx-auto mt-2" },
+        "Click any desktop icon on the vintage CRT monitor to inspect files, execute terminal commands, or trigger telemetry."
+      )
     ),
 
+    // CRT Monitor Bezel Enclosure
     React.createElement("div", {
-      className: "bg-[#0d0f17] border border-white/10 rounded-2xl shadow-2xl overflow-hidden font-mono text-xs"
+      className: "crt-bezel rounded-3xl p-4 sm:p-7 relative shadow-[0_30px_90px_rgba(0,0,0,0.95)]"
     },
-      // Title Bar
-      React.createElement("div", { className: "bg-[#141722] px-4 py-3 border-b border-white/10 flex items-center justify-between" },
-        React.createElement("div", { className: "flex items-center gap-2" },
-          React.createElement("span", { className: "w-3 h-3 rounded-full bg-[#ff5f56]" }),
-          React.createElement("span", { className: "w-3 h-3 rounded-full bg-[#ffbd2e]" }),
-          React.createElement("span", { className: "w-3 h-3 rounded-full bg-[#27c93f]" })
-        ),
-        React.createElement("span", { className: "text-gray-400 text-[11px]" }, "kaushal@portfolio: ~")
-      ),
-
-      // Logs
-      React.createElement("div", {
-        ref: logContainerRef,
-        className: "p-5 h-64 overflow-y-auto flex flex-col gap-1.5 text-gray-300 leading-relaxed font-mono"
-      },
-        history.map((item, idx) => {
-          let color = "text-gray-300";
-          if (item.type === 'sys') color = "text-gray-400 font-medium";
-          if (item.type === 'telemetry') color = "text-[#ff8a65]";
-          if (item.type === 'input') color = "text-white font-bold";
-          return React.createElement("div", { key: idx, className: color }, item.text);
-        })
-      ),
-
-      // Quick Chips
-      React.createElement("div", { className: "px-4 py-2 bg-[#10131d] border-t border-white/5 flex flex-wrap gap-2 items-center text-[11px]" },
-        React.createElement("span", { className: "text-gray-500 font-mono" }, "Run:"),
-        ["help", "about", "skills", "projects", "leetcode", "duel", "strike", "contact", "clear"].map((c, i) =>
-          React.createElement("button", {
-            key: i,
-            onClick: () => executeCommand(c),
-            className: "bg-white/5 hover:bg-[#ff5722] hover:text-white text-gray-300 px-2.5 py-1 rounded transition-colors"
-          }, c)
+      // Monitor Top Vent Details
+      React.createElement("div", { className: "flex justify-center gap-2 mb-3 opacity-30" },
+        [1, 2, 3, 4, 5, 6, 7, 8].map(i =>
+          React.createElement("span", { key: i, className: "w-8 h-1 bg-black rounded" })
         )
       ),
 
-      // Input Form
-      React.createElement("form", {
-        onSubmit: (e) => { e.preventDefault(); executeCommand(cmdInput); },
-        className: "p-3 bg-[#0a0c13] border-t border-white/10 flex items-center gap-2"
+      // Inner CRT Phosphor Screen
+      React.createElement("div", {
+        className: "crt-screen-inner rounded-2xl min-h-[500px] sm:min-h-[540px] p-4 sm:p-6 font-mono text-xs flex flex-col justify-between border-2 border-[#1c1813]"
       },
-        React.createElement("span", { className: "text-[#ff5722] font-bold" }, "$"),
-        React.createElement("input", {
-          type: "text",
-          value: cmdInput,
-          onChange: (e) => setCmdInput(e.target.value),
-          placeholder: "Type a command like 'projects' or 'skills'...",
-          className: "flex-1 bg-transparent text-white font-mono text-xs focus:outline-none"
-        }),
-        React.createElement("button", {
-          type: "submit",
-          className: "bg-white/10 hover:bg-[#ff5722] hover:text-white text-gray-300 px-3 py-1 rounded text-xs transition-colors"
-        }, "Enter")
+        // Top Screen Header / Breadcrumb Bar
+        React.createElement("div", { className: "flex justify-between items-center pb-3 border-b border-[#ffb300]/20 text-[11px] text-[#ffb300]/70 z-10" },
+          React.createElement("div", { className: "flex items-center gap-2" },
+            React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#ffb300] animate-pulse" }),
+            React.createElement("span", { className: "font-bold tracking-widest text-[#ffb300]" }, "SAKAI_OS"),
+            React.createElement("span", { className: "hidden sm:inline text-gray-500" }, ":: GHOST OF TSUSHIMA TERMINAL")
+          ),
+          React.createElement("span", { className: "font-mono text-gray-400" },
+            activeWindow ? `Desktop / ${activeWindow.toUpperCase()}` : "Desktop / Home"
+          )
+        ),
+
+        // Main Screen Stage: Desktop or Active Window
+        React.createElement("div", { className: "flex-1 py-4 relative z-10 flex flex-col justify-between" },
+          
+          // IF A WINDOW IS OPEN: Show Retro Window Frame
+          activeWindow ? React.createElement("div", {
+            className: "w-full h-full min-h-[380px] bg-[#0e0c09] border border-[#ffb300]/40 rounded-xl overflow-hidden flex flex-col shadow-2xl amber-box-glow animate-fade-in"
+          },
+            // Retro Window Title Bar
+            React.createElement("div", {
+              className: "bg-[#ffb300] text-black px-4 py-2 font-bold flex justify-between items-center text-xs tracking-wider uppercase select-none"
+            },
+              React.createElement("span", { className: "flex items-center gap-2" },
+                React.createElement("span", null, "⚔️"),
+                React.createElement("span", null, `Desktop / ${activeWindow}`)
+              ),
+              React.createElement("div", { className: "flex items-center gap-2 font-mono font-bold" },
+                React.createElement("button", {
+                  onClick: closeWindow,
+                  className: "hover:bg-black/20 px-1.5 py-0.5 rounded transition-colors",
+                  title: "Minimize"
+                }, "—"),
+                React.createElement("button", {
+                  onClick: closeWindow,
+                  className: "hover:bg-black/20 px-1.5 py-0.5 rounded transition-colors",
+                  title: "Close"
+                }, "✕")
+              )
+            ),
+
+            // Window Content Router
+            React.createElement("div", { className: "flex-1 p-4 overflow-y-auto text-[#ffb300] leading-relaxed font-mono" },
+              
+              // 1. Projects Window
+              activeWindow === 'projects' && React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
+                [
+                  { title: "FloatChat: Deep-Sea Ocean AI", sub: "Ministry of Earth Sciences (INCOIS)", stack: "Hybrid RAG • FastAPI • FAISS", year: "2025" },
+                  { title: "Insurance Q&A Engine", sub: "Bajaj HackRx Qualifier", stack: "FastAPI • Groq API • PyMuPDF", year: "2025" },
+                  { title: "Banking Customer Analytics", sub: "Financial Dashboard", stack: "Python • SQLite • Streamlit", year: "2025" },
+                  { title: "Custom Kanban Engine", sub: "Data Structures & Systems", stack: "Java • Singly Linked List • O(1)", year: "2026" }
+                ].map((item, i) =>
+                  React.createElement("div", {
+                    key: i,
+                    className: "border border-[#ffb300]/30 hover:border-[#ffb300] p-4 rounded-lg bg-black/40 transition-colors group cursor-pointer"
+                  },
+                    React.createElement("div", { className: "flex justify-between items-center mb-1 text-[10px] text-[#ff8a65]" },
+                      React.createElement("span", null, item.sub),
+                      React.createElement("span", null, item.year)
+                    ),
+                    React.createElement("h4", { className: "font-bold text-white text-sm mb-1 group-hover:text-[#ffb300] transition-colors" }, item.title),
+                    React.createElement("p", { className: "text-[11px] text-gray-400 mt-1 font-mono" }, item.stack)
+                  )
+                )
+              ),
+
+              // 2. Open Source PRs Window
+              activeWindow === 'scrolls' && React.createElement("div", { className: "flex flex-col gap-3" },
+                [
+                  { repo: "akitaonrails/ai-memory", stars: "15.8k★", lang: "Rust", desc: "Resolved Pi/OMP hook collision via agent-distinct filenames; implemented OMP profile routing." },
+                  { repo: "HarnessMD/munder-difflin", stars: "9.5k★", lang: "TypeScript", desc: "Patched cross-platform tilde-expansion in core statAbs API for Windows backslashes (~\\)." },
+                  { repo: "domoticz/domoticz", stars: "3.8k★", lang: "C++", desc: "Corrected invalid %q format specifiers in WebServer and fixed telemetry unclosed parenthesis." }
+                ].map((pr, i) =>
+                  React.createElement("div", { key: i, className: "border border-[#ffb300]/30 p-3.5 rounded-lg bg-black/40" },
+                    React.createElement("div", { className: "flex justify-between items-center text-xs font-bold text-white" },
+                      React.createElement("span", null, pr.repo),
+                      React.createElement("span", { className: "text-[#ff8a65]" }, pr.stars, " • ", pr.lang)
+                    ),
+                    React.createElement("p", { className: "text-[11px] text-gray-400 mt-1" }, pr.desc)
+                  )
+                )
+              ),
+
+              // 3. LeetCode Telemetry Window
+              activeWindow === 'leetcode' && React.createElement("div", { className: "p-2 flex flex-col gap-4" },
+                React.createElement("div", { className: "flex justify-between items-center pb-2 border-b border-[#ffb300]/20" },
+                  React.createElement("span", { className: "text-sm font-bold text-white" }, "LEETCODE TELEMETRY: @GV2023006226"),
+                  React.createElement("span", { className: "text-xs text-emerald-400" }, "✓ 416 / 4124 Solved")
+                ),
+                React.createElement("div", { className: "grid grid-cols-3 gap-3 text-center" },
+                  React.createElement("div", { className: "border border-emerald-500/30 p-3 rounded bg-emerald-950/20" },
+                    React.createElement("span", { className: "text-xs text-emerald-400 block font-bold" }, "Easy"),
+                    React.createElement("span", { className: "text-lg text-white font-bold" }, "179"),
+                    React.createElement("span", { className: "text-[10px] text-gray-400 block" }, "/ 978")
+                  ),
+                  React.createElement("div", { className: "border border-amber-500/30 p-3 rounded bg-amber-950/20" },
+                    React.createElement("span", { className: "text-xs text-amber-400 block font-bold" }, "Medium"),
+                    React.createElement("span", { className: "text-lg text-white font-bold" }, "187"),
+                    React.createElement("span", { className: "text-[10px] text-gray-400 block" }, "/ 2152")
+                  ),
+                  React.createElement("div", { className: "border border-rose-500/30 p-3 rounded bg-rose-950/20" },
+                    React.createElement("span", { className: "text-xs text-rose-400 block font-bold" }, "Hard"),
+                    React.createElement("span", { className: "text-lg text-white font-bold" }, "50"),
+                    React.createElement("span", { className: "text-[10px] text-gray-400 block" }, "/ 994")
+                  )
+                ),
+                React.createElement("div", { className: "text-[11px] text-gray-400 font-mono" },
+                  "Active streak state: 1 Problem Attempting • Rank telemetry verified on live API."
+                )
+              ),
+
+              // 4. Interactive Console Terminal Window
+              activeWindow === 'console' && React.createElement("div", { className: "flex flex-col h-full justify-between" },
+                React.createElement("div", {
+                  ref: logContainerRef,
+                  className: "flex-1 overflow-y-auto flex flex-col gap-1 pr-2 max-h-56"
+                },
+                  history.map((item, idx) => {
+                    let color = "text-[#ffb300]";
+                    if (item.type === 'sys') color = "text-gray-400";
+                    if (item.type === 'telemetry') color = "text-[#ff8a65] font-bold";
+                    if (item.type === 'input') color = "text-white font-bold";
+                    return React.createElement("div", { key: idx, className: color }, item.text);
+                  })
+                ),
+
+                React.createElement("div", { className: "pt-3 border-t border-[#ffb300]/20 flex flex-col gap-2" },
+                  React.createElement("div", { className: "flex flex-wrap gap-1.5 text-[10px]" },
+                    ["help", "about", "skills", "projects", "leetcode", "strike", "duel", "clear"].map((c, i) =>
+                      React.createElement("button", {
+                        key: i,
+                        onClick: () => executeCommand(c),
+                        className: "bg-[#ffb300]/10 hover:bg-[#ffb300] hover:text-black text-[#ffb300] px-2 py-0.5 rounded border border-[#ffb300]/30 transition-colors"
+                      }, c)
+                    )
+                  ),
+                  React.createElement("form", {
+                    onSubmit: (e) => { e.preventDefault(); executeCommand(cmdInput); },
+                    className: "flex items-center gap-2 pt-1"
+                  },
+                    React.createElement("span", { className: "text-[#ffb300] font-bold" }, "$"),
+                    React.createElement("input", {
+                      type: "text",
+                      value: cmdInput,
+                      onChange: (e) => setCmdInput(e.target.value),
+                      placeholder: "Type a command like 'projects' or 'strike'...",
+                      className: "flex-1 bg-transparent text-white font-mono text-xs focus:outline-none"
+                    }),
+                    React.createElement("button", {
+                      type: "submit",
+                      className: "bg-[#ffb300] hover:bg-amber-400 text-black font-bold px-3 py-1 rounded text-xs transition-colors"
+                    }, "Execute")
+                  )
+                )
+              ),
+
+              // 5. Identity & About Window
+              activeWindow === 'about' && React.createElement("div", { className: "flex flex-col gap-3 font-mono text-xs" },
+                React.createElement("h3", { className: "text-sm font-bold text-white pb-2 border-b border-[#ffb300]/20" }, "KAUSHAL DAHAL // ENGINEER IDENTITY"),
+                React.createElement("p", { className: "text-gray-300 leading-relaxed" },
+                  "B.Tech in Computer Science Engineering student at GITAM University (2023 - Present) with an 8.21 CGPA."
+                ),
+                React.createElement("p", { className: "text-gray-300 leading-relaxed" },
+                  "Experience: AI-Assisted Web Developer Intern at Kshatriya Maunas Parivar (maunas.in). Resolved mobile carrier timeouts, CORS preflight routing, and multi-cloud deployment."
+                ),
+                React.createElement("div", { className: "p-3 bg-black/40 border border-[#ffb300]/20 rounded text-[11px] text-gray-400" },
+                  "Primary Focus: Low-latency distributed systems, AI retrieval engines, and systems programming in Rust and TypeScript."
+                )
+              ),
+
+              // 6. Contact & Dispatch Window
+              activeWindow === 'contact' && React.createElement("div", { className: "flex flex-col gap-3" },
+                React.createElement("p", { className: "text-xs text-gray-400" }, "Direct transmission channel to Kaushal Dahal:"),
+                React.createElement("div", { className: "flex flex-col gap-2 font-mono text-xs" },
+                  React.createElement("a", {
+                    href: "mailto:kaushaldahal1122@gmail.com",
+                    className: "p-2.5 rounded bg-black/40 border border-[#ffb300]/30 hover:border-[#ffb300] text-white flex justify-between items-center transition-colors"
+                  },
+                    React.createElement("span", null, "✉️ kaushaldahal1122@gmail.com"),
+                    React.createElement("span", { className: "text-[#ff8a65]" }, "Send Email →")
+                  ),
+                  React.createElement("a", {
+                    href: "https://linkedin.com/in/kaushal-dahal-921371293/",
+                    target: "_blank",
+                    rel: "noreferrer",
+                    className: "p-2.5 rounded bg-black/40 border border-[#ffb300]/30 hover:border-[#ffb300] text-white flex justify-between items-center transition-colors"
+                  },
+                    React.createElement("span", null, "💼 LinkedIn Profile"),
+                    React.createElement("span", { className: "text-[#ff8a65]" }, "Connect →")
+                  ),
+                  React.createElement("a", {
+                    href: "https://github.com/kdahal7",
+                    target: "_blank",
+                    rel: "noreferrer",
+                    className: "p-2.5 rounded bg-black/40 border border-[#ffb300]/30 hover:border-[#ffb300] text-white flex justify-between items-center transition-colors"
+                  },
+                    React.createElement("span", null, "🐙 GitHub @kdahal7"),
+                    React.createElement("span", { className: "text-[#ff8a65]" }, "Follow →")
+                  )
+                )
+              )
+            )
+          ) :
+
+          // IF NO WINDOW IS OPEN: Show Desktop Icons & Wallpaper (Like Milo Varga CRT)
+          React.createElement("div", { className: "w-full h-full flex flex-col justify-between py-2" },
+            // Left Desktop Icons Grid
+            React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3 mb-6" },
+              desktopIcons.map((icon) =>
+                React.createElement("button", {
+                  key: icon.id,
+                  onClick: () => openApp(icon.id),
+                  className: "flex flex-col items-center justify-center p-3 rounded-xl border border-transparent hover:border-[#ffb300]/40 hover:bg-[#ffb300]/10 transition-all group text-center cursor-pointer"
+                },
+                  React.createElement("span", { className: "text-2xl sm:text-3xl mb-1.5 group-hover:scale-110 transition-transform filter drop-shadow-[0_0_8px_rgba(255,179,0,0.5)]" }, icon.icon),
+                  React.createElement("span", { className: "font-mono font-bold text-[11px] text-[#ffb300] group-hover:text-white" }, icon.label),
+                  React.createElement("span", { className: "text-[9px] text-[#ff8a65] mt-0.5 opacity-80" }, icon.tag)
+                )
+              )
+            ),
+
+            // Center Wallpaper Typography
+            React.createElement("div", { className: "text-center my-auto py-6" },
+              React.createElement("div", {
+                className: "font-display font-black text-3xl sm:text-5xl text-[#ffb300] tracking-wider uppercase amber-glow mb-2"
+              }, "KAUSHAL DAHAL"),
+              React.createElement("div", { className: "font-mono text-xs sm:text-sm text-[#ff8a65] tracking-widest uppercase mb-4" },
+                "Software Engineer // 冥人 GHOST_OS"
+              ),
+              React.createElement("p", { className: "text-gray-400 text-xs font-mono max-w-md mx-auto leading-relaxed" },
+                "Click any desktop icon above to launch files, open telemetry, or run bash console."
+              )
+            )
+          )
+        ),
+
+        // Bottom Retro Taskbar
+        React.createElement("div", {
+          className: "pt-3 border-t border-[#ffb300]/20 flex justify-between items-center text-[11px] z-10"
+        },
+          // Left Start Menu / Active App Pill
+          React.createElement("div", { className: "flex items-center gap-2" },
+            React.createElement("button", {
+              onClick: () => openApp('console'),
+              className: "bg-[#ffb300] text-black font-bold px-2.5 py-1 rounded text-[11px] flex items-center gap-1 hover:bg-amber-400 transition-colors"
+            },
+              React.createElement("span", null, "⚔️"),
+              React.createElement("span", null, "GHOST_OS")
+            ),
+            activeWindow && React.createElement("button", {
+              onClick: closeWindow,
+              className: "bg-white/10 text-white font-mono px-2 py-1 rounded text-[10px] flex items-center gap-1 hover:bg-white/20"
+            },
+              React.createElement("span", null, `[ ${activeWindow} ]`),
+              React.createElement("span", { className: "text-gray-400 text-xs" }, "✕")
+            )
+          ),
+
+          // Right Tray: Sound Toggle & Clock
+          React.createElement("div", { className: "flex items-center gap-3 text-gray-400 font-mono" },
+            React.createElement("button", {
+              onClick: () => { setSoundEnabled(!soundEnabled); playClickAudio(); },
+              className: "hover:text-[#ffb300] transition-colors flex items-center gap-1 text-[11px]"
+            },
+              React.createElement("span", null, soundEnabled ? "🔊" : "🔇"),
+              React.createElement("span", { className: "hidden sm:inline" }, soundEnabled ? "Sound ON" : "Muted")
+            ),
+            React.createElement("span", { className: "text-[#ffb300] font-bold" }, currentTime || "10:48 AM")
+          )
+        )
+      ),
+
+      // Monitor Bottom Controls & Power LED
+      React.createElement("div", { className: "flex justify-between items-center pt-3 px-2 text-[10px] font-mono text-gray-500" },
+        React.createElement("div", { className: "flex items-center gap-3" },
+          React.createElement("span", { className: "w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" }),
+          React.createElement("span", null, "POWER: ONLINE"),
+          React.createElement("span", { className: "hidden sm:inline" }, "• CRT PHOSPHOR 60HZ")
+        ),
+        React.createElement("div", { className: "flex items-center gap-2" },
+          React.createElement("span", { className: "w-4 h-4 rounded-full border border-gray-600 bg-gray-800 flex items-center justify-center text-[8px]" }, "•"),
+          React.createElement("span", null, "TSUSHIMA WORKSTATION")
+        )
       )
     )
   );
@@ -1495,7 +1838,7 @@ function App() {
     React.createElement(Navbar),
     React.createElement("main", { className: "w-full" },
       React.createElement(HeroSection),
-      React.createElement(TerminalSection),
+      React.createElement(GhostOSWorkstation),
       React.createElement(SamuraiDuelSection),
       React.createElement(ProjectsSection),
       React.createElement(OpenSourceAndLeetCodeSection),
