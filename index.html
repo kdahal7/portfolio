@@ -378,6 +378,7 @@ function Navbar() {
     ),
 
     React.createElement("nav", { className: "flex items-center gap-4 sm:gap-5 text-xs font-medium text-gray-400" },
+      React.createElement("a", { href: "#duel-section", className: "hover:text-[#ff5722] transition-colors font-semibold text-white" }, "⚔️ Duel"),
       React.createElement("a", { href: "#projects", className: "hover:text-white transition-colors" }, "Projects"),
       React.createElement("a", { href: "#terminal", className: "hover:text-white transition-colors" }, "Terminal"),
       React.createElement("a", { href: "#opensource", className: "hover:text-white transition-colors hidden sm:inline" }, "Open Source"),
@@ -410,14 +411,16 @@ function HeroSection() {
       },
         // Profile Image / Avatar Frame with Warm Orange Gradient Box
         React.createElement("div", {
-          className: "relative w-full aspect-[4/3] rounded-2xl bg-[#181b26] border border-white/5 p-4 flex flex-col items-center justify-center overflow-hidden mb-6"
+          className: "relative w-full aspect-[4/3] rounded-2xl bg-[#181b26] border border-white/5 p-4 flex flex-col items-center justify-center overflow-hidden mb-6 group cursor-pointer"
         },
           React.createElement("div", {
-            className: "w-32 h-32 rounded-2xl bg-gradient-to-tr from-[#ff5722] via-[#e64a19] to-[#ff8a65] p-[2px] shadow-lg mb-3"
+            className: "w-32 h-32 rounded-2xl bg-gradient-to-tr from-[#ff5722] via-[#e64a19] to-[#ff8a65] p-[2px] shadow-xl mb-3 overflow-hidden"
           },
-            React.createElement("div", {
-              className: "w-full h-full rounded-2xl bg-[#0e1017] flex flex-col items-center justify-center font-display font-extrabold text-3xl text-white tracking-wider"
-            }, "KD")
+            React.createElement("img", {
+              src: "assets/jin_ghost_mask.jpg",
+              alt: "Kaushal Dahal // The Ghost",
+              className: "w-full h-full object-cover rounded-2xl group-hover:scale-110 transition-transform duration-300"
+            })
           ),
           React.createElement("div", {
             className: "inline-flex items-center gap-1.5 bg-[#090a0f] border border-white/10 px-3 py-1 rounded-full text-[11px] font-mono text-gray-300"
@@ -583,6 +586,9 @@ function TerminalSection() {
     strike: [
       "⚔️ SLASH! Katana blade unsheathed. Precision telemetry online."
     ],
+    duel: [
+      "⚔️ STANDOFF: Jin Sakai (Ghost of Tsushima) faces Atsu (Ghost of Yōtei) in a clash of precision."
+    ],
     contact: [
       "• Email    : kaushaldahal1122@gmail.com",
       "• LinkedIn : https://linkedin.com/in/kaushal-dahal-921371293/",
@@ -601,7 +607,7 @@ function TerminalSection() {
       return;
     }
 
-    if (clean === 'strike') {
+    if (clean === 'strike' || clean === 'duel') {
       triggerVisualSlash();
     }
 
@@ -659,7 +665,7 @@ function TerminalSection() {
       // Quick Chips
       React.createElement("div", { className: "px-4 py-2 bg-[#10131d] border-t border-white/5 flex flex-wrap gap-2 items-center text-[11px]" },
         React.createElement("span", { className: "text-gray-500 font-mono" }, "Run:"),
-        ["help", "about", "skills", "projects", "leetcode", "strike", "contact", "clear"].map((c, i) =>
+        ["help", "about", "skills", "projects", "leetcode", "duel", "strike", "contact", "clear"].map((c, i) =>
           React.createElement("button", {
             key: i,
             onClick: () => executeCommand(c),
@@ -685,6 +691,135 @@ function TerminalSection() {
           type: "submit",
           className: "bg-white/10 hover:bg-[#ff5722] hover:text-white text-gray-300 px-3 py-1 rounded text-xs transition-colors"
         }, "Enter")
+      )
+    )
+  );
+}
+
+// The Standoff: Ghost of Tsushima (Jin Sakai) vs Ghost of Yōtei (Atsu)
+function SamuraiDuelSection() {
+  const jinRef = useRef(null);
+  const atsuRef = useRef(null);
+  const [clashing, setClashing] = useState(false);
+
+  const triggerDuelClash = () => {
+    setClashing(true);
+    triggerVisualSlash();
+    setTimeout(() => setClashing(false), 500);
+  };
+
+  useEffect(() => {
+    gsap.fromTo(jinRef.current,
+      { x: -60, opacity: 0.7 },
+      {
+        scrollTrigger: {
+          trigger: "#duel-section",
+          start: "top 80%",
+          end: "center center",
+          scrub: 1
+        },
+        x: 0,
+        opacity: 1,
+        ease: "power2.out"
+      }
+    );
+
+    gsap.fromTo(atsuRef.current,
+      { x: 60, opacity: 0.7 },
+      {
+        scrollTrigger: {
+          trigger: "#duel-section",
+          start: "top 80%",
+          end: "center center",
+          scrub: 1
+        },
+        x: 0,
+        opacity: 1,
+        ease: "power2.out"
+      }
+    );
+  }, []);
+
+  return React.createElement("section", {
+    id: "duel-section",
+    className: "py-20 px-6 max-w-6xl mx-auto z-20 relative overflow-hidden"
+  },
+    // Background Sumi-e Poster Blend
+    React.createElement("div", {
+      className: "absolute inset-0 pointer-events-none opacity-[0.035] bg-center bg-no-repeat bg-contain z-0",
+      style: { backgroundImage: "url('assets/atsu_sumie.jpg')" }
+    }),
+
+    React.createElement("div", { className: "text-center mb-10 relative z-10" },
+      React.createElement("span", { className: "font-mono text-xs text-[#ff5722] tracking-widest uppercase block mb-1" },
+        "THE BLADE STANDOFF // 対決"
+      ),
+      React.createElement("h2", { className: "font-display text-3xl sm:text-4xl font-black text-white uppercase tracking-tight" },
+        "Ghost of Tsushima ",
+        React.createElement("span", { className: "text-[#ff5722]" }, "vs"),
+        " Ghost of Yōtei"
+      ),
+      React.createElement("p", { className: "text-gray-400 text-xs sm:text-sm font-sans max-w-lg mx-auto mt-2" },
+        "Scroll down to advance the standoff, or clash blades to engage precision telemetry."
+      )
+    ),
+
+    React.createElement("div", {
+      className: "bg-[#11131b] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6"
+    },
+      // Left Fighter: Jin Sakai (Ghost of Tsushima)
+      React.createElement("div", {
+        ref: jinRef,
+        className: "flex flex-col items-center text-center will-change-transform z-10 flex-1"
+      },
+        React.createElement("div", { className: "relative w-48 sm:w-56 h-60 sm:h-72 flex items-center justify-center group" },
+          React.createElement("img", {
+            src: "assets/jin_sakai.png",
+            alt: "Jin Sakai - Ghost of Tsushima",
+            className: "max-h-full object-contain filter drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform duration-300"
+          })
+        ),
+        React.createElement("div", { className: "mt-3" },
+          React.createElement("h3", { className: "font-display font-bold text-white text-base sm:text-lg" }, "Jin Sakai"),
+          React.createElement("span", { className: "font-mono text-xs text-[#ff7043]" }, "Ghost of Tsushima • Sakai Katana")
+        )
+      ),
+
+      // Center Clash Indicator & Trigger
+      React.createElement("div", { className: "flex flex-col items-center justify-center gap-3 z-10 my-4 md:my-0" },
+        React.createElement("div", {
+          className: `w-14 h-14 rounded-full border border-[#ff5722]/40 bg-[#161925] flex items-center justify-center text-2xl shadow-xl transition-all ${
+            clashing ? "scale-125 border-[#ff5722] shadow-[0_0_30px_#ff5722]" : ""
+          }`
+        }, "⚔️"),
+        React.createElement("button", {
+          onClick: triggerDuelClash,
+          className: "bg-[#ff5722] hover:bg-[#e64a19] text-white font-display font-bold text-xs tracking-wider px-5 py-2.5 rounded-full shadow-lg transition-all hover:scale-105 flex items-center gap-2"
+        },
+          React.createElement("span", null, "CLASH BLADES"),
+          React.createElement("span", { className: "text-amber-300" }, "⚡")
+        ),
+        React.createElement("span", { className: "font-mono text-[10px] text-gray-500 uppercase tracking-widest" },
+          "Interactive Stand-Off"
+        )
+      ),
+
+      // Right Fighter: Atsu (Ghost of Yōtei)
+      React.createElement("div", {
+        ref: atsuRef,
+        className: "flex flex-col items-center text-center will-change-transform z-10 flex-1"
+      },
+        React.createElement("div", { className: "relative w-48 sm:w-56 h-60 sm:h-72 flex items-center justify-center group" },
+          React.createElement("img", {
+            src: "assets/atsu_yotei.png",
+            alt: "Atsu - Ghost of Yōtei",
+            className: "max-h-full object-contain filter drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform duration-300"
+          })
+        ),
+        React.createElement("div", { className: "mt-3" },
+          React.createElement("h3", { className: "font-display font-bold text-white text-base sm:text-lg" }, "Atsu of Yōtei"),
+          React.createElement("span", { className: "font-mono text-xs text-[#ff7043]" }, "Ghost of Yōtei • Dual Katanas")
+        )
       )
     )
   );
@@ -1190,6 +1325,7 @@ function App() {
     React.createElement("main", { className: "w-full" },
       React.createElement(HeroSection),
       React.createElement(TerminalSection),
+      React.createElement(SamuraiDuelSection),
       React.createElement(ProjectsSection),
       React.createElement(OpenSourceAndLeetCodeSection),
       React.createElement(ToolsSection),
