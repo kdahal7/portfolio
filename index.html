@@ -3210,41 +3210,74 @@ function SamuraiIntroOpener({ onComplete }) {
   useEffect(() => {
     document.body.style.overflow = 'hidden';
 
-    // Spawn 28 glowing ember spark particles from center sword clash
+    // Spawn 34 glowing ember spark particles from center sword clash
     const spawnSparks = () => {
       const container = sparksContainerRef.current;
       if (!container) return;
       container.innerHTML = '';
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 34; i++) {
         const spark = document.createElement('span');
-        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.35;
-        const dist = 90 + Math.random() * 240;
-        const size = 2 + Math.random() * 4;
+        const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.35;
+        const dist = 100 + Math.random() * 260;
+        const size = 2 + Math.random() * 4.5;
         spark.style.position = 'absolute';
         spark.style.left = '50%';
         spark.style.top = '50%';
         spark.style.width = `${size}px`;
-        spark.style.height = `${size * 2.2}px`;
+        spark.style.height = `${size * 2.4}px`;
         spark.style.borderRadius = '999px';
         spark.style.background = i % 2 === 0 ? '#ffd79a' : '#ff7b3b';
-        spark.style.boxShadow = '0 0 12px #ff914d, 0 0 24px #c87948';
+        spark.style.boxShadow = '0 0 14px #ff914d, 0 0 28px #c87948';
         spark.style.transform = `translate(-50%, -50%) rotate(${(angle * 180) / Math.PI + 90}deg)`;
         spark.style.pointerEvents = 'none';
         container.appendChild(spark);
 
         gsap.to(spark, {
           x: Math.cos(angle) * dist,
-          y: Math.sin(angle) * dist + 40,
+          y: Math.sin(angle) * dist + 50,
           opacity: 0,
           scale: 0.2,
-          duration: 0.65 + Math.random() * 0.35,
+          duration: 0.95 + Math.random() * 0.45,
           ease: 'power3.out'
         });
       }
     };
 
+    // Continuous gentle floating / billowing fabric motion on the curtains & rope
+    const floatLeft = gsap.to(leftCurtainRef.current, {
+      y: -10,
+      skewX: -2.2,
+      scaleY: 1.015,
+      duration: 1.1,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+      transformOrigin: 'top left'
+    });
+    const floatRight = gsap.to(rightCurtainRef.current, {
+      y: -10,
+      skewX: 2.2,
+      scaleY: 1.015,
+      duration: 1.1,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+      transformOrigin: 'top right'
+    });
+    const floatRope = gsap.to(ropeRef.current, {
+      rotation: 1.5,
+      duration: 0.9,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+      transformOrigin: 'top center'
+    });
+
     const tl = gsap.timeline({
       onComplete: () => {
+        floatLeft.kill();
+        floatRight.kill();
+        floatRope.kill();
         document.body.style.overflow = '';
         onComplete();
       }
@@ -3252,66 +3285,78 @@ function SamuraiIntroOpener({ onComplete }) {
     tlRef.current = tl;
 
     // Initial positions
-    gsap.set(jinIntroRef.current, { x: -260, opacity: 0 });
-    gsap.set(atsuIntroRef.current, { x: 260, opacity: 0 });
+    gsap.set(jinIntroRef.current, { x: -280, opacity: 0 });
+    gsap.set(atsuIntroRef.current, { x: 280, opacity: 0 });
     gsap.set(slashBeamRef.current, { scaleX: 0, opacity: 0 });
     gsap.set(sparkRingRef.current, { scale: 0.1, opacity: 0 });
     gsap.set(seamGlowRef.current, { scaleX: 0, opacity: 0 });
 
-    // BEAT 1 (0.0s - 1.0s): Samurai tugs braided rope & curtains part open
+    // BEAT 1 (0.0s - 1.75s): Floating curtains sway, Samurai tugs braided rope & curtains billow open
     tl.to(ropeSamuraiRef.current, {
-      y: 26,
-      rotation: -7,
-      duration: 0.35,
+      y: 30,
+      rotation: -8,
+      duration: 0.55,
       ease: 'power2.inOut',
-      delay: 0.15
+      delay: 0.35
     })
     .to(ropeRef.current, {
-      y: 36,
-      scaleY: 1.06,
-      duration: 0.35,
+      y: 42,
+      scaleY: 1.07,
+      duration: 0.55,
       ease: 'power2.inOut'
     }, '<')
     .to(leftCurtainRef.current, {
-      xPercent: -105,
-      duration: 0.75,
+      xPercent: -108,
+      skewX: -7,
+      rotation: 2.5,
+      duration: 1.15,
       ease: 'power3.inOut'
-    }, '-=0.1')
+    }, '-=0.15')
     .to(rightCurtainRef.current, {
-      xPercent: 105,
-      duration: 0.75,
+      xPercent: 108,
+      skewX: 7,
+      rotation: -2.5,
+      duration: 1.15,
       ease: 'power3.inOut'
     }, '<')
     .to([ropeSamuraiRef.current, ropeRef.current], {
-      xPercent: 120,
+      xPercent: 130,
       opacity: 0,
-      duration: 0.45,
+      duration: 0.65,
       ease: 'power2.in'
-    }, '<+=0.15')
+    }, '<+=0.25')
 
-    // BEAT 2 (0.85s - 1.95s): Two Samurai enter, charge inward & clash blades
+    // BEAT 2 (1.65s - 3.9s): Two Samurai enter, dramatic standoff pause, rush & clash blades
     .to(jinIntroRef.current, {
-      x: -110,
+      x: -120,
       opacity: 1,
-      duration: 0.35,
+      duration: 0.55,
       ease: 'power2.out'
-    }, '-=0.35')
+    }, '-=0.45')
     .to(atsuIntroRef.current, {
-      x: 110,
+      x: 120,
       opacity: 1,
-      duration: 0.35,
+      duration: 0.55,
       ease: 'power2.out'
     }, '<')
+    // Brief tense standoff beat before strike
+    .to([jinIntroRef.current, atsuIntroRef.current], {
+      y: -4,
+      duration: 0.35,
+      ease: 'sine.inOut'
+    })
     .to(jinIntroRef.current, {
-      x: -24,
-      rotation: 6,
-      duration: 0.22,
+      x: -22,
+      y: 0,
+      rotation: 7,
+      duration: 0.28,
       ease: 'power4.in'
     })
     .to(atsuIntroRef.current, {
-      x: 24,
-      rotation: -6,
-      duration: 0.22,
+      x: 22,
+      y: 0,
+      rotation: -7,
+      duration: 0.28,
       ease: 'power4.in'
     }, '<')
 
@@ -3323,71 +3368,74 @@ function SamuraiIntroOpener({ onComplete }) {
     .to(slashBeamRef.current, {
       scaleX: 1,
       opacity: 1,
-      duration: 0.12,
+      duration: 0.16,
       ease: 'power4.out'
     })
     .to(sparkRingRef.current, {
-      scale: 2.6,
-      opacity: 0.9,
-      duration: 0.18,
+      scale: 2.8,
+      opacity: 0.95,
+      duration: 0.28,
       ease: 'power2.out'
     }, '<')
     .to(overlayRef.current, {
-      x: 6,
-      y: -4,
-      duration: 0.05,
+      x: 7,
+      y: -5,
+      duration: 0.06,
       yoyo: true,
       repeat: 3
     }, '<')
     .to(jinIntroRef.current, {
-      x: -75,
-      rotation: -3,
-      duration: 0.35,
+      x: -85,
+      rotation: -4,
+      duration: 0.55,
       ease: 'power2.out'
     })
     .to(atsuIntroRef.current, {
-      x: 75,
-      rotation: 3,
-      duration: 0.35,
+      x: 85,
+      rotation: 4,
+      duration: 0.55,
       ease: 'power2.out'
     }, '<')
     .to([slashBeamRef.current, sparkRingRef.current], {
       opacity: 0,
-      duration: 0.25
-    }, '<+=0.1')
+      duration: 0.4
+    }, '<+=0.2')
 
-    // BEAT 3 (2.15s - 2.95s): Sword spark splits the screen open to reveal website
+    // BEAT 3 (3.9s - 5.05s): Sword spark splits the screen open to reveal website
     .to(seamGlowRef.current, {
       scaleX: 1,
       opacity: 1,
-      duration: 0.22,
+      duration: 0.35,
       ease: 'power3.out'
     })
     .to([jinIntroRef.current, atsuIntroRef.current], {
       opacity: 0,
       scale: 1.08,
-      duration: 0.28
+      duration: 0.4
     }, '<')
     .to(topSplitRef.current, {
       yPercent: -102,
-      duration: 0.55,
+      duration: 0.75,
       ease: 'power3.inOut'
     })
     .to(bottomSplitRef.current, {
       yPercent: 102,
-      duration: 0.55,
+      duration: 0.75,
       ease: 'power3.inOut'
     }, '<')
     .to(seamGlowRef.current, {
       opacity: 0,
-      duration: 0.35
-    }, '<+=0.1')
+      duration: 0.45
+    }, '<+=0.15')
     .to(overlayRef.current, {
       opacity: 0,
-      duration: 0.15
+      duration: 0.2
     });
 
     return () => {
+      floatLeft.kill();
+      floatRight.kill();
+      floatRope.kill();
       document.body.style.overflow = '';
       tl.kill();
     };
@@ -3459,13 +3507,13 @@ function SamuraiIntroOpener({ onComplete }) {
       })
     ),
 
-    // Heavy Pleated Japanese Stage Curtains (Left & Right)
+    // Floating Pleated Japanese Stage Curtains (Left & Right, suspended above bottom edge)
     React.createElement("div", {
       ref: leftCurtainRef,
       style: {
         background: "repeating-linear-gradient(90deg, #160d12 0px, #2a151e 22px, #11090d 44px)"
       },
-      className: "absolute top-0 bottom-0 left-0 w-1/2 border-r-4 border-[#c87948] shadow-[20px_0_50px_rgba(0,0,0,0.9)] z-20 flex items-center justify-end pr-6 sm:pr-12"
+      className: "absolute -top-6 bottom-6 left-0 w-[52%] border-r-4 border-b-2 border-[#c87948] rounded-br-3xl shadow-[20px_24px_50px_rgba(0,0,0,0.9)] z-20 flex items-center justify-end pr-6 sm:pr-12"
     },
       React.createElement("div", { className: "font-mono text-[10px] tracking-[0.35em] text-[#d49a74]/60 uppercase" }, "冥人")
     ),
@@ -3474,7 +3522,7 @@ function SamuraiIntroOpener({ onComplete }) {
       style: {
         background: "repeating-linear-gradient(90deg, #160d12 0px, #2a151e 22px, #11090d 44px)"
       },
-      className: "absolute top-0 bottom-0 right-0 w-1/2 border-l-4 border-[#c87948] shadow-[-20px_0_50px_rgba(0,0,0,0.9)] z-20 flex items-center justify-start pl-6 sm:pl-12"
+      className: "absolute -top-6 bottom-6 right-0 w-[52%] border-l-4 border-b-2 border-[#c87948] rounded-bl-3xl shadow-[-20px_24px_50px_rgba(0,0,0,0.9)] z-20 flex items-center justify-start pl-6 sm:pl-12"
     },
       React.createElement("div", { className: "font-mono text-[10px] tracking-[0.35em] text-[#d49a74]/60 uppercase" }, "SAMURAI")
     ),
