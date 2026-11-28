@@ -112,6 +112,35 @@ html, body {
   z-index: 2;
   opacity: 0.65;
 }
+
+/* Samurai Duel Animation Styles */
+@keyframes samurai-idle-jin {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(1.2deg); }
+}
+
+@keyframes samurai-idle-atsu {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-1.2deg); }
+}
+
+.samurai-breathing-jin {
+  animation: samurai-idle-jin 3.4s ease-in-out infinite;
+}
+
+.samurai-breathing-atsu {
+  animation: samurai-idle-atsu 3.1s ease-in-out infinite;
+}
+
+@keyframes duel-spark-burst {
+  0% { transform: scale(0.2) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.6) rotate(45deg); opacity: 1; filter: drop-shadow(0 0 20px #ff5722); }
+  100% { transform: scale(2.2) rotate(90deg); opacity: 0; }
+}
+
+.duel-sparks-active {
+  animation: duel-spark-burst 0.5s ease-out forwards;
+}
 </style>
 </head>
 <body class="selection:bg-[#ff5722] selection:text-white">
@@ -700,17 +729,118 @@ function TerminalSection() {
 function SamuraiDuelSection() {
   const jinRef = useRef(null);
   const atsuRef = useRef(null);
+  const containerRef = useRef(null);
   const [clashing, setClashing] = useState(false);
+  const [clashCount, setClashCount] = useState(0);
+  const [combatLog, setCombatLog] = useState("STANDOFF READY // BLADES DRAWN");
+  const isAnimatingRef = useRef(false);
 
   const triggerDuelClash = () => {
+    if (isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
     setClashing(true);
-    triggerVisualSlash();
-    setTimeout(() => setClashing(false), 500);
+    setClashCount(prev => prev + 1);
+
+    const jin = jinRef.current;
+    const atsu = atsuRef.current;
+    const box = containerRef.current;
+
+    // Timeline for choreographed combat strike
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setClashing(false);
+        isAnimatingRef.current = false;
+      }
+    });
+
+    const isMobile = window.innerWidth < 768;
+    const dashDistance = isMobile ? 65 : 175;
+
+    // 1. Charge Forward (0s -> 0.22s)
+    tl.to(jin, {
+      x: dashDistance,
+      rotation: 14,
+      scale: 1.15,
+      duration: 0.22,
+      ease: "power2.in"
+    }, 0);
+
+    tl.to(atsu, {
+      x: -dashDistance,
+      rotation: -14,
+      scale: 1.15,
+      duration: 0.22,
+      ease: "power2.in"
+    }, 0);
+
+    // 2. Impact & Shockwave (0.22s)
+    tl.call(() => {
+      playBladeSlashSound();
+      triggerVisualSlash();
+      setCombatLog("⚡ IMPACT! Sakai Katana clashes with Yōtei Dual Blades!");
+    }, null, 0.22);
+
+    // Impact screen tremor on the duel box
+    tl.to(box, {
+      x: 8,
+      y: -6,
+      duration: 0.04,
+      repeat: 6,
+      yoyo: true,
+      ease: "power1.inOut"
+    }, 0.22);
+
+    // 3. Parry & Cross-Slash Recoil (0.32s -> 0.5s)
+    tl.to(jin, {
+      x: dashDistance * 0.75,
+      rotation: -10,
+      y: -15,
+      duration: 0.16,
+      ease: "power1.out"
+    }, 0.32);
+
+    tl.to(atsu, {
+      x: -dashDistance * 0.75,
+      rotation: 12,
+      y: 12,
+      duration: 0.16,
+      ease: "power1.out"
+    }, 0.32);
+
+    tl.call(() => {
+      setCombatLog("⚔️ PARRY EXECUTED // BLADES CROSS // STANCE RECOVERED");
+    }, null, 0.44);
+
+    // 4. Elastic Spring Back to Stance (0.52s -> 1.05s)
+    tl.to(jin, {
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+      duration: 0.5,
+      ease: "elastic.out(1, 0.45)"
+    }, 0.52);
+
+    tl.to(atsu, {
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+      duration: 0.5,
+      ease: "elastic.out(1, 0.45)"
+    }, 0.52);
+
+    tl.to(box, {
+      x: 0,
+      y: 0,
+      duration: 0.08
+    }, 0.52);
   };
 
   useEffect(() => {
+    // Initial scroll trigger entrance
     gsap.fromTo(jinRef.current,
-      { x: -60, opacity: 0.7 },
+      { x: -50, opacity: 0.6 },
       {
         scrollTrigger: {
           trigger: "#duel-section",
@@ -725,7 +855,7 @@ function SamuraiDuelSection() {
     );
 
     gsap.fromTo(atsuRef.current,
-      { x: 60, opacity: 0.7 },
+      { x: 50, opacity: 0.6 },
       {
         scrollTrigger: {
           trigger: "#duel-section",
@@ -760,25 +890,53 @@ function SamuraiDuelSection() {
         " Ghost of Yōtei"
       ),
       React.createElement("p", { className: "text-gray-400 text-xs sm:text-sm font-sans max-w-lg mx-auto mt-2" },
-        "Scroll down to advance the standoff, or clash blades to engage precision telemetry."
+        "Click the button below or trigger a standoff to animate both warriors clashing their katanas."
       )
     ),
 
     React.createElement("div", {
-      className: "bg-[#11131b] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6"
+      ref: containerRef,
+      className: "bg-[#11131b] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 will-change-transform"
     },
+      // Radial Sparks Burst on Impact
+      clashing && React.createElement("div", {
+        className: "absolute inset-0 flex items-center justify-center pointer-events-none z-30"
+      },
+        React.createElement("svg", {
+          className: "w-48 h-48 duel-sparks-active",
+          viewBox: "0 0 100 100"
+        },
+          React.createElement("circle", { cx: "50", cy: "50", r: "7", fill: "#ffffff" }),
+          React.createElement("circle", { cx: "50", cy: "50", r: "22", fill: "none", stroke: "#ff5722", strokeWidth: "3.5" }),
+          [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg, i) =>
+            React.createElement("line", {
+              key: i,
+              x1: "50", y1: "50",
+              x2: (50 + 44 * Math.cos(deg * Math.PI / 180)).toFixed(1),
+              y2: (50 + 44 * Math.sin(deg * Math.PI / 180)).toFixed(1),
+              stroke: i % 2 === 0 ? "#ff5722" : "#ffca28",
+              strokeWidth: "3",
+              strokeLinecap: "round"
+            })
+          )
+        )
+      ),
+
       // Left Fighter: Jin Sakai (Ghost of Tsushima)
       React.createElement("div", {
         ref: jinRef,
-        className: "flex flex-col items-center text-center will-change-transform z-10 flex-1"
+        className: `flex flex-col items-center text-center will-change-transform z-10 flex-1 ${
+          clashing ? "" : "samurai-breathing-jin"
+        }`
       },
         React.createElement("div", { className: "relative w-48 sm:w-56 h-60 sm:h-72 flex items-center justify-center group" },
           React.createElement("img", {
             src: "assets/jin_sakai.png",
             alt: "Jin Sakai - Ghost of Tsushima",
-            className: "max-h-full object-contain filter drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform duration-300"
+            className: "max-h-full object-contain filter drop-shadow-[0_12px_28px_rgba(0,0,0,0.85)] group-hover:scale-105 transition-transform duration-300"
           })
         ),
+        React.createElement("div", { className: "w-36 h-3 rounded-full bg-black/50 blur-sm mt-1" }),
         React.createElement("div", { className: "mt-3" },
           React.createElement("h3", { className: "font-display font-bold text-white text-base sm:text-lg" }, "Jin Sakai"),
           React.createElement("span", { className: "font-mono text-xs text-[#ff7043]" }, "Ghost of Tsushima • Sakai Katana")
@@ -786,36 +944,49 @@ function SamuraiDuelSection() {
       ),
 
       // Center Clash Indicator & Trigger
-      React.createElement("div", { className: "flex flex-col items-center justify-center gap-3 z-10 my-4 md:my-0" },
+      React.createElement("div", { className: "flex flex-col items-center justify-center gap-3 z-20 my-4 md:my-0" },
         React.createElement("div", {
           className: `w-14 h-14 rounded-full border border-[#ff5722]/40 bg-[#161925] flex items-center justify-center text-2xl shadow-xl transition-all ${
-            clashing ? "scale-125 border-[#ff5722] shadow-[0_0_30px_#ff5722]" : ""
+            clashing ? "scale-125 border-[#ff5722] shadow-[0_0_35px_#ff5722]" : ""
           }`
         }, "⚔️"),
+
         React.createElement("button", {
           onClick: triggerDuelClash,
-          className: "bg-[#ff5722] hover:bg-[#e64a19] text-white font-display font-bold text-xs tracking-wider px-5 py-2.5 rounded-full shadow-lg transition-all hover:scale-105 flex items-center gap-2"
+          disabled: clashing,
+          className: `bg-[#ff5722] hover:bg-[#e64a19] text-white font-display font-bold text-xs tracking-wider px-6 py-3 rounded-full shadow-xl transition-all flex items-center gap-2 ${
+            clashing ? "scale-95 opacity-80" : "hover:scale-105"
+          }`
         },
-          React.createElement("span", null, "CLASH BLADES"),
+          React.createElement("span", null, clashing ? "CLASHING..." : "CLASH BLADES"),
           React.createElement("span", { className: "text-amber-300" }, "⚡")
         ),
-        React.createElement("span", { className: "font-mono text-[10px] text-gray-500 uppercase tracking-widest" },
-          "Interactive Stand-Off"
+
+        React.createElement("div", { className: "text-center font-mono" },
+          React.createElement("span", { className: "text-[10px] text-gray-400 block tracking-wider" },
+            clashCount > 0 ? `CLASHES: ${clashCount}` : "READY FOR STRIKE"
+          ),
+          React.createElement("span", { className: "text-[10px] text-[#ff8a65] block mt-0.5 max-w-[200px] leading-tight" },
+            combatLog
+          )
         )
       ),
 
       // Right Fighter: Atsu (Ghost of Yōtei)
       React.createElement("div", {
         ref: atsuRef,
-        className: "flex flex-col items-center text-center will-change-transform z-10 flex-1"
+        className: `flex flex-col items-center text-center will-change-transform z-10 flex-1 ${
+          clashing ? "" : "samurai-breathing-atsu"
+        }`
       },
         React.createElement("div", { className: "relative w-48 sm:w-56 h-60 sm:h-72 flex items-center justify-center group" },
           React.createElement("img", {
             src: "assets/atsu_yotei.png",
             alt: "Atsu - Ghost of Yōtei",
-            className: "max-h-full object-contain filter drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform duration-300"
+            className: "max-h-full object-contain filter drop-shadow-[0_12px_28px_rgba(0,0,0,0.85)] group-hover:scale-105 transition-transform duration-300"
           })
         ),
+        React.createElement("div", { className: "w-36 h-3 rounded-full bg-black/50 blur-sm mt-1" }),
         React.createElement("div", { className: "mt-3" },
           React.createElement("h3", { className: "font-display font-bold text-white text-base sm:text-lg" }, "Atsu of Yōtei"),
           React.createElement("span", { className: "font-mono text-xs text-[#ff7043]" }, "Ghost of Yōtei • Dual Katanas")
