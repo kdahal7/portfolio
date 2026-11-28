@@ -200,9 +200,9 @@ function triggerInkTransition(targetSelector, originX, originY) {
 
   let scrolled = false;
   const startTime = performance.now();
-  const spreadDuration = 400;
-  const holdDuration = 110;
-  const dissolveDuration = 440;
+  const spreadDuration = 520;
+  const holdDuration = 150;
+  const dissolveDuration = 620;
 
   const drawOrganicBlot = (radius, alpha) => {
     ctx.save();
@@ -398,15 +398,15 @@ function initSumieScrollReveals() {
   headings.forEach((h2) => {
     gsap.fromTo(
       h2,
-      { clipPath: 'inset(0 100% 0 0)', opacity: 0.25 },
+      { clipPath: 'inset(0 100% 0 0)', opacity: 0.12 },
       {
         clipPath: 'inset(0 0% 0 0)',
         opacity: 1,
-        duration: 0.85,
-        ease: 'power3.out',
+        duration: 1.65,
+        ease: 'power2.out',
         scrollTrigger: {
           trigger: h2,
-          start: 'top 88%',
+          start: 'top 84%',
           once: true
         }
       }
@@ -418,15 +418,15 @@ function initSumieScrollReveals() {
     if (idx === 0) return;
     gsap.fromTo(
       sec,
-      { y: 24, opacity: 0.15 },
+      { y: 28, opacity: 0.1 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.8,
-        ease: 'power2.out',
+        duration: 1.45,
+        ease: 'sine.out',
         scrollTrigger: {
           trigger: sec,
-          start: 'top 86%',
+          start: 'top 84%',
           once: true
         }
       }
