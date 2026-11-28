@@ -2438,10 +2438,23 @@ function ToolsSection() {
     let last = performance.now();
     let running = true;
 
-    // Calibrated drift amplitude: non-overlapping and smooth organic sway
-    const floatAmount = 7;
-    const sway = 2.5;
-    const floatSpeed = 0.85;
+    // Lively zero-gravity orbital drift (24px amplitude, 8deg sway, figure-8 harmonic wave)
+    const floatAmount = 24;
+    const sway = 8;
+    const floatSpeed = 1.45;
+    const mousePos = { x: 0, y: 0, active: false };
+
+    const handleMouseMove = (e) => {
+      const rect = container.getBoundingClientRect();
+      mousePos.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      mousePos.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      mousePos.active = true;
+    };
+    const handleMouseLeave = () => {
+      mousePos.active = false;
+    };
+    container.addEventListener("mousemove", handleMouseMove);
+    container.addEventListener("mouseleave", handleMouseLeave);
 
     const tick = (now) => {
       if (!running) return;
@@ -2463,14 +2476,19 @@ function ToolsSection() {
 
         const amp = floatAmount * c;
         const sw = sway * c;
-        const sp = floatSpeed * (0.8 + ((i * 37) % 5) / 10);
+        const sp = floatSpeed * (0.75 + ((i * 37) % 6) / 10);
         const ph = i * 2.399963;
 
-        const dx = amp * Math.sin(t * sp * 0.7 + ph);
-        const dy = amp * Math.cos(t * sp * 0.9 + ph * 1.7);
-        const rot = (TechItems[i].rotation || 0) + sw * Math.sin(t * sp * 0.8 + ph * 2.3);
+        // Figure-8 Lissajous floating trajectory + subtle mouse parallax
+        const parallaxX = mousePos.active ? mousePos.x * (10 + (i % 4) * 4) * c : 0;
+        const parallaxY = mousePos.active ? mousePos.y * (10 + (i % 3) * 4) * c : 0;
 
-        el.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg)`;
+        const dx = amp * Math.sin(t * sp * 0.85 + ph) + (amp * 0.28) * Math.cos(t * sp * 1.6 + ph) + parallaxX;
+        const dy = amp * Math.cos(t * sp * 0.95 + ph * 1.4) + (amp * 0.25) * Math.sin(t * sp * 1.4 + ph) + parallaxY;
+        const rot = (TechItems[i].rotation || 0) + sw * Math.sin(t * sp * 0.9 + ph * 2.1);
+        const pulse = 1 + 0.035 * Math.sin(t * sp * 1.1 + ph) * c;
+
+        el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${pulse.toFixed(4)})`;
       }
 
       raf = requestAnimationFrame(tick);
@@ -2480,6 +2498,8 @@ function ToolsSection() {
     return () => {
       running = false;
       cancelAnimationFrame(raf);
+      container.removeEventListener("mousemove", handleMouseMove);
+      container.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, [viewMode]);
 
@@ -2818,40 +2838,38 @@ function RevealFooter() {
 
   return React.createElement("footer", {
     id: "reveal-footer",
-    className: "w-full relative bg-[#0e1017] border-t border-white/10 pt-16 sm:pt-20 overflow-hidden select-none"
+    className: "w-full md:sticky md:bottom-0 md:z-0 relative bg-[#0e1017] border-t border-white/10 pt-12 sm:pt-16 overflow-hidden select-none"
   },
     // Top Content Area
     React.createElement("div", { className: "max-w-6xl mx-auto px-6 relative z-10" },
       // Header & Navigation Columns Grid
-      React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-white/10" },
+      React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-b border-white/10" },
         // Left Column: Big Headline & Bio
         React.createElement("div", { className: "lg:col-span-7 flex flex-col justify-between" },
           React.createElement("div", null,
-            React.createElement("div", { className: "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-[#d49a74] mb-5" },
+            React.createElement("div", { className: "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-[#d49a74] mb-4" },
               React.createElement("span", { className: "w-2 h-2 rounded-full bg-[#c87948] animate-pulse" }),
               "REVEAL FOOTER // 冥人 GHOST DISPATCH"
             ),
-            React.createElement("h2", { className: "font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-4" },
+            React.createElement("h2", { className: "font-display text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight mb-3" },
               "Go beyond the last line of code."
             ),
-            React.createElement("p", { className: "text-gray-400 text-sm sm:text-base font-sans max-w-xl leading-relaxed mb-4" },
-              "A quiet space for what comes next. Built with precision, algorithms, samurai discipline, and modern engineering. Open for impactful software engineering and distributed systems roles."
+            React.createElement("p", { className: "text-gray-400 text-sm font-sans max-w-xl leading-relaxed" },
+              "A quiet space for what comes next. Built with precision, algorithms, samurai discipline, and modern engineering."
             )
           )
         ),
 
         // Right Column: Navigation Links
         React.createElement("div", { className: "lg:col-span-5 grid grid-cols-2 gap-8" },
-          // Column 1: Explore
-          React.createElement("div", { className: "flex flex-col gap-3" },
+          React.createElement("div", { className: "flex flex-col gap-2.5" },
             React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "EXPLORE"),
             [
               { name: "Home", href: "#hero" },
               { name: "Pixel Vistas", href: "#pixel-chronicles" },
               { name: "Sakai OS CRT", href: "#terminal" },
               { name: "Samurai Duel", href: "#duel-section" },
-              { name: "3D Projects", href: "#projects" },
-              { name: "LeetCode (416 Solved)", href: "#leetcode" }
+              { name: "3D Projects", href: "#projects" }
             ].map((link, idx) =>
               React.createElement("a", {
                 key: idx,
@@ -2860,9 +2878,7 @@ function RevealFooter() {
               }, link.name)
             )
           ),
-
-          // Column 2: Dispatch & Telemetry
-          React.createElement("div", { className: "flex flex-col gap-3" },
+          React.createElement("div", { className: "flex flex-col gap-2.5" },
             React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "DISPATCH"),
             [
               { name: "GitHub ->", href: "https://github.com/kdahal7" },
@@ -2884,7 +2900,7 @@ function RevealFooter() {
       ),
 
       // Bottom Bar: Copyright & Back To Top
-      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-6 text-xs font-mono text-gray-500" },
+      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-5 text-xs font-mono text-gray-500" },
         React.createElement("div", { className: "flex items-center gap-2" },
           React.createElement("span", { className: "text-white/80 font-medium" }, "Kaushal Dahal"),
           React.createElement("span", null, "•"),
@@ -2902,21 +2918,18 @@ function RevealFooter() {
       )
     ),
 
-    // Clean Panoramic Base Image (Framer Reveal Footer Style)
+    // Crisp, Bright, Uncropped Panoramic Pixel Landscape (Framer Reveal Footer Style)
     React.createElement("div", {
-      className: "relative w-full h-[240px] sm:h-[320px] md:h-[380px] overflow-hidden group mt-2"
+      className: "relative w-full h-[260px] sm:h-[340px] md:h-[400px] overflow-hidden group"
     },
       React.createElement("div", {
-        className: "absolute inset-0 bg-gradient-to-b from-[#0e1017] via-transparent to-black/60 pointer-events-none z-10"
-      }),
-      React.createElement("div", {
-        className: "absolute inset-0 bg-gradient-to-r from-[#0e1017]/75 via-transparent to-[#0e1017]/75 pointer-events-none z-10"
+        className: "absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#0e1017] to-transparent pointer-events-none z-10"
       }),
       React.createElement("img", {
-        src: "assets/pixel/crimson_moon_pagoda.jpg",
-        alt: "Crimson Moon Pagoda Panorama",
+        src: "assets/pixel/samurai_reveal_footer_pano.png",
+        alt: "Twilit Feudal Samurai Pagoda Panorama",
         style: { imageRendering: "pixelated" },
-        className: "w-full h-full object-cover object-bottom select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+        className: "w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
       })
     )
   );
@@ -3058,7 +3071,7 @@ function App() {
 
   return React.createElement("div", { className: "w-full min-h-screen relative" },
     React.createElement(Navbar),
-    React.createElement("main", { className: "w-full" },
+    React.createElement("main", { className: "w-full relative z-10 bg-[#131418] shadow-[0_24px_60px_rgba(0,0,0,0.9)]" },
       React.createElement(HeroSection),
       React.createElement(FeudalPixelShowcaseSection),
       React.createElement(GhostOSWorkstation),
