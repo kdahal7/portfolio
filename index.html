@@ -1018,6 +1018,43 @@ function GhostOSWorkstation() {
     }
   }, [history, activeWindow]);
 
+  const crtIcons = {
+    folder: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("path", { d: "M3 5h6l2 2h10v12H3z" }),
+      React.createElement("path", { d: "M3 9h18" })
+    ),
+    art: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16 }),
+      React.createElement("path", { d: "M3 16l5-5 4 4 3-3 6 4" }),
+      React.createElement("circle", { cx: 8.5, cy: 8.5, r: 1.5 })
+    ),
+    scroll: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("path", { d: "M6 3h10l4 4v14H6z" }),
+      React.createElement("path", { d: "M16 3v4h4M9 11h8M9 15h8M9 19h5" })
+    ),
+    activity: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16 }),
+      React.createElement("path", { d: "M6 13h3l2-5 3 8 2-3h2" })
+    ),
+    terminal: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("rect", { x: 3, y: 4, width: 18, height: 16 }),
+      React.createElement("path", { d: "M7 9l4 3-4 3M12 15h5" })
+    ),
+    swords: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("path", { d: "M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" }),
+      React.createElement("path", { d: "M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2" })
+    ),
+    user: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("rect", { x: 3, y: 3, width: 18, height: 18 }),
+      React.createElement("circle", { cx: 12, cy: 10, r: 3 }),
+      React.createElement("path", { d: "M7 19c0-2.8 2.2-4 5-4s5 1.2 5 4" })
+    ),
+    mail: React.createElement("svg", { className: "w-8 h-8 stroke-[#cba05c] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "square" },
+      React.createElement("rect", { x: 3, y: 5, width: 18, height: 14 }),
+      React.createElement("path", { d: "M3 6l9 7 9-7" })
+    )
+  };
+
   const desktopIcons = [
     { id: 'projects', label: 'Projects.exe', icon: 'folder', tag: 'Featured' },
     { id: 'visuals', label: 'PixelArt.bmp', icon: 'art', tag: '16-Bit' },
@@ -1307,14 +1344,14 @@ function GhostOSWorkstation() {
           // IF NO WINDOW IS OPEN: Show Desktop Icons & Wallpaper (Like Milo Varga CRT)
           React.createElement("div", { className: "w-full h-full flex flex-col justify-between py-2" },
             // Left Desktop Icons Grid
-            React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3 mb-6" },
+            React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 mb-6" },
               desktopIcons.map((icon) =>
                 React.createElement("button", {
                   key: icon.id,
                   onClick: () => openApp(icon.id),
-                  className: "flex flex-col items-center justify-center p-3 rounded-xl border border-transparent hover:border-[#cba05c]/40 hover:bg-[#cba05c]/10 transition-all group text-center cursor-pointer"
+                  className: "flex flex-col items-center justify-center p-2.5 rounded-xl border border-transparent hover:border-[#cba05c]/40 hover:bg-[#cba05c]/10 transition-all group text-center cursor-pointer"
                 },
-                  React.createElement("span", { className: "text-2xl sm:text-3xl mb-1.5 group-hover:scale-110 transition-transform filter drop-shadow-[0_0_8px_rgba(255,179,0,0.5)]" }, icon.icon),
+                  React.createElement("div", { className: "mb-2 group-hover:scale-110 transition-transform filter drop-shadow-[0_0_8px_rgba(203,160,92,0.45)] flex items-center justify-center" }, crtIcons[icon.icon]),
                   React.createElement("span", { className: "font-mono font-bold text-[11px] text-[#cba05c] group-hover:text-white" }, icon.label),
                   React.createElement("span", { className: "text-[9px] text-[#d49a74] mt-0.5 opacity-80" }, icon.tag)
                 )
