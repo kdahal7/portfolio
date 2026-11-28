@@ -505,21 +505,91 @@ function Navbar() {
 
 // Main Hero & Two-Column Profile Dock Section
 function HeroSection() {
-  return React.createElement("section", {
-    className: "pt-28 pb-16 px-6 max-w-6xl mx-auto relative z-20"
-  },
-    React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-10 items-start" },
+  const [bgIndex, setBgIndex] = useState(0);
 
-      // LEFT COLUMN: Sticky Profile Identity Card (From Aaabad Ahmed reference)
+  const heroScenes = [
+    {
+      id: "crimson_moon",
+      title: "Crimson Moon Pagoda",
+      src: "assets/pixel/crimson_moon_pagoda.jpg"
+    },
+    {
+      id: "sakura_castle",
+      title: "Sakura Blossom Castle",
+      src: "assets/pixel/samurai_sakura_pixel.png"
+    },
+    {
+      id: "purple_mist",
+      title: "Purple Mist Summit",
+      src: "assets/pixel/samurai_purple_mist_pixel.png"
+    },
+    {
+      id: "turquoise_peaks",
+      title: "Turquoise Temple Peaks",
+      src: "assets/pixel/turquoise_temple_peaks.jpg"
+    }
+  ];
+
+  // Automatic image photo change every 4.5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setBgIndex(prev => (prev + 1) % heroScenes.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
+
+  return React.createElement("section", {
+    id: "hero",
+    className: "pt-28 pb-20 px-6 relative z-20 overflow-hidden border-b border-white/5"
+  },
+    // AUTO-CHANGING FULL-HEADER PIXEL ART SAMURAI BACKDROP
+    React.createElement("div", { className: "absolute inset-0 z-0 pointer-events-none select-none overflow-hidden" },
+      heroScenes.map((scene, idx) =>
+        React.createElement("img", {
+          key: scene.id,
+          src: scene.src,
+          alt: scene.title,
+          style: { imageRendering: "pixelated" },
+          className: `absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
+            bgIndex === idx ? 'opacity-40 scale-105' : 'opacity-0 scale-100'
+          }`
+        })
+      ),
+      // Gradient Scrim for Crisp Typography Legibility
       React.createElement("div", {
-        className: "lg:col-span-5 bg-[#181a22] border border-white/10 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden"
+        className: "absolute inset-0 bg-gradient-to-b from-[#131418]/75 via-[#131418]/55 to-[#131418]"
+      }),
+      React.createElement("div", {
+        className: "absolute inset-0 bg-gradient-to-r from-[#131418]/80 via-transparent to-[#131418]/80"
+      })
+    ),
+
+    React.createElement("div", { className: "max-w-6xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start" },
+
+      // LEFT COLUMN: Sticky Profile Identity Card with Auto-Changing Backdrop
+      React.createElement("div", {
+        className: "lg:col-span-5 bg-[#181a22]/90 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden"
       },
-        // Profile Image / Avatar Frame with Warm Orange Gradient Box
+        // Profile Image / Avatar Frame with Auto-Changing Pixel Art Landscape Behind
         React.createElement("div", {
-          className: "relative w-full aspect-[4/3] rounded-2xl bg-[#181b26] border border-white/5 p-4 flex flex-col items-center justify-center overflow-hidden mb-6 group cursor-pointer"
+          className: "relative w-full aspect-[4/3] rounded-2xl bg-[#181b26] border border-white/10 p-4 flex flex-col items-center justify-center overflow-hidden mb-6 group cursor-pointer"
         },
+          // Auto-changing mini backdrop inside card header
+          heroScenes.map((scene, idx) =>
+            React.createElement("img", {
+              key: "card-" + scene.id,
+              src: scene.src,
+              alt: scene.title,
+              style: { imageRendering: "pixelated" },
+              className: `absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                bgIndex === idx ? 'opacity-55' : 'opacity-0'
+              }`
+            })
+          ),
+          React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-[#131418]/90 via-[#131418]/35 to-black/30 pointer-events-none" }),
+
           React.createElement("div", {
-            className: "w-32 h-32 rounded-2xl bg-gradient-to-tr from-[#c87948] via-[#b56839] to-[#d49a74] p-[2px] shadow-xl mb-3 overflow-hidden"
+            className: "relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-tr from-[#c87948] via-[#b56839] to-[#d49a74] p-[2px] shadow-2xl mb-3 overflow-hidden"
           },
             React.createElement("img", {
               src: "assets/jin_ghost_mask.jpg",
@@ -528,9 +598,9 @@ function HeroSection() {
             })
           ),
           React.createElement("div", {
-            className: "inline-flex items-center gap-1.5 bg-[#131418] border border-white/10 px-3 py-1 rounded-full text-[11px] font-mono text-gray-300"
+            className: "relative z-10 inline-flex items-center gap-1.5 bg-[#131418]/90 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-[11px] font-mono text-gray-200"
           },
-            React.createElement("span", { className: "w-2 h-2 rounded-full bg-emerald-400" }),
+            React.createElement("span", { className: "w-2 h-2 rounded-full bg-emerald-400 animate-pulse" }),
             React.createElement("span", null, "Available for Software Roles")
           )
         ),
@@ -572,19 +642,37 @@ function HeroSection() {
       // RIGHT COLUMN: Bold Editorial Typography + Metrics
       React.createElement("div", { className: "lg:col-span-7 flex flex-col justify-between pt-2" },
         React.createElement("div", null,
-          React.createElement("div", { className: "inline-flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full text-xs font-mono text-gray-300 mb-6" },
-            React.createElement("span", { className: "text-[#c87948] flex items-center" }, Icons.star),
-            React.createElement("span", null, "15.8k stars Open Source Contributor (Rust & TypeScript)"),
-            React.createElement("span", { className: "text-gray-500" }, "→")
+          React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 mb-6" },
+            React.createElement("div", { className: "inline-flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/10 px-3.5 py-1.5 rounded-full text-xs font-mono text-gray-200" },
+              React.createElement("span", { className: "text-[#c87948] flex items-center" }, Icons.star),
+              React.createElement("span", null, "15.8k stars Open Source Contributor (Rust & TypeScript)")
+            ),
+            // Live Auto-Changing Scene Pill
+            React.createElement("div", { className: "inline-flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full text-[11px] font-mono text-[#d49a74]" },
+              React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-[#c87948] animate-ping" }),
+              React.createElement("span", null, heroScenes[bgIndex].title),
+              React.createElement("div", { className: "flex gap-1 ml-1" },
+                heroScenes.map((_, i) =>
+                  React.createElement("button", {
+                    key: i,
+                    onClick: () => setBgIndex(i),
+                    className: `h-1.5 rounded-full transition-all cursor-pointer ${
+                      bgIndex === i ? 'w-4 bg-[#c87948]' : 'w-1.5 bg-white/30 hover:bg-white/60'
+                    }`,
+                    title: heroScenes[i].title
+                  })
+                )
+              )
+            )
           ),
 
           // Main Headline with Subtle Background Watermark
           React.createElement("div", { className: "relative mb-6" },
             React.createElement("div", {
-              className: "absolute -top-8 left-0 text-7xl sm:text-8xl font-display font-extrabold text-white/[0.03] select-none pointer-events-none uppercase tracking-tighter"
+              className: "absolute -top-8 left-0 text-7xl sm:text-8xl font-display font-extrabold text-white/[0.04] select-none pointer-events-none uppercase tracking-tighter"
             }, "SYSTEMS"),
             React.createElement("h1", {
-              className: "font-display text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.1] relative z-10"
+              className: "font-display text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.1] relative z-10 drop-shadow-lg"
             },
               "SOFTWARE ",
               React.createElement("br"),
@@ -594,13 +682,13 @@ function HeroSection() {
             )
           ),
 
-          React.createElement("p", { className: "text-gray-400 text-sm sm:text-base leading-relaxed mb-8 max-w-xl" },
+          React.createElement("p", { className: "text-gray-200 text-sm sm:text-base leading-relaxed mb-8 max-w-xl drop-shadow" },
             "Focused on writing clean code for distributed architectures, low-latency AI retrieval systems, and foundational tools. From solving hook collisions in Rust's ai-memory to deep-sea oceanographic telemetry for the Ministry of Earth Sciences."
           ),
 
           // Verified Metrics Grid (Clean high-contrast cards)
           React.createElement("div", {
-            className: "grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#181a22] border border-white/10 mb-8"
+            className: "grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#181a22]/90 backdrop-blur-md border border-white/10 mb-8 shadow-xl"
           },
             [
               { label: "LeetCode Solved", val: "+416" },
@@ -630,11 +718,149 @@ function HeroSection() {
             ),
             React.createElement("a", {
               href: "#terminal",
-              className: "bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-mono text-xs px-6 py-3.5 rounded-xl transition-all flex items-center gap-2"
+              className: "bg-black/50 backdrop-blur-md hover:bg-white/10 border border-white/15 text-gray-200 font-mono text-xs px-6 py-3.5 rounded-xl transition-all flex items-center gap-2"
             },
               React.createElement("span", { className: "flex items-center text-[#c87948]" }, Icons.swords),
               React.createElement("span", null, "LAUNCH GHOST_OS")
             )
+          )
+        )
+      )
+    )
+  );
+}
+
+// Main Body Auto-Changing Feudal Pixel Showcase (Right below Hero / in Main Body)
+function FeudalPixelShowcaseSection() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const scenes = [
+    {
+      id: "crimson_moon",
+      title: "Crimson Moon Pagoda",
+      tag: "16-Bit Pixel Art // Feudal Night",
+      desc: "Moonlit pagoda village reflecting across tranquil waters beneath a giant crimson full moon.",
+      src: "assets/pixel/crimson_moon_pagoda.jpg"
+    },
+    {
+      id: "sakura_castle",
+      title: "Sakura Blossom Castle",
+      tag: "16-Bit Pixel Edit // Alireza Ravayi",
+      desc: "Lone samurai under blooming pink sakura cherry blossom on golden autumn hills overlooking an ancient fortress.",
+      src: "assets/pixel/samurai_sakura_pixel.png"
+    },
+    {
+      id: "purple_mist",
+      title: "Purple Mist Summit",
+      tag: "Minecraft-Style Retro Horizon",
+      desc: "Silhouetted kasa-hat wanderer gazing across ethereal violet mountain tiers and distant migrating birds.",
+      src: "assets/pixel/samurai_purple_mist_pixel.png"
+    },
+    {
+      id: "turquoise_peaks",
+      title: "Turquoise Temple Peaks",
+      tag: "16-Bit Retro // Alpine Sanctuary",
+      desc: "Traditional multi-tiered Japanese sanctuary framed by sakura blossoms and towering snow-capped peaks.",
+      src: "assets/pixel/turquoise_temple_peaks.jpg"
+    }
+  ];
+
+  // Auto-cycle every 4 seconds unless hovered
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIdx(prev => (prev + 1) % scenes.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const current = scenes[activeIdx];
+
+  return React.createElement("section", {
+    id: "pixel-chronicles",
+    className: "py-16 px-4 sm:px-6 max-w-6xl mx-auto relative z-20 select-none"
+  },
+    React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6" },
+      React.createElement("div", null,
+        React.createElement("span", { className: "font-mono text-xs text-[#c87948] tracking-widest uppercase block mb-1" },
+          "ATMOSPHERIC PIXEL CHRONICLES // AUTO-CYCLING"
+        ),
+        React.createElement("h2", { className: "font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight" },
+          "Feudal Samurai Vistas"
+        )
+      ),
+      React.createElement("div", { className: "flex items-center gap-2 text-xs font-mono text-gray-400" },
+        React.createElement("span", { className: `w-2 h-2 rounded-full ${isPaused ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}` }),
+        React.createElement("span", null, isPaused ? "Paused on hover" : "Auto-changing every 4s")
+      )
+    ),
+
+    // Main Auto-Changing Widescreen Stage
+    React.createElement("div", {
+      className: "relative w-full h-[260px] sm:h-[380px] md:h-[440px] rounded-3xl overflow-hidden border border-white/15 bg-[#141620] shadow-2xl mb-5 group",
+      onMouseEnter: () => setIsPaused(true),
+      onMouseLeave: () => setIsPaused(false)
+    },
+      scenes.map((scene, idx) =>
+        React.createElement("img", {
+          key: scene.id,
+          src: scene.src,
+          alt: scene.title,
+          style: { imageRendering: "pixelated" },
+          className: `absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+            activeIdx === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+          }`
+        })
+      ),
+
+      // Subtle Gradient Overlay at Bottom
+      React.createElement("div", {
+        className: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none"
+      }),
+
+      // Overlay Caption
+      React.createElement("div", { className: "absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 z-10 pointer-events-none" },
+        React.createElement("div", null,
+          React.createElement("span", { className: "inline-block text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[#d49a74] mb-2" },
+            current.tag
+          ),
+          React.createElement("h3", { className: "font-display text-xl sm:text-2xl font-bold text-white leading-tight" },
+            current.title
+          ),
+          React.createElement("p", { className: "text-xs sm:text-sm text-gray-300 max-w-xl mt-1" },
+            current.desc
+          )
+        ),
+        React.createElement("div", { className: "font-mono text-xs text-white/60 bg-black/60 px-3 py-1 rounded-full border border-white/10 self-start sm:self-end" },
+          `0${activeIdx + 1} / 0${scenes.length}`
+        )
+      )
+    ),
+
+    // 4 Visible Thumbnail Cards Below (All 4 Images Always Visible)
+    React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" },
+      scenes.map((s, idx) =>
+        React.createElement("button", {
+          key: s.id,
+          onClick: () => setActiveIdx(idx),
+          className: `group relative rounded-2xl overflow-hidden border text-left transition-all duration-300 cursor-pointer ${
+            activeIdx === idx
+              ? 'border-[#c87948] ring-2 ring-[#c87948]/40 shadow-[0_0_20px_rgba(200,121,72,0.3)] scale-[1.02]'
+              : 'border-white/10 hover:border-white/30 opacity-75 hover:opacity-100'
+          }`
+        },
+          React.createElement("div", { className: "h-24 sm:h-28 w-full overflow-hidden relative" },
+            React.createElement("img", {
+              src: s.src,
+              alt: s.title,
+              style: { imageRendering: "pixelated" },
+              className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            }),
+            React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" }),
+            React.createElement("span", {
+              className: "absolute bottom-2 left-2.5 right-2.5 text-xs font-display font-bold text-white truncate"
+            }, s.title)
           )
         )
       )
@@ -2586,34 +2812,6 @@ function ContactSection() {
 
 // Framer-Inspired Reveal Footer with Pixel-Art Samurai Panoramic Landscapes
 function RevealFooter() {
-  const [activeScene, setActiveScene] = useState(0);
-
-  const scenes = [
-    {
-      id: "sakura",
-      title: "Sakura Blossom Castle",
-      tag: "16-Bit Pixel Edit // Alireza Ravayi",
-      desc: "Lone samurai under blooming pink sakura cherry blossom on golden autumn hills overlooking an ancient castle.",
-      image: "assets/pixel/samurai_sakura_pixel.png"
-    },
-    {
-      id: "purple_mist",
-      title: "Purple Mist Summit",
-      tag: "Minecraft-Style Retro Horizon",
-      desc: "Silhouetted wanderer against ethereal violet mountain tiers and distant migrating birds.",
-      image: "assets/pixel/samurai_purple_mist_pixel.png"
-    },
-    {
-      id: "twilight",
-      title: "Twilit Citadel Panorama",
-      tag: "Ghost of Tsushima 16-Bit",
-      desc: "Kasa-hat ronin overlooking a cliffside pagoda castle across misty twilight waters.",
-      image: "assets/pixel/samurai_reveal_footer_pano.png"
-    }
-  ];
-
-  const current = scenes[activeScene];
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -2649,11 +2847,11 @@ function RevealFooter() {
             React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "EXPLORE"),
             [
               { name: "Home", href: "#hero" },
-              { name: "Sakai OS CRT", href: "#sakai-os" },
+              { name: "Pixel Vistas", href: "#pixel-chronicles" },
+              { name: "Sakai OS CRT", href: "#terminal" },
               { name: "Samurai Duel", href: "#duel-section" },
               { name: "3D Projects", href: "#projects" },
-              { name: "LeetCode (416 Solved)", href: "#leetcode" },
-              { name: "Tech Matrix", href: "#skills" }
+              { name: "LeetCode (416 Solved)", href: "#leetcode" }
             ].map((link, idx) =>
               React.createElement("a", {
                 key: idx,
@@ -2667,8 +2865,8 @@ function RevealFooter() {
           React.createElement("div", { className: "flex flex-col gap-3" },
             React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "DISPATCH"),
             [
-              { name: "GitHub ->", href: "https://github.com/KaushalDahal" },
-              { name: "LinkedIn ->", href: "https://linkedin.com/in/kaushaldahal" },
+              { name: "GitHub ->", href: "https://github.com/kdahal7" },
+              { name: "LinkedIn ->", href: "https://linkedin.com/in/kaushal-dahal-921371293/" },
               { name: "LeetCode Profile ->", href: "https://leetcode.com/u/GV2023006226/" },
               { name: "Email Direct ->", href: "mailto:kaushaldahal1122@gmail.com" },
               { name: "Upstream PR #422 ->", href: "https://github.com/akitaonrails/ai-memory/pull/422" }
@@ -2685,57 +2883,8 @@ function RevealFooter() {
         )
       ),
 
-      // PROMINENT 3-CARD VISUAL GALLERY: ALL 3 PIXEL ART IMAGES SIMULTANEOUSLY VISIBLE
-      React.createElement("div", { className: "pt-8 pb-4" },
-        React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6" },
-          React.createElement("div", { className: "flex items-center gap-2" },
-            React.createElement("span", { className: "font-mono text-xs uppercase tracking-widest text-[#c87948] font-semibold" }, "FEUDAL PIXEL GALLERY // 16-BIT CHRONICLES"),
-            React.createElement("span", { className: "text-white/40 text-xs font-mono" }, "— All 3 Scenes Displayed")
-          ),
-          React.createElement("span", { className: "text-xs font-mono text-gray-400" }, "Click any artwork to focus panorama below")
-        ),
-
-        // 3 Visible Image Cards Grid
-        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" },
-          scenes.map((s, idx) =>
-            React.createElement("div", {
-              key: s.id,
-              onClick: () => setActiveScene(idx),
-              className: `group relative rounded-2xl overflow-hidden border cursor-pointer transition-all duration-300 ${
-                activeScene === idx
-                  ? 'border-[#c87948] ring-2 ring-[#c87948]/40 shadow-[0_0_30px_rgba(200,121,72,0.35)] scale-[1.02] bg-[#1a1d28]'
-                  : 'border-white/10 hover:border-white/30 bg-[#141620]'
-              }`
-            },
-              // Card Image (Always Visible!)
-              React.createElement("div", { className: "h-52 sm:h-56 w-full overflow-hidden relative" },
-                React.createElement("img", {
-                  src: s.image,
-                  alt: s.title,
-                  style: { imageRendering: "pixelated" },
-                  className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                }),
-                React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" }),
-                React.createElement("span", {
-                  className: "absolute top-3 left-3 text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[#d49a74]"
-                }, s.tag),
-                activeScene === idx && React.createElement("span", {
-                  className: "absolute top-3 right-3 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#c87948] text-white font-bold"
-                }, "ACTIVE")
-              ),
-
-              // Card Metadata
-              React.createElement("div", { className: "p-4 bg-[#141620]" },
-                React.createElement("h4", { className: "font-display font-bold text-white text-base mb-1.5 group-hover:text-[#c87948] transition-colors" }, s.title),
-                React.createElement("p", { className: "text-xs text-gray-300 font-sans leading-relaxed" }, s.desc)
-              )
-            )
-          )
-        )
-      ),
-
       // Bottom Bar: Copyright & Back To Top
-      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-6 border-t border-white/10 text-xs font-mono text-gray-500" },
+      React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 py-6 text-xs font-mono text-gray-500" },
         React.createElement("div", { className: "flex items-center gap-2" },
           React.createElement("span", { className: "text-white/80 font-medium" }, "Kaushal Dahal"),
           React.createElement("span", null, "•"),
@@ -2753,40 +2902,22 @@ function RevealFooter() {
       )
     ),
 
-    // Full-Bleed Panoramic Pixel-Art Landscape Stage (Framer Reveal Footer Visual)
+    // Clean Panoramic Base Image (Framer Reveal Footer Style)
     React.createElement("div", {
-      className: "relative w-full h-[280px] sm:h-[380px] md:h-[460px] overflow-hidden group mt-4"
+      className: "relative w-full h-[240px] sm:h-[320px] md:h-[380px] overflow-hidden group mt-2"
     },
-      // Gradient Vignette Blending Landscape into Dark Charcoal Theme
       React.createElement("div", {
         className: "absolute inset-0 bg-gradient-to-b from-[#0e1017] via-transparent to-black/60 pointer-events-none z-10"
       }),
-
-      // Ambient Corner Vignettes
       React.createElement("div", {
-        className: "absolute inset-0 bg-gradient-to-r from-[#0e1017]/80 via-transparent to-[#0e1017]/80 pointer-events-none z-10"
+        className: "absolute inset-0 bg-gradient-to-r from-[#0e1017]/75 via-transparent to-[#0e1017]/75 pointer-events-none z-10"
       }),
-
-      // Crisp 16-Bit Pixel Art Landscape Image
       React.createElement("img", {
-        key: current.id,
-        src: current.image,
-        alt: current.title,
-        style: {
-          imageRendering: "pixelated"
-        },
+        src: "assets/pixel/crimson_moon_pagoda.jpg",
+        alt: "Crimson Moon Pagoda Panorama",
+        style: { imageRendering: "pixelated" },
         className: "w-full h-full object-cover object-bottom select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-      }),
-
-      // Floating Scene Badge at Bottom Center
-      React.createElement("div", {
-        className: "absolute bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-mono text-gray-300 pointer-events-none flex items-center gap-2"
-      },
-        React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-[#c87948]" }),
-        React.createElement("span", { className: "text-white font-medium" }, current.title),
-        React.createElement("span", { className: "text-gray-500" }, "—"),
-        React.createElement("span", { className: "text-[#d49a74]" }, current.desc)
-      )
+      })
     )
   );
 }
@@ -2929,6 +3060,7 @@ function App() {
     React.createElement(Navbar),
     React.createElement("main", { className: "w-full" },
       React.createElement(HeroSection),
+      React.createElement(FeudalPixelShowcaseSection),
       React.createElement(GhostOSWorkstation),
       React.createElement(SamuraiDuelSection),
       React.createElement(ProjectsSection),
