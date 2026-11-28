@@ -514,19 +514,14 @@ function HeroSection() {
       src: "assets/pixel/crimson_moon_pagoda.jpg"
     },
     {
-      id: "sakura_castle",
-      title: "Sakura Blossom Castle",
-      src: "assets/pixel/samurai_sakura_pixel.png"
-    },
-    {
-      id: "purple_mist",
-      title: "Purple Mist Summit",
-      src: "assets/pixel/samurai_purple_mist_pixel.png"
-    },
-    {
       id: "turquoise_peaks",
       title: "Turquoise Temple Peaks",
       src: "assets/pixel/turquoise_temple_peaks.jpg"
+    },
+    {
+      id: "twilight_citadel",
+      title: "Twilit Citadel Panorama",
+      src: "assets/pixel/samurai_reveal_footer_pano.png"
     }
   ];
 
@@ -744,25 +739,18 @@ function FeudalPixelShowcaseSection() {
       src: "assets/pixel/crimson_moon_pagoda.jpg"
     },
     {
-      id: "sakura_castle",
-      title: "Sakura Blossom Castle",
-      tag: "16-Bit Pixel Edit // Alireza Ravayi",
-      desc: "Lone samurai under blooming pink sakura cherry blossom on golden autumn hills overlooking an ancient fortress.",
-      src: "assets/pixel/samurai_sakura_pixel.png"
-    },
-    {
-      id: "purple_mist",
-      title: "Purple Mist Summit",
-      tag: "Minecraft-Style Retro Horizon",
-      desc: "Silhouetted kasa-hat wanderer gazing across ethereal violet mountain tiers and distant migrating birds.",
-      src: "assets/pixel/samurai_purple_mist_pixel.png"
-    },
-    {
       id: "turquoise_peaks",
       title: "Turquoise Temple Peaks",
       tag: "16-Bit Retro // Alpine Sanctuary",
       desc: "Traditional multi-tiered Japanese sanctuary framed by sakura blossoms and towering snow-capped peaks.",
       src: "assets/pixel/turquoise_temple_peaks.jpg"
+    },
+    {
+      id: "twilight_citadel",
+      title: "Twilit Citadel Panorama",
+      tag: "Ghost of Tsushima 16-Bit",
+      desc: "Kasa-hat ronin overlooking a cliffside pagoda castle across misty twilight waters.",
+      src: "assets/pixel/samurai_reveal_footer_pano.png"
     }
   ];
 
@@ -779,7 +767,7 @@ function FeudalPixelShowcaseSection() {
 
   return React.createElement("section", {
     id: "pixel-chronicles",
-    className: "py-16 px-4 sm:px-6 max-w-6xl mx-auto relative z-20 select-none"
+    className: "py-14 px-4 sm:px-6 max-w-6xl mx-auto relative z-20 select-none"
   },
     React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6" },
       React.createElement("div", null,
@@ -796,9 +784,9 @@ function FeudalPixelShowcaseSection() {
       )
     ),
 
-    // Main Auto-Changing Widescreen Stage
+    // Main Auto-Changing Widescreen Stage (Clean, no thumbnail bar below)
     React.createElement("div", {
-      className: "relative w-full h-[260px] sm:h-[380px] md:h-[440px] rounded-3xl overflow-hidden border border-white/15 bg-[#141620] shadow-2xl mb-5 group",
+      className: "relative w-full h-[260px] sm:h-[380px] md:h-[440px] rounded-3xl overflow-hidden border border-white/15 bg-[#141620] shadow-2xl group",
       onMouseEnter: () => setIsPaused(true),
       onMouseLeave: () => setIsPaused(false)
     },
@@ -834,34 +822,6 @@ function FeudalPixelShowcaseSection() {
         ),
         React.createElement("div", { className: "font-mono text-xs text-white/60 bg-black/60 px-3 py-1 rounded-full border border-white/10 self-start sm:self-end" },
           `0${activeIdx + 1} / 0${scenes.length}`
-        )
-      )
-    ),
-
-    // 4 Visible Thumbnail Cards Below (All 4 Images Always Visible)
-    React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" },
-      scenes.map((s, idx) =>
-        React.createElement("button", {
-          key: s.id,
-          onClick: () => setActiveIdx(idx),
-          className: `group relative rounded-2xl overflow-hidden border text-left transition-all duration-300 cursor-pointer ${
-            activeIdx === idx
-              ? 'border-[#c87948] ring-2 ring-[#c87948]/40 shadow-[0_0_20px_rgba(200,121,72,0.3)] scale-[1.02]'
-              : 'border-white/10 hover:border-white/30 opacity-75 hover:opacity-100'
-          }`
-        },
-          React.createElement("div", { className: "h-24 sm:h-28 w-full overflow-hidden relative" },
-            React.createElement("img", {
-              src: s.src,
-              alt: s.title,
-              style: { imageRendering: "pixelated" },
-              className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            }),
-            React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" }),
-            React.createElement("span", {
-              className: "absolute bottom-2 left-2.5 right-2.5 text-xs font-display font-bold text-white truncate"
-            }, s.title)
-          )
         )
       )
     )
@@ -1095,16 +1055,16 @@ function GhostOSWorkstation() {
                 React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
                   [
                     {
-                      title: "Sakura Blossom Castle",
-                      tag: "16-Bit Pixel Art // Feudal Japan",
-                      src: "assets/pixel/samurai_sakura_pixel.png",
-                      desc: "Lone samurai standing under blooming pink sakura cherry blossom on golden autumn hills overlooking ancient pagoda castle."
+                      title: "Crimson Moon Pagoda",
+                      tag: "16-Bit Pixel Art // Feudal Night",
+                      src: "assets/pixel/crimson_moon_pagoda.jpg",
+                      desc: "Moonlit pagoda village reflecting across tranquil waters beneath a giant crimson full moon."
                     },
                     {
-                      title: "Purple Mist Summit",
-                      tag: "16-Bit Pixel Art // Lone Ronin",
-                      src: "assets/pixel/samurai_purple_mist_pixel.png",
-                      desc: "Silhouetted kasa-hat wanderer gazing out across ethereal violet mountain tiers and distant migrating birds."
+                      title: "Turquoise Temple Peaks",
+                      tag: "16-Bit Retro // Alpine Sanctuary",
+                      src: "assets/pixel/turquoise_temple_peaks.jpg",
+                      desc: "Traditional multi-tiered Japanese sanctuary framed by sakura blossoms and towering snow-capped peaks."
                     }
                   ].map((pImg, idx) =>
                     React.createElement("div", {
@@ -1734,26 +1694,26 @@ function ProjectsSection() {
       link: "https://github.com/akitaonrails/ai-memory/pull/422"
     },
     {
-      id: "sakura_pixel",
-      title: "Sakura Blossom Castle",
+      id: "crimson_moon_pixel",
+      title: "Crimson Moon Pagoda",
       number: "08",
-      category: "16-Bit Pixel Art // Feudal Japan",
+      category: "16-Bit Pixel Art // Feudal Night",
       date: "2026",
-      image: "assets/pixel/samurai_sakura_pixel.png",
-      desc: "Retro 16-bit pixel edit of lone samurai standing under blooming pink sakura cherry blossom on golden autumn hills overlooking an ancient castle.",
-      stack: ["16-Bit Pixel Art", "Minecraft Aesthetic", "Retro RPG", "Feudal Japan"],
-      link: "#reveal-footer"
+      image: "assets/pixel/crimson_moon_pagoda.jpg",
+      desc: "Moonlit pagoda village reflecting across tranquil waters beneath a giant crimson full moon.",
+      stack: ["16-Bit Pixel Art", "Crimson Moon", "Feudal Night", "Retro Art"],
+      link: "#pixel-chronicles"
     },
     {
-      id: "purple_mist_pixel",
-      title: "Purple Mist Summit",
+      id: "turquoise_peaks_pixel",
+      title: "Turquoise Temple Peaks",
       number: "09",
-      category: "16-Bit Pixel Art // Lone Ronin",
+      category: "16-Bit Retro // Alpine Sanctuary",
       date: "2026",
-      image: "assets/pixel/samurai_purple_mist_pixel.png",
-      desc: "Pixel art composition of silhouetted kasa-hat wanderer gazing out across ethereal violet mountain tiers and distant migrating birds.",
-      stack: ["16-Bit Pixel Art", "Atmospheric Vista", "Samurai Horizon", "Retro Gaming"],
-      link: "#reveal-footer"
+      image: "assets/pixel/turquoise_temple_peaks.jpg",
+      desc: "Traditional multi-tiered Japanese sanctuary framed by sakura blossoms and towering snow-capped peaks.",
+      stack: ["16-Bit Retro", "Alpine Temple", "Sakura Blossom", "Samurai Aesthetic"],
+      link: "#pixel-chronicles"
     },
     {
       id: "sumie",
