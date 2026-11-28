@@ -64,6 +64,176 @@ function playBladeSlashSound() {
   }
 }
 
+/* =====================================================================
+   CALM SAMURAI AMBIENT MUSIC & BAMBOO KEYSTROKE SYNTHESIZER
+   ===================================================================== */
+let samuraiBgmState = {
+  playing: false,
+  masterGain: null,
+  nodes: [],
+  pluckTimer: null
+};
+
+function playBambooKeySound() {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(760 + Math.random() * 90, now);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  } catch (e) {}
+}
+
+function startSamuraiMusic() {
+  try {
+    if (samuraiBgmState.playing) return true;
+    const ctx = getAudioContext();
+    if (!ctx) return false;
+    const now = ctx.currentTime;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(0.24, now + 1.8);
+    master.connect(ctx.destination);
+
+    // Warm Delay Echo Bus for Koto & Drone
+    const delay = ctx.createDelay(1.0);
+    delay.delayTime.setValueAtTime(0.42, now);
+    const feedback = ctx.createGain();
+    feedback.gain.setValueAtTime(0.32, now);
+    const delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = 'lowpass';
+    delayFilter.frequency.setValueAtTime(1400, now);
+    delay.connect(delayFilter);
+    delayFilter.connect(feedback);
+    feedback.connect(delay);
+    delayFilter.connect(master);
+
+    // 1. Deep Meditative Drone (D2 + A2)
+    const droneFilter = ctx.createBiquadFilter();
+    droneFilter.type = 'lowpass';
+    droneFilter.frequency.setValueAtTime(280, now);
+    const droneGain = ctx.createGain();
+    droneGain.gain.setValueAtTime(0.16, now);
+    droneFilter.connect(droneGain);
+    droneGain.connect(master);
+
+    const oscD = ctx.createOscillator();
+    oscD.type = 'sine';
+    oscD.frequency.setValueAtTime(73.42, now);
+    const oscA = ctx.createOscillator();
+    oscA.type = 'triangle';
+    oscA.frequency.setValueAtTime(110.0, now);
+    const oscAGain = ctx.createGain();
+    oscAGain.gain.setValueAtTime(0.35, now);
+    oscD.connect(droneFilter);
+    oscA.connect(oscAGain);
+    oscAGain.connect(droneFilter);
+    oscD.start(now);
+    oscA.start(now);
+
+    // 2. Soft Bamboo Mountain Wind Bed
+    const windLen = ctx.sampleRate * 3;
+    const windBuf = ctx.createBuffer(1, windLen, ctx.sampleRate);
+    const windData = windBuf.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < windLen; i++) {
+      const white = Math.random() * 2 - 1;
+      windData[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = windData[i];
+    }
+    const windSrc = ctx.createBufferSource();
+    windSrc.buffer = windBuf;
+    windSrc.loop = true;
+    const windFilter = ctx.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.setValueAtTime(240, now);
+    windFilter.Q.setValueAtTime(1.4, now);
+    const windGain = ctx.createGain();
+    windGain.gain.setValueAtTime(0.14, now);
+    windSrc.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(master);
+    windSrc.start(now);
+
+    // 3. Calm Japanese Hirajoshi Pentatonic Koto Plucks
+    const scale = [146.83, 155.56, 196.0, 220.0, 261.63, 293.66, 311.13, 392.0];
+    const playKotoNote = () => {
+      if (!samuraiBgmState.playing) return;
+      const t = ctx.currentTime;
+      const freq = scale[Math.floor(Math.random() * scale.length)];
+      const kotoOsc = ctx.createOscillator();
+      const kotoSub = ctx.createOscillator();
+      const kotoGain = ctx.createGain();
+      const kotoFilter = ctx.createBiquadFilter();
+
+      kotoOsc.type = 'triangle';
+      kotoOsc.frequency.setValueAtTime(freq, t);
+      kotoSub.type = 'sine';
+      kotoSub.frequency.setValueAtTime(freq * 2, t);
+
+      kotoFilter.type = 'lowpass';
+      kotoFilter.frequency.setValueAtTime(1900, t);
+      kotoFilter.frequency.exponentialRampToValueAtTime(420, t + 2.2);
+
+      kotoGain.gain.setValueAtTime(0.001, t);
+      kotoGain.gain.linearRampToValueAtTime(0.18, t + 0.025);
+      kotoGain.gain.exponentialRampToValueAtTime(0.0008, t + 2.6);
+
+      kotoOsc.connect(kotoFilter);
+      kotoSub.connect(kotoFilter);
+      kotoFilter.connect(kotoGain);
+      kotoGain.connect(master);
+      kotoGain.connect(delay);
+
+      kotoOsc.start(t);
+      kotoSub.start(t);
+      kotoOsc.stop(t + 2.7);
+      kotoSub.stop(t + 2.7);
+
+      samuraiBgmState.pluckTimer = setTimeout(playKotoNote, 2000 + Math.random() * 2000);
+    };
+
+    samuraiBgmState.playing = true;
+    samuraiBgmState.masterGain = master;
+    samuraiBgmState.nodes = [oscD, oscA, windSrc];
+    samuraiBgmState.pluckTimer = setTimeout(playKotoNote, 700);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function stopSamuraiMusic() {
+  try {
+    samuraiBgmState.playing = false;
+    if (samuraiBgmState.pluckTimer) {
+      clearTimeout(samuraiBgmState.pluckTimer);
+      samuraiBgmState.pluckTimer = null;
+    }
+    const ctx = getAudioContext();
+    if (samuraiBgmState.masterGain && ctx) {
+      const now = ctx.currentTime;
+      samuraiBgmState.masterGain.gain.cancelScheduledValues(now);
+      samuraiBgmState.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+    }
+    const oldNodes = samuraiBgmState.nodes;
+    samuraiBgmState.nodes = [];
+    setTimeout(() => {
+      oldNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+    }, 450);
+  } catch (e) {}
+}
+
 function triggerVisualSlash() {
   playBladeSlashSound();
   const overlay = document.getElementById('slash-overlay');
