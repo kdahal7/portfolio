@@ -1976,7 +1976,7 @@ function ProjectsSection() {
     setDragOffset(0);
   };
 
-  return React.createElement("section", { id: "projects", className: "py-20 px-4 sm:px-6 max-w-6xl mx-auto z-20 relative select-none" },
+  return React.createElement("section", { id: "projects", className: "py-20 px-4 sm:px-6 max-w-7xl mx-auto z-20 relative select-none" },
     // Section Header & View Mode Switcher
     React.createElement("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-4 mb-10" },
       React.createElement("div", { className: "text-center sm:text-left" },
@@ -2026,40 +2026,36 @@ function ProjectsSection() {
         className: "absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(200,121,72,0.1),transparent_70%)] pointer-events-none"
       }),
 
-      // 3D Perspective Panoramic Stage
+      // Panoramic Concave Curved Carousel Stage (Side-by-Side, Zero Overlap)
       React.createElement("div", {
-        className: "relative w-full h-[400px] sm:h-[440px] flex items-center justify-center",
+        className: "relative w-full h-[350px] sm:h-[390px] flex items-center justify-center overflow-hidden",
         style: {
-          perspective: "1300px",
+          perspective: "1400px",
           perspectiveOrigin: "50% 50%",
           transformStyle: "preserve-3d"
         }
       },
         projects.map((p, index) => {
-          // Compute shortest cyclic distance on the cylinder (-3 to +3)
+          // Compute shortest cyclic distance (-3 to +3)
           let delta = index - currentIndex;
           if (delta > total / 2) delta -= total;
           if (delta < -total / 2) delta += total;
 
-          // Limit visible cards in panoramic cylinder to [-3, 3] (7 cards visible across panoramic arc)
           const isVisible = Math.abs(delta) <= 3;
           if (!isVisible) return null;
 
           const isCenter = delta === 0;
 
-          // Panoramic 3D Cylinder Arc Mathematical Projection
-          const cardWidth = 260;
-          const radiusDepth = 220;
-          const angle = delta * 21; // degrees along the cylindrical curve
+          // Wide Concave Arc Projection: cards sit side-by-side with clear gaps
+          const arcRadius = 920;
+          const angle = delta * 16; // degrees along wide concave arc
           const angleRad = (angle * Math.PI) / 180;
 
-          const x = Math.sin(angleRad) * (cardWidth * 1.35) + (isDragging ? dragOffset * 0.4 : 0);
-          const z = (Math.cos(angleRad) - 1) * radiusDepth - Math.abs(delta) * 45;
-          const rotateY = -angle * 0.95;
-          const verticalDip = Math.abs(delta) * 8;
-          const scale = isCenter ? 1.05 : 1 - Math.abs(delta) * 0.07;
-          const opacity = isCenter ? 1 : 1 - Math.abs(delta) * 0.22;
-          const zIndex = 30 - Math.abs(delta) * 5;
+          const x = Math.sin(angleRad) * arcRadius + (isDragging ? dragOffset * 0.55 : 0);
+          const z = (1 - Math.cos(angleRad)) * 180;
+          const rotateY = -angle * 0.85;
+          const opacity = Math.abs(delta) === 3 ? 0.55 : 1;
+          const zIndex = 20 - Math.abs(delta);
 
           return React.createElement("div", {
             key: p.id,
@@ -2067,53 +2063,36 @@ function ProjectsSection() {
               if (!isCenter) setCurrentIndex(index);
               else setActiveModal(p);
             },
-            className: `absolute w-[240px] sm:w-[270px] h-[350px] sm:h-[390px] rounded-2xl overflow-hidden transition-all duration-300 select-none group cursor-pointer ${
-              isCenter 
-                ? 'border-2 border-[#c87948] shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_35px_rgba(200,121,72,0.35)]' 
-                : 'border border-white/10 hover:border-[#c87948]/60 shadow-xl brightness-90 hover:brightness-105'
+            className: `absolute w-[195px] sm:w-[215px] h-[275px] sm:h-[310px] rounded-2xl overflow-hidden transition-all duration-300 select-none group cursor-pointer ${
+              isCenter
+                ? 'border-2 border-[#c87948] shadow-[0_18px_40px_rgba(0,0,0,0.85)]'
+                : 'border border-white/10 hover:border-[#c87948]/70 shadow-lg'
             }`,
             style: {
-              transform: `translateX(${x}px) translateY(${verticalDip}px) translateZ(${z}px) rotateY(${rotateY}deg) scale(${scale})`,
+              transform: `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg)`,
               transformOrigin: "50% 50%",
               opacity: opacity,
               zIndex: zIndex,
               backfaceVisibility: "hidden"
             }
           },
-            // FULL CARD POSTER IMAGE (Framer CurvedCarousel Artwork)
+            // Full-Bleed Card Poster Image
             React.createElement("img", {
               src: p.image,
               alt: p.title,
               className: "w-full h-full object-cover pointer-events-none select-none group-hover:scale-105 transition-transform duration-500"
             }),
 
-            // Gradient Vignette Overlay for Crisp Legibility
+            // Clean Minimal Bottom Vignette (Title Left + Slide Number Right)
             React.createElement("div", {
-              className: "absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent flex flex-col justify-between p-5 pointer-events-none"
+              className: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent flex flex-col justify-end p-4 pointer-events-none"
             },
-              // Top Row: Category Pill & Year
-              React.createElement("div", { className: "flex justify-between items-center text-[10px] font-mono" },
-                React.createElement("span", { className: "bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[#d49a74] border border-white/10 truncate max-w-[170px]" },
-                  p.category
+              React.createElement("div", { className: "flex justify-between items-end gap-2" },
+                React.createElement("h3", { className: "font-display text-sm sm:text-base font-bold text-white leading-snug truncate" },
+                  p.title
                 ),
-                React.createElement("span", { className: "bg-black/60 backdrop-blur-md px-2 py-1 rounded-full text-white/80 border border-white/10" },
-                  p.date
-                )
-              ),
-
-              // Bottom Row: Title, Slide Number, and Stack Pills
-              React.createElement("div", null,
-                React.createElement("div", { className: "flex justify-between items-end mb-1" },
-                  React.createElement("h3", { className: "font-display text-base sm:text-lg font-bold text-white leading-tight drop-shadow-md" },
-                    p.title
-                  ),
-                  React.createElement("span", { className: "font-mono text-xs text-white/50 tracking-wider ml-2" },
-                    p.number
-                  )
-                ),
-                React.createElement("div", { className: "flex items-center justify-between text-[11px] font-mono text-[#cba05c] mt-1" },
-                  React.createElement("span", { className: "truncate" }, p.stack[0] + " • " + p.stack[1]),
-                  React.createElement("span", { className: "text-[#c87948] text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity" }, "Details →")
+                React.createElement("span", { className: "font-mono text-[11px] text-white/60 tracking-wider shrink-0" },
+                  p.number
                 )
               )
             )
