@@ -805,7 +805,7 @@ function GhostOSWorkstation() {
             React.createElement("span", { className: "font-bold tracking-widest text-[#cba05c]" }, "SAKAI_OS"),
             React.createElement("span", { className: "hidden sm:inline text-[#6E695F]" }, ":: GHOST OF TSUSHIMA TERMINAL")
           ),
-          React.createElement("span", { className: "font-mono text-[#5C5850]" },
+          React.createElement("span", { className: "font-mono text-[#A6A29A]" },
             activeWindow ? `Desktop / ${activeWindow.toUpperCase()}` : "Desktop / Home"
           )
         ),
@@ -878,8 +878,8 @@ function GhostOSWorkstation() {
                           className: "absolute top-2 left-2 text-[9px] font-mono px-2 py-0.5 rounded bg-black/80 text-[#d49a74] border border-[#cba05c]/30"
                         }, pImg.tag)
                       ),
-                      React.createElement("h4", { className: "font-bold text-[#1E1D1B] text-xs mb-1" }, pImg.title),
-                      React.createElement("p", { className: "text-[11px] text-[#5C5850] font-sans leading-relaxed" }, pImg.desc)
+                      React.createElement("h4", { className: "font-bold text-[#F3EFE4] text-xs mb-1" }, pImg.title),
+                      React.createElement("p", { className: "text-[11px] text-[#A6A29A] font-sans leading-relaxed" }, pImg.desc)
                     )
                   )
                 )
@@ -901,8 +901,8 @@ function GhostOSWorkstation() {
                       React.createElement("span", null, item.sub),
                       React.createElement("span", null, item.year)
                     ),
-                    React.createElement("h4", { className: "font-bold text-[#1E1D1B] text-sm mb-1 group-hover:text-[#cba05c] transition-colors" }, item.title),
-                    React.createElement("p", { className: "text-[11px] text-[#5C5850] mt-1 font-mono" }, item.stack)
+                    React.createElement("h4", { className: "font-bold text-[#F3EFE4] text-sm mb-1 group-hover:text-[#cba05c] transition-colors" }, item.title),
+                    React.createElement("p", { className: "text-[11px] text-[#A6A29A] mt-1 font-mono" }, item.stack)
                   )
                 )
               ),
@@ -915,11 +915,11 @@ function GhostOSWorkstation() {
                   { repo: "domoticz/domoticz", stars: "3.8k stars", lang: "C++", desc: "Corrected invalid %q format specifiers in WebServer and fixed telemetry unclosed parenthesis." }
                 ].map((pr, i) =>
                   React.createElement("div", { key: i, className: "border border-[#cba05c]/30 p-3.5 rounded-lg bg-black/40" },
-                    React.createElement("div", { className: "flex justify-between items-center text-xs font-bold text-[#1E1D1B]" },
+                    React.createElement("div", { className: "flex justify-between items-center text-xs font-bold text-[#F3EFE4]" },
                       React.createElement("span", null, pr.repo),
                       React.createElement("span", { className: "text-[#d49a74]" }, pr.stars, " • ", pr.lang)
                     ),
-                    React.createElement("p", { className: "text-[11px] text-[#5C5850] mt-1" }, pr.desc)
+                    React.createElement("p", { className: "text-[11px] text-[#A6A29A] mt-1" }, pr.desc)
                   )
                 )
               ),
@@ -927,27 +927,27 @@ function GhostOSWorkstation() {
               // 3. LeetCode Telemetry Window
               activeWindow === 'leetcode' && React.createElement("div", { className: "p-2 flex flex-col gap-4" },
                 React.createElement("div", { className: "flex justify-between items-center pb-2 border-b border-[#cba05c]/20" },
-                  React.createElement("span", { className: "text-sm font-bold text-[#1E1D1B]" }, "LEETCODE TELEMETRY: @GV2023006226"),
+                  React.createElement("span", { className: "text-sm font-bold text-[#F3EFE4]" }, "LEETCODE TELEMETRY: @GV2023006226"),
                   React.createElement("span", { className: "text-xs text-emerald-400 font-mono flex items-center gap-1.5" }, Icons.check, "416 / 4124 Solved")
                 ),
                 React.createElement("div", { className: "grid grid-cols-3 gap-3 text-center" },
                   React.createElement("div", { className: "border border-emerald-500/30 p-3 rounded bg-emerald-950/20" },
                     React.createElement("span", { className: "text-xs text-emerald-400 block font-bold" }, "Easy"),
-                    React.createElement("span", { className: "text-lg text-[#1E1D1B] font-bold" }, "179"),
-                    React.createElement("span", { className: "text-[10px] text-[#5C5850] block" }, "/ 978")
+                    React.createElement("span", { className: "text-lg text-[#F3EFE4] font-bold" }, "179"),
+                    React.createElement("span", { className: "text-[10px] text-[#A6A29A] block" }, "/ 978")
                   ),
                   React.createElement("div", { className: "border border-amber-500/30 p-3 rounded bg-amber-950/20" },
                     React.createElement("span", { className: "text-xs text-[#cba05c] block font-bold" }, "Medium"),
-                    React.createElement("span", { className: "text-lg text-[#1E1D1B] font-bold" }, "187"),
-                    React.createElement("span", { className: "text-[10px] text-[#5C5850] block" }, "/ 2152")
+                    React.createElement("span", { className: "text-lg text-[#F3EFE4] font-bold" }, "187"),
+                    React.createElement("span", { className: "text-[10px] text-[#A6A29A] block" }, "/ 2152")
                   ),
                   React.createElement("div", { className: "border border-rose-500/30 p-3 rounded bg-rose-950/20" },
                     React.createElement("span", { className: "text-xs text-rose-400 block font-bold" }, "Hard"),
-                    React.createElement("span", { className: "text-lg text-[#1E1D1B] font-bold" }, "50"),
-                    React.createElement("span", { className: "text-[10px] text-[#5C5850] block" }, "/ 994")
+                    React.createElement("span", { className: "text-lg text-[#F3EFE4] font-bold" }, "50"),
+                    React.createElement("span", { className: "text-[10px] text-[#A6A29A] block" }, "/ 994")
                   )
                 ),
-                React.createElement("div", { className: "text-[11px] text-[#5C5850] font-mono" },
+                React.createElement("div", { className: "text-[11px] text-[#A6A29A] font-mono" },
                   "Active streak state: 1 Problem Attempting • Rank telemetry verified on live API."
                 )
               ),
@@ -960,9 +960,9 @@ function GhostOSWorkstation() {
                 },
                   history.map((item, idx) => {
                     let color = "text-[#cba05c] whitespace-pre-wrap";
-                    if (item.type === 'sys') color = "text-[#5C5850] whitespace-pre-wrap";
+                    if (item.type === 'sys') color = "text-[#A6A29A] whitespace-pre-wrap";
                     if (item.type === 'telemetry') color = "text-[#d49a74] font-bold whitespace-pre-wrap";
-                    if (item.type === 'input') color = "text-[#1E1D1B] font-bold whitespace-pre-wrap";
+                    if (item.type === 'input') color = "text-[#F3EFE4] font-bold whitespace-pre-wrap";
                     return React.createElement("div", { key: idx, className: color }, item.text);
                   })
                 ),
@@ -1013,7 +1013,7 @@ function GhostOSWorkstation() {
                         }
                       },
                       placeholder: "Type 'neofetch', 'music', 'strike' (Tab autocompletes)...",
-                      className: "flex-1 bg-transparent text-[#1E1D1B] font-mono text-xs focus:outline-none"
+                      className: "flex-1 bg-transparent text-[#F3EFE4] font-mono text-xs focus:outline-none"
                     }),
                     React.createElement("button", {
                       type: "submit",
@@ -1025,25 +1025,25 @@ function GhostOSWorkstation() {
 
               // 5. Identity & About Window
               activeWindow === 'about' && React.createElement("div", { className: "flex flex-col gap-3 font-mono text-xs" },
-                React.createElement("h3", { className: "text-sm font-bold text-[#1E1D1B] pb-2 border-b border-[#cba05c]/20" }, "KAUSHAL DAHAL // ENGINEER IDENTITY"),
-                React.createElement("p", { className: "text-[#3D3A35] leading-relaxed" },
+                React.createElement("h3", { className: "text-sm font-bold text-[#F3EFE4] pb-2 border-b border-[#cba05c]/20" }, "KAUSHAL DAHAL // ENGINEER IDENTITY"),
+                React.createElement("p", { className: "text-[#E9DFC9] leading-relaxed" },
                   "B.Tech in Computer Science Engineering student at GITAM University (2023 - Present) with an 8.21 CGPA."
                 ),
-                React.createElement("p", { className: "text-[#3D3A35] leading-relaxed" },
+                React.createElement("p", { className: "text-[#E9DFC9] leading-relaxed" },
                   "Experience: AI-Assisted Web Developer Intern at Kshatriya Maunas Parivar (maunas.in). Resolved mobile carrier timeouts, CORS preflight routing, and multi-cloud deployment."
                 ),
-                React.createElement("div", { className: "p-3 bg-black/40 border border-[#cba05c]/20 rounded text-[11px] text-[#5C5850]" },
+                React.createElement("div", { className: "p-3 bg-black/40 border border-[#cba05c]/20 rounded text-[11px] text-[#A6A29A]" },
                   "Primary Focus: Low-latency distributed systems, AI retrieval engines, and systems programming in Rust and TypeScript."
                 )
               ),
 
               // 6. Contact & Dispatch Window
               activeWindow === 'contact' && React.createElement("div", { className: "flex flex-col gap-3" },
-                React.createElement("p", { className: "text-xs text-[#5C5850]" }, "Direct transmission channel to Kaushal Dahal:"),
+                React.createElement("p", { className: "text-xs text-[#A6A29A]" }, "Direct transmission channel to Kaushal Dahal:"),
                 React.createElement("div", { className: "flex flex-col gap-2 font-mono text-xs" },
                   React.createElement("a", {
                     href: "mailto:kaushaldahal1122@gmail.com",
-                    className: "p-2.5 rounded bg-black/40 border border-[#cba05c]/30 hover:border-[#cba05c] text-[#1E1D1B] flex justify-between items-center transition-colors"
+                    className: "p-2.5 rounded bg-black/40 border border-[#cba05c]/30 hover:border-[#cba05c] text-[#F3EFE4] flex justify-between items-center transition-colors"
                   },
                     React.createElement("span", { className: "flex items-center gap-2" }, Icons.mail, "kaushaldahal1122@gmail.com"),
                     React.createElement("span", { className: "text-[#d49a74]" }, "Send Email →")
@@ -1052,7 +1052,7 @@ function GhostOSWorkstation() {
                     href: "https://linkedin.com/in/kaushal-dahal-921371293/",
                     target: "_blank",
                     rel: "noreferrer",
-                    className: "p-2.5 rounded bg-black/40 border border-[#cba05c]/30 hover:border-[#cba05c] text-[#1E1D1B] flex justify-between items-center transition-colors"
+                    className: "p-2.5 rounded bg-black/40 border border-[#cba05c]/30 hover:border-[#cba05c] text-[#F3EFE4] flex justify-between items-center transition-colors"
                   },
                     React.createElement("span", { className: "flex items-center gap-2" }, Icons.linkedin, "LinkedIn Profile"),
                     React.createElement("span", { className: "text-[#d49a74]" }, "Connect →")
@@ -1061,7 +1061,7 @@ function GhostOSWorkstation() {
                     href: "https://github.com/kdahal7",
                     target: "_blank",
                     rel: "noreferrer",
-                    className: "p-2.5 rounded bg-black/40 border border-[#cba05c]/30 hover:border-[#cba05c] text-[#1E1D1B] flex justify-between items-center transition-colors"
+                    className: "p-2.5 rounded bg-black/40 border border-[#cba05c]/30 hover:border-[#cba05c] text-[#F3EFE4] flex justify-between items-center transition-colors"
                   },
                     React.createElement("span", { className: "flex items-center gap-2" }, Icons.github, "GitHub @kdahal7"),
                     React.createElement("span", { className: "text-[#d49a74]" }, "Follow →")
@@ -1082,7 +1082,7 @@ function GhostOSWorkstation() {
                   className: "flex flex-col items-center justify-center p-2.5 rounded-xl border border-transparent hover:border-[#cba05c]/40 hover:bg-[#cba05c]/10 transition-all group text-center cursor-pointer"
                 },
                   React.createElement("div", { className: "mb-2 group-hover:scale-110 transition-transform filter drop-shadow-[0_0_8px_rgba(203,160,92,0.45)] flex items-center justify-center" }, crtIcons[icon.icon]),
-                  React.createElement("span", { className: "font-mono font-bold text-[11px] text-[#cba05c] group-hover:text-[#1E1D1B]" }, icon.label),
+                  React.createElement("span", { className: "font-mono font-bold text-[11px] text-[#cba05c] group-hover:text-[#F3EFE4]" }, icon.label),
                   React.createElement("span", { className: "text-[9px] text-[#d49a74] mt-0.5 opacity-80" }, icon.tag)
                 )
               )
@@ -1096,7 +1096,7 @@ function GhostOSWorkstation() {
               React.createElement("div", { className: "font-mono text-xs sm:text-sm text-[#d49a74] tracking-widest uppercase mb-4" },
                 "Software Engineer // 冥人 GHOST_OS"
               ),
-              React.createElement("p", { className: "text-[#5C5850] text-xs font-mono max-w-md mx-auto leading-relaxed" },
+              React.createElement("p", { className: "text-[#A6A29A] text-xs font-mono max-w-md mx-auto leading-relaxed" },
                 "Click any desktop icon above to launch files, open telemetry, or run bash console."
               )
             )
@@ -1118,21 +1118,21 @@ function GhostOSWorkstation() {
             ),
             activeWindow && React.createElement("button", {
               onClick: closeWindow,
-              className: "bg-[#1E1D1B]/[0.09] text-[#1E1D1B] font-mono px-2 py-1 rounded text-[10px] flex items-center gap-1 hover:bg-white/20"
+              className: "bg-[#1E1D1B]/[0.09] text-[#F3EFE4] font-mono px-2 py-1 rounded text-[10px] flex items-center gap-1 hover:bg-white/20"
             },
               React.createElement("span", null, `[ ${activeWindow} ]`),
-              React.createElement("span", { className: "text-[#5C5850] text-xs flex items-center" }, Icons.close)
+              React.createElement("span", { className: "text-[#A6A29A] text-xs flex items-center" }, Icons.close)
             )
           ),
 
           // Right Tray: Calm Samurai Ambient Music Toggle, SFX Toggle & Clock
-          React.createElement("div", { className: "flex items-center gap-3 text-[#5C5850] font-mono" },
+          React.createElement("div", { className: "flex items-center gap-3 text-[#A6A29A] font-mono" },
             React.createElement("button", {
               onClick: toggleAmbientMusic,
               className: `px-2 py-0.5 rounded border text-[10px] flex items-center gap-1.5 transition-all cursor-pointer ${
                 musicPlaying
                   ? 'border-[#cba05c]/60 bg-[#cba05c]/15 text-[#cba05c]'
-                  : 'border-[#1E1D1B]/15 bg-[#1E1D1B]/[0.05] text-[#5C5850] hover:text-[#1E1D1B]'
+                  : 'border-[#1E1D1B]/15 bg-[#1E1D1B]/[0.05] text-[#A6A29A] hover:text-[#F3EFE4]'
               }`,
               title: "Toggle Calm Samurai Ambient Music"
             },
@@ -1161,10 +1161,10 @@ function GhostOSWorkstation() {
       ), // end crt-screen-recess
 
       // Physical Monitor Bottom Chin: Engraved Badge + Hardware Dials + Power Switch
-      React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-3 pt-4 px-3 text-[10px] font-mono text-[#5C5850]" },
+      React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-3 pt-4 px-3 text-[10px] font-mono text-[#A6A29A]" },
         React.createElement("div", { className: "flex items-center gap-2.5 bg-[#12141b] px-3 py-1.5 rounded-lg border border-[#1E1D1B]/10 shadow-inner" },
           React.createElement("span", { className: "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" }),
-          React.createElement("span", { className: "tracking-widest text-[#3D3A35] font-semibold" }, "SAKAI // TRINITRON-60")
+          React.createElement("span", { className: "tracking-widest text-[#E9DFC9] font-semibold" }, "SAKAI // TRINITRON-60")
         ),
         React.createElement("div", { className: "flex items-center gap-3" },
           // Hardware Brightness / Contrast Dials & Power Button
@@ -1777,10 +1777,10 @@ function ProjectsSection() {
               className: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent flex flex-col justify-end p-4 pointer-events-none"
             },
               React.createElement("div", { className: "flex justify-between items-end gap-2" },
-                React.createElement("h3", { className: "font-display text-sm sm:text-base font-bold text-[#1E1D1B] leading-snug truncate" },
+                React.createElement("h3", { className: "font-display text-sm sm:text-base font-bold text-[#F3EFE4] leading-snug truncate" },
                   p.title
                 ),
-                React.createElement("span", { className: "font-mono text-[11px] text-[#1E1D1B]/60 tracking-wider shrink-0" },
+                React.createElement("span", { className: "font-mono text-[11px] text-[#F3EFE4]/60 tracking-wider shrink-0" },
                   p.number
                 )
               )
@@ -3314,7 +3314,7 @@ function SamuraiIntroOpener({ onComplete }) {
     // Skip Intro Button (Always accessible)
     React.createElement("button", {
       onClick: finishIntro,
-      className: "absolute top-5 right-5 z-40 px-4 py-1.5 rounded-full bg-black/75 hover:bg-[#A52A2A] border border-[#1E1D1B]/20 text-xs font-mono text-[#2B2926] hover:text-[#1E1D1B] transition-all cursor-pointer backdrop-blur-md"
+      className: "absolute top-5 right-5 z-40 px-4 py-1.5 rounded-full bg-black/75 hover:bg-[#A52A2A] border border-[#1E1D1B]/20 text-xs font-mono text-[#F3EFE4] hover:text-[#1E1D1B] transition-all cursor-pointer backdrop-blur-md"
     }, "SKIP INTRO ->")
   );
 }
