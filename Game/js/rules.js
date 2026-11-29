@@ -30,7 +30,8 @@ const PLAYER_TUNING = {
   PARRY_COOLDOWN_MS: 420,
   ATTACK_COOLDOWN_MS: 230,
   MAX_HP: 5,
-  MAX_KUNAI: 3
+  MAX_KUNAI: 3,
+  MAX_SPIRIT: 100
 };
 
 // Game-feel juice tiers (game-feel skill)

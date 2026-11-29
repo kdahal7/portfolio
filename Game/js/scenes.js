@@ -7,7 +7,8 @@ const SLASH_VFX = {
   wind:      { prefix: 'vfx-wind-',      count: 18, anim: 'vfx-wind',      fps: 32, scale: 0.24 },
   fire:      { prefix: 'vfx-fire-',      count: 12, anim: 'vfx-fire',      fps: 28, scale: 0.26 },
   lightning: { prefix: 'vfx-lightning-', count: 12, anim: 'vfx-lightning', fps: 28, scale: 0.28 },
-  ultimate:  { prefix: 'vfx-ultimate-',  count: 20, anim: 'vfx-ultimate',  fps: 34, scale: 0.32 }
+  water:     { prefix: 'vfx-water-',     count: 12, anim: 'vfx-water',     fps: 30, scale: 0.30 },
+  ultimate:  { prefix: 'vfx-ultimate-',  count: 20, anim: 'vfx-ultimate',  fps: 34, scale: 0.34 }
 };
 
 class BootScene extends Phaser.Scene {
@@ -94,6 +95,7 @@ class BootScene extends Phaser.Scene {
     loadVfx('Double Wind Slashes', 'Double Wind Slashes', 'vfx-wind-', 18);
     loadVfx('Fire Slash', 'Fire Slash', 'vfx-fire-', 12);
     loadVfx('Lightning Slash', 'Lightning Slash', 'vfx-lightning-', 12);
+    loadVfx('Water Slash', 'Water Slash', 'vfx-water-', 12);
     loadVfx('Ultimate Slash', 'Ultimate Slash', 'vfx-ultimate-', 20);
 
     // HUD Skill Icons
@@ -226,9 +228,9 @@ class TitleScene extends Phaser.Scene {
 
     const controls = [
       'A / D or Arrows  : Move       |  W / Space : Jump (Coyote + Variable)',
-      'J / Z / L-Click  : 3-Hit Combo|  K / X / R-Click : Ultimate Parry',
+      'J / Z / L-Click  : 3-Hit Combo|  K / X / R-Click : Perfect Parry',
       'Shift / L        : Shadow Dash|  U / C     : Throw Kunai',
-      'M                : Mute Audio |  Parry attacks & arrows to stun!'
+      'E / F (100% Spirit): Kage Storm Ultimate  |  M : Mute Audio'
     ];
     this.add.text(w / 2, 336, controls.join('\n'), {
       fontFamily: '"JetBrains Mono", monospace',
@@ -310,22 +312,22 @@ class PlayScene extends Phaser.Scene {
     const H = GAME_CONFIG.HEIGHT;
     const hw = GAME_CONFIG.WIDTH;
 
-    // Single sumi-e washi backdrop — fixed to camera, very subtle
-    this.add.image(hw / 2, H / 2, 'bg-sun')
-      .setScrollFactor(0)
-      .setAlpha(0.18)
-      .setDepth(0)
-      .setDisplaySize(hw, H);
+    // Single clean atmospheric backdrop per Act (no overlapping rectangles)
+    this.actBg = this.add.image(hw / 2, H / 2, 'bg-sun')
+      .setScrollFactor(0.04)
+      .setAlpha(0.36)
+      .setDepth(0);
+    this.actBg.setScale(Math.max((hw + 120) / this.actBg.width, H / this.actBg.height));
 
-    // Torii Landmarks in world space
-    this.add.image(210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.72).setDepth(1);
-    this.add.image(1320, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.65).setDepth(1);
-    this.add.image(2210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.80).setDepth(1);
+    // Solid Torii Landmarks (100% opaque, placed cleanly between platforms)
+    this.add.image(180, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(1).setDepth(1);
+    this.add.image(1120, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(1).setDepth(1);
+    this.add.image(2240, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(1).setDepth(1);
 
     // Static Ground & One-Way Rooftop Platforms
     this.platforms = this.physics.add.staticGroup();
     const ground = this.platforms.create(W / 2, GAME_CONFIG.FLOOR_Y + 40, 'ink-platform');
-    ground.setDisplaySize(W, 80).refreshBody();
+    ground.setDisplaySize(W, 80).setDepth(2).refreshBody();
 
     const tiers = [
       { x: 520,  y: 440, w: 230 },
@@ -336,7 +338,7 @@ class PlayScene extends Phaser.Scene {
     ];
     tiers.forEach((p) => {
       const plat = this.platforms.create(p.x, p.y, 'ink-platform');
-      plat.setDisplaySize(p.w, 22).refreshBody();
+      plat.setDisplaySize(p.w, 22).setDepth(2).refreshBody();
       plat.body.checkCollision.down = false;
       plat.body.checkCollision.left = false;
       plat.body.checkCollision.right = false;
@@ -355,10 +357,12 @@ class PlayScene extends Phaser.Scene {
     this.facing = 1;
     this.hp = PLAYER_TUNING.MAX_HP;
     this.kunai = PLAYER_TUNING.MAX_KUNAI;
+    this.spirit = 0;
     this.coyoteTicks = 0;
     this.jumpBufferTicks = 0;
     this.isDashing = false;
     this.dashCooldownUntil = 0;
+    this.dashSlashUntil = 0;
     this.isParrying = false;
     this.parryUntil = 0;
     this.parryCooldownUntil = 0;
@@ -375,6 +379,8 @@ class PlayScene extends Phaser.Scene {
       a: Phaser.Input.Keyboard.KeyCodes.A,
       d: Phaser.Input.Keyboard.KeyCodes.D,
       w: Phaser.Input.Keyboard.KeyCodes.W,
+      e: Phaser.Input.Keyboard.KeyCodes.E,
+      f: Phaser.Input.Keyboard.KeyCodes.F,
       j: Phaser.Input.Keyboard.KeyCodes.J,
       k: Phaser.Input.Keyboard.KeyCodes.K,
       l: Phaser.Input.Keyboard.KeyCodes.L,
@@ -411,6 +417,15 @@ class PlayScene extends Phaser.Scene {
     this.waveIndex = index;
     const wave = WAVES[index];
     this.game.events.emit('wave-banner', { title: wave.title, subtitle: wave.subtitle });
+
+    // Switch atmospheric background cleanly per Act
+    if (this.actBg) {
+      const bgKeys = ['bg-sun', 'bg-peaks', 'bg-forest'];
+      const key = bgKeys[index] || 'bg-sun';
+      this.actBg.setTexture(key);
+      this.actBg.setScale(Math.max((GAME_CONFIG.WIDTH + 120) / this.actBg.width, GAME_CONFIG.HEIGHT / this.actBg.height));
+      this.actBg.setAlpha(index === 2 ? 0.28 : 0.36);
+    }
 
     wave.spawns.forEach((s) => {
       this.spawnEnemy(s.type, s.x, s.y);
@@ -506,10 +521,10 @@ class PlayScene extends Phaser.Scene {
     }
   }
 
-  playSlashVfx(vfxName, x, y, facing, angleDeg = 0) {
+  playSlashVfx(vfxName, x, y, facing, angleDeg = 0, scaleOverride = null) {
     const spec = SLASH_VFX[vfxName] || SLASH_VFX.wind;
     const vfx = this.add.sprite(x, y, `${spec.prefix}01`)
-      .setScale(spec.scale)
+      .setScale(scaleOverride || spec.scale)
       .setFlipX(facing < 0)
       .setAngle(angleDeg)
       .setDepth(9);
@@ -517,32 +532,79 @@ class PlayScene extends Phaser.Scene {
     vfx.once('animationcomplete', () => vfx.destroy());
   }
 
+  gainSpirit(amount) {
+    const prev = this.spirit;
+    this.spirit = Math.min(PLAYER_TUNING.MAX_SPIRIT, this.spirit + amount);
+    if (prev < PLAYER_TUNING.MAX_SPIRIT && this.spirit >= PLAYER_TUNING.MAX_SPIRIT) {
+      this.popText(this.player.x, this.player.y - 42, 'SPIRIT FULL [E / F]!', '#D97706');
+    }
+    this.emitHud();
+  }
+
+  tryUltimate() {
+    const now = this.time.now;
+    if (this.spirit < PLAYER_TUNING.MAX_SPIRIT || this.gameEnded) return;
+
+    this.spirit = 0;
+    this.invulnUntil = Math.max(this.invulnUntil, now + 550);
+    this.actionLockUntil = now + 380;
+    this.player.play('hero-atk3', true);
+    this.player.setVelocityX(this.facing * 260);
+
+    GameAudio.playParryClang();
+    GameAudio.playSlash(3);
+    this.game.events.emit('skill-flash', 'ultimate');
+    this.popText(this.player.x, this.player.y - 44, '影嵐 // KAGE STORM!', '#A52A2A');
+
+    this.playSlashVfx('ultimate', this.player.x + this.facing * 90, this.player.y - 6, this.facing, 0, 0.58);
+    this.playSlashVfx('water', this.player.x + this.facing * 60, this.player.y + 8, this.facing, 0, 0.42);
+    this.addJuice('large', this.player.x + this.facing * 70, this.player.y, 0xA52A2A);
+
+    this.enemies.getChildren().forEach((e) => {
+      if (!e.active || e.state === 'dead') return;
+      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y);
+      if (dist <= 320) {
+        const hitDir = e.x >= this.player.x ? 1 : -1;
+        this.damageEnemy(e, 4, hitDir, false);
+        if (e.active && e.state !== 'dead') {
+          e.state = 'stunned';
+          e.stunUntil = now + 900;
+          e.setTint(0xD8C9A9);
+        }
+      }
+    });
+    this.emitHud();
+  }
+
   tryAttack() {
     const now = this.time.now;
     if (now < this.attackCooldownUntil || this.isDashing || this.gameEnded) return;
+
+    const isDashSlash = now <= this.dashSlashUntil;
+    this.dashSlashUntil = 0;
 
     this.attackCooldownUntil = now + PLAYER_TUNING.ATTACK_COOLDOWN_MS;
     this.comboStep = (now - this.lastAttackAt < 650) ? (this.comboStep % 3) + 1 : 1;
     this.lastAttackAt = now;
     this.actionLockUntil = now + 220;
 
-    GameAudio.playSlash(this.comboStep);
+    GameAudio.playSlash(isDashSlash ? 3 : this.comboStep);
 
-    const animKey = this.comboStep === 1 ? 'hero-atk1' : (this.comboStep === 2 ? 'hero-atk2' : 'hero-atk3');
+    const animKey = isDashSlash ? 'hero-atk3' : (this.comboStep === 1 ? 'hero-atk1' : (this.comboStep === 2 ? 'hero-atk2' : 'hero-atk3'));
     this.player.play(animKey, true);
 
-    const vfxKey = this.comboStep === 1 ? 'wind' : (this.comboStep === 2 ? 'fire' : 'lightning');
-    const slashX = this.player.x + this.facing * 52;
+    const vfxKey = isDashSlash ? 'water' : (this.comboStep === 1 ? 'wind' : (this.comboStep === 2 ? 'fire' : 'lightning'));
+    const slashX = this.player.x + this.facing * (isDashSlash ? 68 : 52);
     const slashY = this.player.y + 4;
     this.playSlashVfx(vfxKey, slashX, slashY, this.facing, this.comboStep === 2 ? -10 * this.facing : 0);
 
     // Emit active combo step for HUD skill highlight
-    this.game.events.emit('skill-flash', vfxKey);
+    this.game.events.emit('skill-flash', isDashSlash ? 'ultimate' : vfxKey);
 
     // Hitbox check against enemies
     let hitAny = false;
-    const reach = 98;
-    const dmg = this.comboStep === 3 ? 2 : 1;
+    const reach = isDashSlash ? 135 : 98;
+    const dmg = isDashSlash ? 2 : (this.comboStep === 3 ? 2 : 1);
 
     this.enemies.getChildren().forEach((e) => {
       if (!e.active || e.state === 'dead') return;
@@ -604,6 +666,7 @@ class PlayScene extends Phaser.Scene {
 
     this.isDashing = true;
     this.dashCooldownUntil = now + PLAYER_TUNING.DASH_COOLDOWN_MS;
+    this.dashSlashUntil = now + 420;
     this.invulnUntil = Math.max(this.invulnUntil, now + PLAYER_TUNING.DASH_DURATION_MS);
     this.player.setVelocityX(this.facing * PLAYER_TUNING.DASH_SPEED);
     this.player.setVelocityY(0);
@@ -643,11 +706,12 @@ class PlayScene extends Phaser.Scene {
     this.emitHud();
   }
 
-  damageEnemy(enemy, dmg, dir) {
+  damageEnemy(enemy, dmg, dir, grantSpirit = true) {
     if (enemy.state === 'dead') return;
     const isStunned = enemy.state === 'stunned';
     const finalDmg = isStunned ? dmg + 1 : dmg;
     enemy.hp -= finalDmg;
+    if (grantSpirit) this.gainSpirit(enemy.hp <= 0 ? 20 : 12);
 
     enemy.setVelocityX(dir * (enemy.enemyType === 'boss' ? 140 : 210));
     enemy.setTintFill(0xFFFFFF);
@@ -741,6 +805,7 @@ class PlayScene extends Phaser.Scene {
       proj.setTint(0xA52A2A);
       this.parries += 1;
       this.score += 150;
+      this.gainSpirit(35);
       GameAudio.playParryClang();
       this.playSlashVfx('ultimate', player.x + this.facing * 26, player.y, this.facing);
       this.game.events.emit('skill-flash', 'ultimate');
@@ -777,6 +842,8 @@ class PlayScene extends Phaser.Scene {
       hp: this.hp,
       maxHp: PLAYER_TUNING.MAX_HP,
       kunai: this.kunai,
+      spirit: this.spirit,
+      maxSpirit: PLAYER_TUNING.MAX_SPIRIT,
       score: this.score,
       combo: this.combo,
       wave: this.waveIndex + 1,
@@ -888,6 +955,7 @@ class PlayScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.keys.k) || Phaser.Input.Keyboard.JustDown(this.keys.x)) this.tryParry();
     if (Phaser.Input.Keyboard.JustDown(this.keys.shift) || Phaser.Input.Keyboard.JustDown(this.keys.l)) this.tryDash();
     if (Phaser.Input.Keyboard.JustDown(this.keys.u) || Phaser.Input.Keyboard.JustDown(this.keys.c)) this.tryKunai();
+    if (Phaser.Input.Keyboard.JustDown(this.keys.e) || Phaser.Input.Keyboard.JustDown(this.keys.f)) this.tryUltimate();
 
     // Reflected projectiles hit enemies
     this.projectiles.getChildren().forEach((p) => {
@@ -944,6 +1012,7 @@ class PlayScene extends Phaser.Scene {
             if (dist < e.spec.attackRange + 26 && dy < 64) {
               if (this.isParrying) {
                 this.parries += 1;
+                this.gainSpirit(35);
                 e.state = 'stunned';
                 e.stunUntil = now + 1350;
                 e.setVelocityX(-lungeDir * 260);
@@ -1034,6 +1103,19 @@ class HudScene extends Phaser.Scene {
       color: '#5C5850'
     });
 
+    // Spirit Power Gauge (top-left beside HP)
+    this.spiritBg = this.add.rectangle(196, 23, 130, 10, 0x1E1D1B, 0.16)
+      .setOrigin(0, 0.5)
+      .setStrokeStyle(1, 0x1E1D1B, 0.35);
+    this.spiritFill = this.add.rectangle(198, 23, 0, 6, 0xA52A2A)
+      .setOrigin(0, 0.5);
+    this.spiritLabel = this.add.text(334, 17, 'SPIRIT 0%', {
+      fontFamily: '"JetBrains Mono", monospace',
+      fontSize: '10px',
+      fontStyle: 'bold',
+      color: '#5C5850'
+    });
+
     this.waveText = this.add.text(w / 2, 16, '', {
       fontFamily: '"JetBrains Mono", monospace',
       fontSize: '12px',
@@ -1053,7 +1135,7 @@ class HudScene extends Phaser.Scene {
       { key: 'wind',      icon: 'icon-wind',      label: '1' },
       { key: 'fire',      icon: 'icon-fire',      label: '2' },
       { key: 'lightning', icon: 'icon-lightning', label: '3' },
-      { key: 'ultimate',  icon: 'icon-ultimate',  label: 'PARRY' }
+      { key: 'ultimate',  icon: 'icon-ultimate',  label: 'ULT [E]' }
     ];
     this.skillFrames = {};
     skills.forEach((s, idx) => {
@@ -1123,9 +1205,19 @@ class HudScene extends Phaser.Scene {
       let seals = '';
       for (let i = 0; i < d.maxHp; i++) seals += i < d.hp ? '◆ ' : '◇ ';
       this.hpText.setText(seals.trim());
-      this.kunaiText.setText(`KUNAI [U]: ${d.kunai}   |   PARRY [K / R-CLICK]   |   DASH [SHIFT]`);
+      this.kunaiText.setText(`KUNAI [U]: ${d.kunai}   |   PARRY [K / R-CLICK]   |   DASH [SHIFT]   |   ULT [E / F]`);
       this.waveText.setText(`${d.waveTitle} (${d.wave}/${d.totalWaves})`);
       this.scoreText.setText(`SCORE ${d.score}  |  COMBO x${d.combo}`);
+
+      const spiritPct = Math.round(((d.spirit || 0) / (d.maxSpirit || 100)) * 100);
+      this.spiritFill.width = 126 * (spiritPct / 100);
+      if (spiritPct >= 100) {
+        this.spiritFill.setFillStyle(0xD97706);
+        this.spiritLabel.setText('KAGE STORM [E / F]!').setColor('#A52A2A');
+      } else {
+        this.spiritFill.setFillStyle(0xA52A2A);
+        this.spiritLabel.setText(`SPIRIT ${spiritPct}%`).setColor('#5C5850');
+      }
 
       if (d.boss) {
         this.bossLabel.setText(d.boss.name).setVisible(true);
