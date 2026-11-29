@@ -607,30 +607,7 @@
         runner.classList.remove('is-slashing');
       }, 500);
 
-      // Full-screen ink + vermilion diagonal slash
-      const angle = directionDown ? -26 : 154;
-      gsap.killTweensOf(slashBlade);
-      gsap.fromTo(
-        slashBlade,
-        {
-          xPercent: directionDown ? 35 : -135,
-          yPercent: directionDown ? -120 : 20,
-          rotation: angle,
-          opacity: 0.95,
-          scaleX: 0.7
-        },
-        {
-          xPercent: directionDown ? -135 : 35,
-          yPercent: directionDown ? 20 : -120,
-          rotation: angle,
-          opacity: 0,
-          scaleX: 1.15,
-          duration: 0.48,
-          ease: 'power3.out'
-        }
-      );
-
-      // Hanko Tag popup
+      // Hanko Tag popup (no full-screen slash line)
       const meta = markers[idx].meta;
       hankoKanji.textContent = meta.kanji;
       hankoName.textContent = meta.name;
@@ -661,21 +638,21 @@
       });
     });
 
-    // Katana-Cut Diagonal Reveals (both directions, explicit clearProps)
+    // Makimono Scroll-Unroll Reveals (unfurls from center outward like a parchment scroll)
     const sweepShow = (targets, fromLeft, staggerVal) => {
       gsap.killTweensOf(targets);
       gsap.fromTo(
         targets,
         {
-          clipPath: fromLeft ? 'polygon(0 0, 0 0, 0 100%, 0 100%)' : 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)',
-          opacity: 0.08,
-          y: fromLeft ? 14 : -14
+          clipPath: 'inset(0 48% 0 48%)',
+          opacity: 0.12,
+          scaleX: 0.96
         },
         {
-          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+          clipPath: 'inset(0 0% 0 0%)',
           opacity: 1,
-          y: 0,
-          duration: 0.62,
+          scaleX: 1,
+          duration: 0.72,
           stagger: staggerVal || 0,
           ease: 'power3.out',
           clearProps: 'clipPath,opacity,transform'
@@ -683,12 +660,12 @@
       );
     };
 
-    const sweepHide = (targets, toLeft) => {
+    const sweepHide = (targets) => {
       gsap.killTweensOf(targets);
       gsap.to(targets, {
-        clipPath: toLeft ? 'polygon(0 0, 0 0, 0 100%, 0 100%)' : 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)',
+        clipPath: 'inset(0 48% 0 48%)',
         opacity: 0.08,
-        duration: 0.35,
+        duration: 0.38,
         ease: 'power2.in'
       });
     };
