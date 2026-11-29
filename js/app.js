@@ -576,6 +576,7 @@ function GhostOSWorkstation() {
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyCursor, setHistoryCursor] = useState(-1);
   const logContainerRef = useRef(null);
+  const gameFrameRef = useRef(null);
 
   // Clock timer
   useEffect(() => {
@@ -629,6 +630,18 @@ function GhostOSWorkstation() {
       if (el) el.scrollIntoView({ behavior: 'smooth' });
       return;
     }
+    if (appId === 'game') {
+      triggerVisualSlash();
+      if (musicPlaying && typeof stopSamuraiMusic === 'function') {
+        stopSamuraiMusic();
+        setMusicPlaying(false);
+      }
+      setActiveWindow('game');
+      setTimeout(() => {
+        if (gameFrameRef.current) gameFrameRef.current.focus();
+      }, 120);
+      return;
+    }
     setActiveWindow(appId);
   };
 
@@ -648,6 +661,7 @@ function GhostOSWorkstation() {
       "  • projects  - FloatChat, Insurance Q&A, Banking Analytics",
       "  • leetcode  - Verified telemetry for @GV2023006226",
       "  • strike    - Katana blade slash FX + sound chime",
+      "  • game      - Launch Kage No Michi 2D Samurai Game inside CRT",
       "  • duel      - Scroll to Jin Sakai vs Atsu standoff",
       "  • contact   - Direct email and professional socials",
       "  • clear     - Clear terminal buffer (Tab autocompletes)"
@@ -697,6 +711,9 @@ function GhostOSWorkstation() {
     duel: [
       "STANDOFF: Jin Sakai (Ghost of Tsushima) faces Atsu (Ghost of Yōtei) in a clash of precision."
     ],
+    game: [
+      "LAUNCHING: Kage No Michi (2D Sumi-e Samurai Action Platformer) inside Sakai OS CRT..."
+    ],
     contact: [
       "• Email    : kaushaldahal1122@gmail.com",
       "• LinkedIn : https://linkedin.com/in/kaushal-dahal-921371293/",
@@ -704,7 +721,7 @@ function GhostOSWorkstation() {
     ]
   };
 
-  const availableCmds = [...Object.keys(commandResponses), 'music', 'clear'];
+  const availableCmds = [...Object.keys(commandResponses), 'music', 'play', 'dojo', 'clear'];
 
   const executeCommand = (cmdText) => {
     const raw = cmdText.trim();
@@ -741,6 +758,17 @@ function GhostOSWorkstation() {
       triggerVisualSlash();
       const el = document.getElementById('duel-section');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    if (clean === 'game' || clean === 'play' || clean === 'dojo') {
+      setHistory(prev => [
+        ...prev,
+        { type: 'input', text: `$ ${raw}` },
+        ...commandResponses.game.map(l => ({ type: 'output', text: l }))
+      ]);
+      setCmdInput('');
+      openApp('game');
+      return;
     }
 
     const lines = commandResponses[clean] || [
@@ -808,10 +836,18 @@ function GhostOSWorkstation() {
       React.createElement("rect", { x: 3, y: 5, width: 18, height: 14, rx: 1.5 }),
       React.createElement("path", { d: "M3 6l9 7 9-7" }),
       React.createElement("circle", { cx: 12, cy: 13, r: 1.8 })
+    ),
+    // 2D Samurai Gamepad / Dojo Crest
+    game: React.createElement("svg", { className: "w-8 h-8 stroke-[#A52A2A] fill-none", viewBox: "0 0 24 24", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round" },
+      React.createElement("rect", { x: 2.5, y: 6, width: 19, height: 12, rx: 3 }),
+      React.createElement("path", { d: "M6.5 12h4M8.5 10v4" }),
+      React.createElement("circle", { cx: 15.5, cy: 10.5, r: 0.9, fill: "#A52A2A" }),
+      React.createElement("circle", { cx: 17.5, cy: 13, r: 0.9, fill: "#A52A2A" })
     )
   };
 
   const desktopIcons = [
+    { id: 'game', label: 'Samurai.exe', icon: 'game', tag: 'Kage No Michi' },
     { id: 'projects', label: 'Projects.exe', icon: 'folder', tag: 'Featured' },
     { id: 'visuals', label: 'PixelArt.bmp', icon: 'art', tag: '16-Bit' },
     { id: 'scrolls', label: 'Scrolls.doc', icon: 'scroll', tag: '15.8k stars' },
@@ -915,7 +951,46 @@ function GhostOSWorkstation() {
 
             // Window Content Router
             React.createElement("div", { className: "flex-1 p-4 overflow-y-auto text-[#1E1D1B] leading-relaxed font-mono" },
-              
+
+              // -1. Kage No Michi 2D Samurai Game Window
+              activeWindow === 'game' && React.createElement("div", { className: "flex flex-col gap-2.5 h-full" },
+                React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-2 text-[11px] pb-2 border-b border-[#1E1D1B]/20" },
+                  React.createElement("span", { className: "text-[#A52A2A] font-bold tracking-wider" },
+                    "KAGE NO MICHI // 2D SUMI-E SAMURAI PLATFORMER"
+                  ),
+                  React.createElement("div", { className: "flex items-center gap-2" },
+                    React.createElement("button", {
+                      onClick: () => {
+                        if (gameFrameRef.current && gameFrameRef.current.requestFullscreen) {
+                          gameFrameRef.current.requestFullscreen();
+                        }
+                      },
+                      className: "px-2.5 py-1 rounded bg-[#1E1D1B] text-[#F3EFE4] hover:bg-[#A52A2A] transition-colors text-[10px] font-bold uppercase cursor-pointer"
+                    }, "Fullscreen"),
+                    React.createElement("a", {
+                      href: "Game/index.html",
+                      target: "_blank",
+                      rel: "noreferrer",
+                      className: "px-2.5 py-1 rounded border border-[#1E1D1B]/30 bg-[#EDE6D4] text-[#1E1D1B] hover:border-[#A52A2A] hover:text-[#A52A2A] transition-colors text-[10px] font-bold uppercase"
+                    }, "New Tab ↗")
+                  )
+                ),
+                React.createElement("div", { className: "w-full aspect-video rounded-lg overflow-hidden border border-[#1E1D1B]/35 bg-[#E8E0CE] shadow-inner" },
+                  React.createElement("iframe", {
+                    ref: gameFrameRef,
+                    src: "Game/index.html",
+                    title: "Kage No Michi — 2D Samurai Game",
+                    className: "w-full h-full border-0 block",
+                    allow: "autoplay; fullscreen",
+                    tabIndex: 0
+                  })
+                ),
+                React.createElement("div", { className: "text-[10px] text-[#5C5850] flex flex-wrap justify-between gap-2 pt-0.5" },
+                  React.createElement("span", null, "Click inside the arena to focus keyboard • Move: A/D or Arrows • Jump: Space/W"),
+                  React.createElement("span", { className: "text-[#A52A2A] font-semibold" }, "Combo: J/Click • Parry: K/R-Click • Dash: Shift • Kunai: U")
+                )
+              ),
+
               // 0. Visuals Pixel Art Window
               activeWindow === 'visuals' && React.createElement("div", { className: "flex flex-col gap-4" },
                 React.createElement("div", { className: "flex justify-between items-center text-xs text-[#A52A2A] pb-2 border-b border-[#1E1D1B]/20" },
@@ -1148,7 +1223,7 @@ function GhostOSWorkstation() {
           // IF NO WINDOW IS OPEN: Show Desktop Icons & Wallpaper (Like Milo Varga CRT)
           React.createElement("div", { className: "w-full h-full flex flex-col justify-between py-2" },
             // Left Desktop Icons Grid
-            React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 mb-6" },
+            React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5 mb-6" },
               desktopIcons.map((icon) =>
                 React.createElement("button", {
                   key: icon.id,
@@ -1189,6 +1264,13 @@ function GhostOSWorkstation() {
             },
               React.createElement("span", { className: "flex items-center" }, Icons.swords),
               React.createElement("span", null, "GHOST_OS")
+            ),
+            activeWindow !== 'game' && React.createElement("button", {
+              onClick: () => openApp('game'),
+              className: "bg-[#1E1D1B] text-[#F3EFE4] font-bold px-2.5 py-1 rounded text-[11px] flex items-center gap-1 hover:bg-[#A52A2A] transition-colors cursor-pointer",
+              title: "Play Kage No Michi 2D Samurai Game"
+            },
+              React.createElement("span", null, "▶ Samurai.exe")
             ),
             activeWindow && React.createElement("button", {
               onClick: closeWindow,
