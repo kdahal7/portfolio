@@ -411,7 +411,15 @@ class PlayScene extends Phaser.Scene {
     });
 
     this.input.mouse.disableContextMenu();
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.SPACE,
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT
+    ]);
     this.input.on('pointerdown', (pointer) => {
+      window.focus();
       if (this.gameEnded) return;
       if (pointer.rightButtonDown()) this.tryParry();
       else this.tryAttack();
@@ -1230,8 +1238,7 @@ const phaserConfig = {
   },
   scale: {
     mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    zoom: window.devicePixelRatio || 1
+    autoCenter: Phaser.Scale.CENTER_BOTH
   },
   physics: {
     default: 'arcade',

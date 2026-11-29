@@ -975,14 +975,36 @@ function GhostOSWorkstation() {
                     }, "New Tab ↗")
                   )
                 ),
-                React.createElement("div", { className: "w-full aspect-video rounded-lg overflow-hidden border border-[#1E1D1B]/35 bg-[#E8E0CE] shadow-inner" },
-                  React.createElement("iframe", {
+                React.createElement("div", {
+                  onClick: () => {
+                    if (gameFrameRef.current && gameFrameRef.current.contentWindow) {
+                      gameFrameRef.current.contentWindow.focus();
+                    }
+                  },
+                  className: "w-full h-[360px] sm:h-[460px] rounded-lg overflow-hidden border border-[#1E1D1B]/35 bg-[#E8E0CE] shadow-inner relative"
+                },
+                  window.location.protocol === 'file:' ? React.createElement("div", {
+                    className: "w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F3EFE4]"
+                  },
+                    React.createElement("p", { className: "font-bold text-[#A52A2A] text-sm mb-2" }, "LOCAL SERVER REQUIRED FOR GAME ASSETS"),
+                    React.createElement("p", { className: "text-xs text-[#5C5850] max-w-md mb-3" },
+                      "Browsers block Phaser sprite loading on file:// URLs. Open the portfolio via http://localhost:4174 to play inside Sakai OS."
+                    ),
+                    React.createElement("code", { className: "px-3 py-1.5 rounded bg-[#1E1D1B] text-[#F3EFE4] text-[11px]" },
+                      "python -m http.server 4174"
+                    )
+                  ) : React.createElement("iframe", {
                     ref: gameFrameRef,
                     src: "Game/index.html",
                     title: "Kage No Michi — 2D Samurai Game",
                     className: "w-full h-full border-0 block",
                     allow: "autoplay; fullscreen",
-                    tabIndex: 0
+                    tabIndex: 0,
+                    onLoad: () => {
+                      if (gameFrameRef.current && gameFrameRef.current.contentWindow) {
+                        gameFrameRef.current.contentWindow.focus();
+                      }
+                    }
                   })
                 ),
                 React.createElement("div", { className: "text-[10px] text-[#5C5850] flex flex-wrap justify-between gap-2 pt-0.5" },
