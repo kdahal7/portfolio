@@ -2686,22 +2686,22 @@ function ToolsSection() {
       })
     ) :
     // VIEW 2: COMPACT GRID MATRIX
-    React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" },
+    React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" },
       TechItems.map((item, idx) =>
         React.createElement("div", {
           key: idx,
-          className: "sumie-card border border-[#cbbda5]/15 hover:border-[#A52A2A]/50 p-5 rounded-2xl flex flex-col justify-between group transition-all duration-200 shadow-md"
+          className: "sumie-card border border-[#cbbda5]/15 hover:border-[#A52A2A]/50 p-3.5 sm:p-5 rounded-2xl flex flex-col justify-between group transition-all duration-200 shadow-md min-w-0 overflow-hidden"
         },
-          React.createElement("div", { className: "flex justify-between items-start mb-3" },
-            React.createElement("div", { className: "flex items-center gap-3" },
-              React.createElement("div", { className: "w-9 h-9 rounded-xl bg-[#1E1D1B]/[0.05] border border-[#1E1D1B]/15 flex items-center justify-center p-1.5 group-hover:border-[#A52A2A]/50 transition-colors" },
+          React.createElement("div", { className: "flex flex-col gap-2 mb-3 min-w-0" },
+            React.createElement("div", { className: "flex items-center gap-2.5 min-w-0" },
+              React.createElement("div", { className: "w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-[#1E1D1B]/[0.05] border border-[#1E1D1B]/15 flex items-center justify-center p-1.5 group-hover:border-[#A52A2A]/50 transition-colors" },
                 TechIcons[item.id] || null
               ),
-              React.createElement("span", { className: "font-display font-bold text-[#1E1D1B] text-base group-hover:text-[#A52A2A] transition-colors" }, item.name)
+              React.createElement("span", { className: "font-display font-bold text-[#1E1D1B] text-sm sm:text-base leading-tight group-hover:text-[#A52A2A] transition-colors break-words" }, item.name)
             ),
-            React.createElement("span", { className: "text-[10px] font-mono text-[#d49a74] bg-[#A52A2A]/10 px-2 py-0.5 rounded border border-[#A52A2A]/20" }, item.tag)
+            React.createElement("span", { className: "self-start text-[10px] font-mono text-[#A52A2A] bg-[#A52A2A]/10 px-2 py-0.5 rounded border border-[#A52A2A]/20 max-w-full break-words" }, item.tag)
           ),
-          React.createElement("p", { className: "text-xs text-[#5C5850] font-sans leading-relaxed" }, item.desc)
+          React.createElement("p", { className: "text-[11px] sm:text-xs text-[#5C5850] font-sans leading-relaxed" }, item.desc)
         )
       )
     )
