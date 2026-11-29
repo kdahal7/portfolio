@@ -306,48 +306,75 @@ class PlayScene extends Phaser.Scene {
   }
 
   createParallaxWorld() {
-    const w = GAME_CONFIG.WIDTH;
-    const h = GAME_CONFIG.HEIGHT;
+    const W = GAME_CONFIG.WORLD_WIDTH; // 2400
+    const H = GAME_CONFIG.HEIGHT;      // 630
+    const hw = GAME_CONFIG.WIDTH;      // 1120 — viewport
 
-    // Layer 0: Sumi-e Red Sun & Peaks (far sky)
-    const sunBg = this.add.image(w / 2, h / 2, 'bg-sun')
-      .setScrollFactor(0.06)
-      .setAlpha(0.32);
-    sunBg.setScale(Math.max((w + 260) / sunBg.width, h / sunBg.height));
+    /* ── Layer 0 : Sky / Sumi-e Red-Sun (barely scrolls, fills sky) ── */
+    // Single image stretched to cover full viewport width; scrollFactor 0.05 = sky.
+    const sky = this.add.image(0, 0, 'bg-sun')
+      .setOrigin(0, 0)
+      .setScrollFactor(0.05)
+      .setAlpha(0.55)
+      .setDepth(0);
+    sky.setDisplaySize(hw + 80, H);
 
-    // Layer 1: Pine Peaks (mid-far)
-    for (let x = 420; x <= 2100; x += 840) {
-      const peak = this.add.image(x, h / 2 + 20, 'bg-peaks')
-        .setScrollFactor(0.22)
-        .setAlpha(0.22);
-      peak.setScale(Math.max(880 / peak.width, h / peak.height));
+    /* ── Layer 1 : Mid-distance Peaks (tiled across world, no overlap) ── */
+    // Each tile exactly fills its own horizontal slot → no gap, no overlap.
+    const peakImg = this.textures.get('bg-peaks').getSourceImage();
+    const peakScale = H / peakImg.height;
+    const peakW = peakImg.width * peakScale;
+    // Tile count to cover world at scroll 0.25
+    const peakCount = Math.ceil(W / peakW) + 2;
+    for (let i = 0; i < peakCount; i++) {
+      this.add.image(i * peakW, H / 2, 'bg-peaks')
+        .setOrigin(0, 0.5)
+        .setScrollFactor(0.25)
+        .setScale(peakScale)
+        .setAlpha(0.38)
+        .setDepth(1);
     }
 
-    // Layer 2: Bamboo Forest (mid)
-    for (let x = 460; x <= 2200; x += 920) {
-      const forest = this.add.image(x, h - 220, 'bg-forest')
-        .setScrollFactor(0.45)
-        .setAlpha(0.26);
-      forest.setScale(Math.max(940 / forest.width, 460 / forest.height));
+    /* ── Layer 2 : Bamboo Forest (tiled, sits on floor level) ── */
+    const forestImg = this.textures.get('bg-forest').getSourceImage();
+    const forestScale = (H * 0.75) / forestImg.height;
+    const forestW = forestImg.width * forestScale;
+    const forestCount = Math.ceil(W / forestW) + 2;
+    for (let i = 0; i < forestCount; i++) {
+      this.add.image(i * forestW, H, 'bg-forest')
+        .setOrigin(0, 1)
+        .setScrollFactor(0.5)
+        .setScale(forestScale)
+        .setAlpha(0.55)
+        .setDepth(2);
     }
 
-    // Layer 3: Bamboo Canopy Silhouettes (near background)
-    for (let x = 450; x <= 2250; x += 900) {
-      const canopy = this.add.image(x, 150, 'bg-canopy')
-        .setScrollFactor(0.65)
-        .setAlpha(0.24);
-      canopy.setScale(0.95);
+    /* ── Layer 3 : Bamboo Canopy (near, tops of trees) ── */
+    const canopyImg = this.textures.get('bg-canopy').getSourceImage();
+    const canopyScale = (H * 0.52) / canopyImg.height;
+    const canopyW = canopyImg.width * canopyScale;
+    const canopyCount = Math.ceil(W / canopyW) + 2;
+    for (let i = 0; i < canopyCount; i++) {
+      this.add.image(i * canopyW, 0, 'bg-canopy')
+        .setOrigin(0, 0)
+        .setScrollFactor(0.72)
+        .setScale(canopyScale)
+        .setAlpha(0.42)
+        .setDepth(3);
     }
 
     // Torii Landmarks in world space
-    this.add.image(210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.82);
-    this.add.image(1320, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.75);
-    this.add.image(2210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.9);
+    this.add.image(210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.82).setDepth(3);
+    this.add.image(1320, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.75).setDepth(3);
+    this.add.image(2210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.9).setDepth(3);
+
+    // Ground stripe so the floor colour matches the BG palette
+    this.add.rectangle(W / 2, GAME_CONFIG.FLOOR_Y + 40, W, 100, 0x2A241C, 0.55).setDepth(3);
 
     // Static Ground & One-Way Rooftop Platforms
     this.platforms = this.physics.add.staticGroup();
-    const ground = this.platforms.create(GAME_CONFIG.WORLD_WIDTH / 2, GAME_CONFIG.FLOOR_Y + 40, 'ink-platform');
-    ground.setDisplaySize(GAME_CONFIG.WORLD_WIDTH, 80).refreshBody();
+    const ground = this.platforms.create(W / 2, GAME_CONFIG.FLOOR_Y + 40, 'ink-platform');
+    ground.setDisplaySize(W, 80).refreshBody();
 
     const tiers = [
       { x: 520,  y: 440, w: 230 },
@@ -359,7 +386,6 @@ class PlayScene extends Phaser.Scene {
     tiers.forEach((p) => {
       const plat = this.platforms.create(p.x, p.y, 'ink-platform');
       plat.setDisplaySize(p.w, 22).refreshBody();
-      // One-way platform: jump cleanly through from below, land on top!
       plat.body.checkCollision.down = false;
       plat.body.checkCollision.left = false;
       plat.body.checkCollision.right = false;
