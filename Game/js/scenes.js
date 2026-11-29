@@ -306,70 +306,21 @@ class PlayScene extends Phaser.Scene {
   }
 
   createParallaxWorld() {
-    const W = GAME_CONFIG.WORLD_WIDTH; // 2400
-    const H = GAME_CONFIG.HEIGHT;      // 630
-    const hw = GAME_CONFIG.WIDTH;      // 1120 — viewport
+    const W = GAME_CONFIG.WORLD_WIDTH;
+    const H = GAME_CONFIG.HEIGHT;
+    const hw = GAME_CONFIG.WIDTH;
 
-    /* ── Layer 0 : Sky / Sumi-e Red-Sun (barely scrolls, fills sky) ── */
-    // Single image stretched to cover full viewport width; scrollFactor 0.05 = sky.
-    const sky = this.add.image(0, 0, 'bg-sun')
-      .setOrigin(0, 0)
-      .setScrollFactor(0.05)
-      .setAlpha(0.55)
-      .setDepth(0);
-    sky.setDisplaySize(hw + 80, H);
-
-    /* ── Layer 1 : Mid-distance Peaks (tiled across world, no overlap) ── */
-    // Each tile exactly fills its own horizontal slot → no gap, no overlap.
-    const peakImg = this.textures.get('bg-peaks').getSourceImage();
-    const peakScale = H / peakImg.height;
-    const peakW = peakImg.width * peakScale;
-    // Tile count to cover world at scroll 0.25
-    const peakCount = Math.ceil(W / peakW) + 2;
-    for (let i = 0; i < peakCount; i++) {
-      this.add.image(i * peakW, H / 2, 'bg-peaks')
-        .setOrigin(0, 0.5)
-        .setScrollFactor(0.25)
-        .setScale(peakScale)
-        .setAlpha(0.38)
-        .setDepth(1);
-    }
-
-    /* ── Layer 2 : Bamboo Forest (tiled, sits on floor level) ── */
-    const forestImg = this.textures.get('bg-forest').getSourceImage();
-    const forestScale = (H * 0.75) / forestImg.height;
-    const forestW = forestImg.width * forestScale;
-    const forestCount = Math.ceil(W / forestW) + 2;
-    for (let i = 0; i < forestCount; i++) {
-      this.add.image(i * forestW, H, 'bg-forest')
-        .setOrigin(0, 1)
-        .setScrollFactor(0.5)
-        .setScale(forestScale)
-        .setAlpha(0.55)
-        .setDepth(2);
-    }
-
-    /* ── Layer 3 : Bamboo Canopy (near, tops of trees) ── */
-    const canopyImg = this.textures.get('bg-canopy').getSourceImage();
-    const canopyScale = (H * 0.52) / canopyImg.height;
-    const canopyW = canopyImg.width * canopyScale;
-    const canopyCount = Math.ceil(W / canopyW) + 2;
-    for (let i = 0; i < canopyCount; i++) {
-      this.add.image(i * canopyW, 0, 'bg-canopy')
-        .setOrigin(0, 0)
-        .setScrollFactor(0.72)
-        .setScale(canopyScale)
-        .setAlpha(0.42)
-        .setDepth(3);
-    }
+    // Single sumi-e washi backdrop — fixed to camera, very subtle
+    this.add.image(hw / 2, H / 2, 'bg-sun')
+      .setScrollFactor(0)
+      .setAlpha(0.18)
+      .setDepth(0)
+      .setDisplaySize(hw, H);
 
     // Torii Landmarks in world space
-    this.add.image(210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.82).setDepth(3);
-    this.add.image(1320, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.75).setDepth(3);
-    this.add.image(2210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.9).setDepth(3);
-
-    // Ground stripe so the floor colour matches the BG palette
-    this.add.rectangle(W / 2, GAME_CONFIG.FLOOR_Y + 40, W, 100, 0x2A241C, 0.55).setDepth(3);
+    this.add.image(210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.72).setDepth(1);
+    this.add.image(1320, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.65).setDepth(1);
+    this.add.image(2210, GAME_CONFIG.FLOOR_Y - 128, 'torii-gate').setAlpha(0.80).setDepth(1);
 
     // Static Ground & One-Way Rooftop Platforms
     this.platforms = this.physics.add.staticGroup();
