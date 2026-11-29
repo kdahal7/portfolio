@@ -447,6 +447,39 @@ function initKatanaCursor() {
     ring.style.opacity = '0';
   });
 
+  // Keep custom samurai cursor gliding smoothly inside embedded game iframe
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== 'kage-cursor') return;
+    if (d.kind === 'leave') {
+      visible = false;
+      dot.style.opacity = '0';
+      ring.style.opacity = '0';
+      return;
+    }
+    const iframe = document.querySelector('iframe[title*="Kage No Michi"]');
+    if (!iframe) return;
+    const rect = iframe.getBoundingClientRect();
+    targetX = rect.left + d.x;
+    targetY = rect.top + d.y;
+    if (!visible) {
+      visible = true;
+      dot.style.opacity = '1';
+      ring.style.opacity = '1';
+    }
+    if (d.kind === 'down') {
+      isDown = true;
+      ring.classList.add('is-active');
+      dot.style.transform = `translate3d(${targetX - 18}px, ${targetY - 18}px, 0) scale(0.82)`;
+    } else if (d.kind === 'up') {
+      isDown = false;
+      ring.classList.remove('is-active');
+      dot.style.transform = `translate3d(${targetX - 18}px, ${targetY - 18}px, 0)`;
+    } else {
+      dot.style.transform = `translate3d(${targetX - 18}px, ${targetY - 18}px, 0)`;
+    }
+  });
+
   function animateRing() {
     ringX += (targetX - ringX) * 0.2;
     ringY += (targetY - ringY) * 0.2;

@@ -19,5 +19,19 @@
   <script src="js/audio.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/scenes.js"></script>
+  <script>
+    if (window.parent && window.parent !== window) {
+      if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        document.documentElement.style.cursor = 'none';
+      }
+      const sendCursor = (kind, e) => {
+        window.parent.postMessage({ type: 'kage-cursor', kind, x: e.clientX || 0, y: e.clientY || 0 }, '*');
+      };
+      document.addEventListener('mousemove', (e) => sendCursor('move', e), { passive: true });
+      document.addEventListener('mousedown', (e) => sendCursor('down', e));
+      document.addEventListener('mouseup',   (e) => sendCursor('up', e));
+      document.addEventListener('mouseleave', (e) => sendCursor('leave', e));
+    }
+  </script>
 </body>
 </html>
