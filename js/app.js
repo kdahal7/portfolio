@@ -981,7 +981,7 @@ function GhostOSWorkstation() {
                       gameFrameRef.current.contentWindow.focus();
                     }
                   },
-                  className: "w-full h-[360px] sm:h-[460px] rounded-lg overflow-hidden border border-[#1E1D1B]/35 bg-[#E8E0CE] shadow-inner relative"
+                  className: "w-full h-[230px] sm:h-[460px] rounded-lg overflow-hidden border border-[#1E1D1B]/35 bg-[#E8E0CE] shadow-inner relative"
                 },
                   window.location.protocol === 'file:' ? React.createElement("div", {
                     className: "w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F3EFE4]"

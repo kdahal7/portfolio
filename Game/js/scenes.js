@@ -393,6 +393,7 @@ class PlayScene extends Phaser.Scene {
       shift: Phaser.Input.Keyboard.KeyCodes.SHIFT
     });
 
+    this.touchInput = { left: false, right: false, jumpHeld: false, jumpJustPressed: false };
     this.input.mouse.disableContextMenu();
     this.input.keyboard.addCapture([
       Phaser.Input.Keyboard.KeyCodes.SPACE,
@@ -403,7 +404,7 @@ class PlayScene extends Phaser.Scene {
     ]);
     this.input.on('pointerdown', (pointer) => {
       window.focus();
-      if (this.gameEnded) return;
+      if (this.gameEnded || pointer.wasTouch) return;
       if (pointer.rightButtonDown()) this.tryParry();
       else this.tryAttack();
     });
@@ -901,8 +902,10 @@ class PlayScene extends Phaser.Scene {
 
     const jumpJustPressed = Phaser.Input.Keyboard.JustDown(this.keys.w)
       || Phaser.Input.Keyboard.JustDown(this.keys.space)
-      || Phaser.Input.Keyboard.JustDown(this.cursors.up);
-    const jumpHeld = this.keys.w.isDown || this.keys.space.isDown || this.cursors.up.isDown;
+      || Phaser.Input.Keyboard.JustDown(this.cursors.up)
+      || this.touchInput.jumpJustPressed;
+    this.touchInput.jumpJustPressed = false;
+    const jumpHeld = this.keys.w.isDown || this.keys.space.isDown || this.cursors.up.isDown || this.touchInput.jumpHeld;
 
     if (jumpJustPressed) this.jumpBufferTicks = PLAYER_TUNING.BUFFER_TICKS;
     else this.jumpBufferTicks = Math.max(0, this.jumpBufferTicks - 1);
@@ -922,8 +925,8 @@ class PlayScene extends Phaser.Scene {
       this.player.body.velocity.y < 0 ? PLAYER_TUNING.GRAVITY_RISE : PLAYER_TUNING.GRAVITY_FALL
     );
 
-    const moveLeft = this.cursors.left.isDown || this.keys.a.isDown;
-    const moveRight = this.cursors.right.isDown || this.keys.d.isDown;
+    const moveLeft = this.cursors.left.isDown || this.keys.a.isDown || this.touchInput.left;
+    const moveRight = this.cursors.right.isDown || this.keys.d.isDown || this.touchInput.right;
     const dir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
     if (dir !== 0 && !this.isDashing) {
       this.facing = dir;
@@ -1130,7 +1133,9 @@ class HudScene extends Phaser.Scene {
       color: '#1E1D1B'
     }).setOrigin(1, 0);
 
-    // 4 Skill Icons Bar (Bottom-Right Corner)
+    const isTouch = this.sys.game.device.input.touch || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    // 4 Skill Icons Bar (Top-right on touch so bottom corners stay clear for thumbs)
     const skills = [
       { key: 'wind',      icon: 'icon-wind',      label: '1' },
       { key: 'fire',      icon: 'icon-fire',      label: '2' },
@@ -1140,7 +1145,7 @@ class HudScene extends Phaser.Scene {
     this.skillFrames = {};
     skills.forEach((s, idx) => {
       const sx = w - 210 + idx * 54;
-      const sy = h - 36;
+      const sy = isTouch ? 92 : h - 36;
       const frame = this.add.rectangle(sx, sy, 46, 46, 0x1E1D1B, 0.72)
         .setStrokeStyle(1.5, 0xD8C9A9, 0.75);
       this.add.image(sx, sy - 2, s.icon).setDisplaySize(34, 34);
@@ -1151,6 +1156,11 @@ class HudScene extends Phaser.Scene {
       }).setOrigin(0.5);
       this.skillFrames[s.key] = frame;
     });
+
+    // Virtual Multi-Touch Controls (Mobile & Tablet Browsers)
+    if (isTouch) {
+      this.createTouchControls(w, h);
+    }
 
     this._onSkillFlash = (skillKey) => {
       const f = this.skillFrames[skillKey];
@@ -1219,6 +1229,11 @@ class HudScene extends Phaser.Scene {
         this.spiritLabel.setText(`SPIRIT ${spiritPct}%`).setColor('#5C5850');
       }
 
+      if (this.ultTouchBtn) {
+        this.ultTouchBtn.setStrokeStyle(2.5, spiritPct >= 100 ? 0xD97706 : 0xD8C9A9, spiritPct >= 100 ? 1 : 0.45);
+        this.ultTouchBtn.setFillStyle(spiritPct >= 100 ? 0xA52A2A : 0x1E1D1B, spiritPct >= 100 ? 0.88 : 0.45);
+      }
+
       if (d.boss) {
         this.bossLabel.setText(d.boss.name).setVisible(true);
         this.bossBarBg.setVisible(true);
@@ -1236,6 +1251,55 @@ class HudScene extends Phaser.Scene {
       this.game.events.off('wave-banner', this._onWaveBanner);
       this.game.events.off('skill-flash', this._onSkillFlash);
     });
+  }
+
+  createTouchControls(w, h) {
+    const play = this.scene.get('play');
+    const makeBtn = (x, y, r, label, color, onDown, onUp) => {
+      const bg = this.add.circle(x, y, r, color, 0.58)
+        .setStrokeStyle(2, 0xD8C9A9, 0.85)
+        .setInteractive({ useHandCursor: false });
+      this.add.text(x, y, label, {
+        fontFamily: '"JetBrains Mono", monospace',
+        fontSize: r > 32 ? '13px' : '11px',
+        fontStyle: 'bold',
+        color: '#F3EFE4'
+      }).setOrigin(0.5);
+
+      bg.on('pointerdown', () => {
+        bg.setScale(0.92).setAlpha(0.92);
+        if (onDown) onDown();
+      });
+      const release = () => {
+        bg.setScale(1).setAlpha(0.58);
+        if (onUp) onUp();
+      };
+      bg.on('pointerup', release);
+      bg.on('pointerout', release);
+      bg.on('pointercancel', release);
+      return bg;
+    };
+
+    // Left / Right D-Pad
+    makeBtn(74, h - 72, 34, '◀', 0x1E1D1B,
+      () => { if (play.touchInput) play.touchInput.left = true; },
+      () => { if (play.touchInput) play.touchInput.left = false; }
+    );
+    makeBtn(162, h - 72, 34, '▶', 0x1E1D1B,
+      () => { if (play.touchInput) play.touchInput.right = true; },
+      () => { if (play.touchInput) play.touchInput.right = false; }
+    );
+
+    // Action Cluster (Bottom-Right)
+    makeBtn(w - 72, h - 150, 34, 'JUMP', 0x1E1D1B,
+      () => { if (play.touchInput) { play.touchInput.jumpJustPressed = true; play.touchInput.jumpHeld = true; } },
+      () => { if (play.touchInput) play.touchInput.jumpHeld = false; }
+    );
+    makeBtn(w - 154, h - 72, 38, 'SLASH', 0xA52A2A, () => play.tryAttack && play.tryAttack());
+    makeBtn(w - 242, h - 72, 30, 'PARRY', 0x1E1D1B, () => play.tryParry && play.tryParry());
+    makeBtn(w - 164, h - 154, 28, 'DASH', 0x1E1D1B, () => play.tryDash && play.tryDash());
+    makeBtn(w - 244, h - 154, 28, 'KUNAI', 0x1E1D1B, () => play.tryKunai && play.tryKunai());
+    this.ultTouchBtn = makeBtn(w - 322, h - 72, 28, 'ULT', 0x1E1D1B, () => play.tryUltimate && play.tryUltimate());
   }
 }
 
@@ -1308,6 +1372,9 @@ const phaserConfig = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
+  },
+  input: {
+    activePointers: 4
   },
   physics: {
     default: 'arcade',
